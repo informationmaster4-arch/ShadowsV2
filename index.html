@@ -84,16 +84,30 @@
             </h1>
             <p class="text-zinc-400 text-sm mb-8">ตะลุยดันเจี้ยน พิชิตบอส อัปเลเวลและเสริมแกร่งนักรบของคุณ</p>
 
-            <div class="flex flex-col gap-3">
-                <button id="btnStartGame" class="btn-fantasy w-full py-3.5 rounded-xl text-lg font-semibold text-amber-200 cursor-pointer">
-                    ⚔️ เริ่มการผจญภัย
-                </button>
-                <button id="btnContinueGame" class="btn-fantasy w-full py-3 rounded-xl text-base font-medium text-emerald-300 cursor-pointer hidden">
-                    📜 เล่นต่อจากเซฟล่าสุด
-                </button>
-            </div>
-
-            <div class="mt-8 text-xs text-zinc-400 grid grid-cols-2 gap-2 text-left bg-black/40 p-3 rounded-lg border border-white/5">
+            <style>
+                #mainMenu{overflow-y:auto}
+                #titleScreen.hidden,#slotScreen.hidden{display:none !important}
+                #slotList{display:flex;flex-direction:column;gap:12px}
+                #mainMenu>div{margin:auto}
+                .slotCard{border:1px solid #5b4a2a;border-radius:12px;padding:10px 12px;background:rgba(0,0,0,.4);text-align:left}
+                .slotCard.filled{border-color:#8a6d3b;background:linear-gradient(180deg,rgba(59,49,38,.55),rgba(0,0,0,.4))}
+                .slotTop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+                .slotTop b{color:#fbbf24;font-size:13px}
+                .slotTop span{color:#71717a;font-size:10px}
+                .slotInfo{margin:3px 0 8px;font-size:12px;color:#d4d4d8}
+                .slotInfo small{display:block;color:#71717a;font-size:10px;margin-top:2px}
+                .slotBtns{display:flex;gap:6px;flex-wrap:wrap}
+                .slotBtns button{padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;color:#fde68a;background:linear-gradient(180deg,#3b3126,#1e1913);border:1px solid #8a6d3b}
+                .slotBtns button.main{flex:1;min-width:110px;color:#a7f3d0;border-color:#34d399}
+                .slotBtns button.new{flex:1;min-width:110px}
+                .slotBtns button.danger{color:#fca5a5;border-color:#7f1d1d}
+                .slotBtns button.armed{background:#7f1d1d;color:#fff;border-color:#ef4444}
+                #slotMsg{min-height:16px;margin-top:8px;font-size:11px;color:#fca5a5}
+            </style>
+            <div id="titleScreen">
+                <button id="btnPressStart" class="btn-fantasy w-full py-4 rounded-xl text-xl font-semibold text-amber-200 cursor-pointer">▶ เริ่มเกม</button>
+                <div class="text-[11px] text-zinc-500 mt-2">กด Enter ก็ได้</div>
+            <div class="mt-6 text-xs text-zinc-400 grid grid-cols-2 gap-2 text-left bg-black/40 p-3 rounded-lg border border-white/5">
                 <div><span class="text-amber-400 font-semibold">WASD / ลูกศร:</span> เคลื่อนที่</div>
                 <div><span class="text-amber-400 font-semibold">คลิกซ้าย / J:</span> โจมตี</div>
                 <div><span class="text-amber-400 font-semibold">Spacebar:</span> พุ่งหลบ (อมตะ)</div>
@@ -103,7 +117,17 @@
                 <div><span class="text-amber-400 font-semibold">F:</span> Parry</div>
                 <div><span class="text-amber-400 font-semibold">1 2 3:</span> สกิล</div>
                 <div><span class="text-amber-400 font-semibold">T:</span> Skill Tree</div>
-                <div><span class="text-amber-400 font-semibold">R:</span> Craft / ล่าบอส</div>
+                <div><span class="text-amber-400 font-semibold">E ที่โต๊ะ Craft:</span> ทำของ</div>
+                <div><span class="text-amber-400 font-semibold">เดินเข้าประตูมิติ:</span> ท้าบอสซ้ำ</div>
+            </div>
+            </div>
+            <div id="slotScreen" class="hidden">
+                <div class="text-amber-300 font-semibold mb-3">เลือกช่องเซฟ</div>
+
+            <div id="slotList" class="flex flex-col gap-3"></div>
+            <div id="slotMsg"></div>
+            <input id="slotImport" type="file" accept=".json,application/json" style="display:none">
+                <button id="btnBackTitle" class="btn-fantasy mt-3 w-full py-2 rounded-lg text-xs font-semibold text-zinc-300 cursor-pointer">← กลับหน้าแรก</button>
             </div>
         </div>
     </div>
@@ -171,6 +195,9 @@
                     <button id="btnSaveGameHud" class="btn-fantasy px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 flex items-center gap-1 cursor-pointer" title="บันทึกเกม">
                         <span>💾</span> บันทึก
                     </button>
+                    <button id="btnToMenu" class="btn-fantasy px-2.5 py-1.5 rounded-lg text-xs font-semibold text-sky-300 flex items-center gap-1 cursor-pointer" title="บันทึกแล้วกลับเมนูหลัก">
+                        <span>🏠</span> เมนู
+                    </button>
                     <button id="btnToggleAudio" class="btn-fantasy px-2.5 py-1.5 rounded-lg text-xs cursor-pointer" title="เปิด/ปิดเสียง">
                         🔊
                     </button>
@@ -203,81 +230,87 @@
         </div>
     </div>
 
-    <!-- Character Window Modal (Combined Status + Equipment) -->
-    <div id="statsModal" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4">
-        <div class="hud-panel rounded-2xl p-5 w-full max-w-2xl border border-amber-500/40 max-h-[88vh] flex flex-col">
-            <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-4">
-                <h2 class="text-xl font-bold text-amber-400">🧙 หน้าต่างตัวละคร (สถานะ & อุปกรณ์)</h2>
-                <button id="closeStats" class="text-zinc-400 hover:text-white text-xl cursor-pointer">&times;</button>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto pr-1 flex-1">
-                <!-- Left Column: Status & Upgrade -->
-                <div class="space-y-3">
-                    <div class="text-center bg-black/40 p-2.5 rounded-xl border border-amber-500/20">
-                        <span class="text-sm text-zinc-300">แต้มอัปเกรดคงเหลือ: </span>
-                        <span id="modalStatPoints" class="text-xl font-bold text-amber-400">0</span>
+    <!-- Character Window Modal (paper-doll) -->
+    <div id="statsModal" class="hidden">
+        <style>
+            #statsModal{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.68);padding:10px}
+            #statsModal.hidden{display:none !important}
+            .cw-box{width:100%;max-width:880px;max-height:94vh;overflow-y:auto;border-radius:14px;padding:12px 14px 14px;background:linear-gradient(180deg,#1d1812,#0d0b09);border:1px solid #8a6d3b;box-shadow:0 10px 40px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,215,0,.15)}
+            .cw-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,.25)}
+            .cw-head h2{margin:0;font-size:18px;font-weight:700;color:#fbbf24}
+            .cw-head button{background:none;border:0;color:#a1a1aa;font-size:22px;cursor:pointer}
+            .cw-grid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:14px}
+            @media (max-width:760px){.cw-grid{grid-template-columns:minmax(0,1fr)}}
+            .cw-doll{display:grid;grid-template-columns:64px 200px 64px;gap:8px;justify-content:center;align-items:start}
+            .cw-col{display:flex;flex-direction:column;gap:12px}
+            .eq-slot{position:relative;width:64px;height:64px;border-radius:10px;background:linear-gradient(180deg,#1f2937,#0b0f19);border:2px solid #5b4a2a;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer}
+            .eq-slot span{pointer-events:none}
+            .eq-slot small{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:9px;line-height:13px;color:#d4d4d8;background:rgba(0,0,0,.6);border-radius:0 0 8px 8px;pointer-events:none}
+            .eq-slot.filled{border-color:#d4af37;box-shadow:0 0 10px rgba(212,175,55,.4)}
+            .eq-slot.cw-sel,.inv-slot.cw-sel{outline:2px solid #fde047;outline-offset:1px}
+            #cwCanvas{width:200px;height:260px;border-radius:10px;border:2px solid #5b4a2a;background:#0b0b10;display:block}
+            .cw-info{margin-top:10px;min-height:92px;border-radius:10px;padding:9px 10px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.1);font-size:12px;color:#d4d4d8}
+            .cw-info b{color:#fde68a;font-size:14px}
+            .cw-info .d{margin-top:4px;color:#a1a1aa}
+            .cw-info .up{color:#4ade80}.cw-info .dn{color:#f87171}
+            .cw-info button{margin-top:6px;padding:5px 14px;border-radius:8px;font-size:12px;font-weight:700;color:#fde68a;background:linear-gradient(180deg,#3b3126,#1e1913);border:1px solid #8a6d3b;cursor:pointer}
+            .cw-attr{margin-top:10px;border-radius:10px;padding:8px 10px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08)}
+            .cw-attr .pt{display:flex;justify-content:space-between;font-size:12px;color:#d4d4d8;margin-bottom:4px}
+            .cw-attr .pt b{color:#fbbf24;font-size:16px}
+            .cw-attr .ar{display:flex;align-items:center;justify-content:space-between;padding:4px 0;font-size:13px;border-top:1px solid rgba(255,255,255,.06)}
+            .cw-attr .ar small{color:#a1a1aa;font-size:10px;margin-left:6px}
+            .cw-attr .ar button{width:28px;height:28px;border-radius:7px;font-weight:700;color:#fcd34d;cursor:pointer;background:linear-gradient(180deg,#3b3126,#1e1913);border:1px solid #8a6d3b}
+            .cw-attr .ar button:disabled{opacity:.35;cursor:not-allowed}
+            .cw-stats{border-radius:10px;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);overflow:hidden}
+            .cw-stats .nm{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(212,175,55,.12);font-weight:700;color:#fde68a;font-size:14px}
+            .cw-stats .row{display:flex;justify-content:space-between;padding:4px 10px;border-top:1px solid rgba(255,255,255,.06);font-size:13px;color:#a1a1aa}
+            .cw-stats .row b{color:#f4f4f5}
+            .cw-sub{margin:12px 0 6px;font-size:12px;font-weight:700;color:#7dd3fc}
+            #charInventoryList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:6px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1)}
+            #charInventoryList .inv-slot{position:relative;height:58px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(15,23,42,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px;cursor:pointer}
+            #charInventoryList .inv-slot.is-eq{border-color:#34d399;background:rgba(2,44,34,.55)}
+            #charInventoryList .inv-slot>div{font-size:9px;line-height:1.15;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:#e4e4e7}
+            #charInventoryList .inv-slot>div:first-child:not(:last-child){font-size:20px;line-height:1.1}
+            #charInventoryList .inv-slot>div:only-child{color:#52525b}
+            #charInventoryList .inv-slot span{position:absolute;top:1px;right:4px;font-size:8px;font-weight:700;color:#34d399}
+        </style>
+        <div class="cw-box">
+            <div class="cw-head"><h2>⚔️ ข้อมูลตัวละคร</h2><button id="closeStats">&times;</button></div>
+            <div class="cw-grid">
+                <div>
+                    <div class="cw-doll">
+                        <div class="cw-col">
+                            <div class="eq-slot" data-slot="helmet"><span id="eqSlotHelmet"></span><small>หมวก</small></div>
+                            <div class="eq-slot" data-slot="armor"><span id="eqSlotArmor"></span><small>เกราะ</small></div>
+                            <div class="eq-slot" data-slot="boots"><span id="eqSlotBoots"></span><small>รองเท้า</small></div>
+                        </div>
+                        <canvas id="cwCanvas" width="400" height="520"></canvas>
+                        <div class="cw-col">
+                            <div class="eq-slot" data-slot="weapon"><span id="eqSlotWeapon"></span><small>อาวุธ</small></div>
+                        </div>
                     </div>
-
-                    <div class="space-y-2">
-                        <!-- STR -->
-                        <div class="flex items-center justify-between bg-white/5 p-2.5 rounded-xl">
-                            <div>
-                                <div class="font-bold text-sm text-rose-300">STR (พละกำลัง) <span id="valStr" class="text-white ml-1">1</span></div>
-                                <div class="text-[11px] text-zinc-400">โจมตี +3 และแรงกระแทก</div>
-                            </div>
-                            <button data-stat="str" class="btn-upgrade-stat btn-fantasy w-8 h-8 rounded-lg text-base font-bold text-amber-300 cursor-pointer">+</button>
-                        </div>
-                        <!-- AGI -->
-                        <div class="flex items-center justify-between bg-white/5 p-2.5 rounded-xl">
-                            <div>
-                                <div class="font-bold text-sm text-emerald-300">AGI (ความว่องไว) <span id="valAgi" class="text-white ml-1">1</span></div>
-                                <div class="text-[11px] text-zinc-400">ความเร็วเดิน & ลดคูลดาวน์พุ่ง</div>
-                            </div>
-                            <button data-stat="agi" class="btn-upgrade-stat btn-fantasy w-8 h-8 rounded-lg text-base font-bold text-amber-300 cursor-pointer">+</button>
-                        </div>
-                        <!-- VIT -->
-                        <div class="flex items-center justify-between bg-white/5 p-2.5 rounded-xl">
-                            <div>
-                                <div class="font-bold text-sm text-sky-300">VIT (ความอึด) <span id="valVit" class="text-white ml-1">1</span></div>
-                                <div class="text-[11px] text-zinc-400">Max HP +20 & ป้องกัน</div>
-                            </div>
-                            <button data-stat="vit" class="btn-upgrade-stat btn-fantasy w-8 h-8 rounded-lg text-base font-bold text-amber-300 cursor-pointer">+</button>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-2 text-xs bg-black/40 p-3 rounded-xl border border-white/5">
-                        <div class="text-zinc-400">พลังโจมตี: <span id="statAtk" class="text-rose-300 font-bold">15</span></div>
-                        <div class="text-zinc-400">ป้องกัน: <span id="statDef" class="text-sky-300 font-bold">0</span></div>
-                        <div class="text-zinc-400">Max HP: <span id="statMaxHp" class="text-emerald-300 font-bold">100</span></div>
-                        <div class="text-zinc-400">ความเร็ว: <span id="statSpd" class="text-amber-300 font-bold">203</span></div>
+                    <div class="cw-info" id="cwInfo"></div>
+                    <div class="cw-attr">
+                        <div class="pt"><span>แต้มอัปเกรดคงเหลือ</span><b id="modalStatPoints">0</b></div>
+                        <div class="ar"><span style="color:#fca5a5">STR <b id="valStr" style="color:#fff">1</b><small>โจมตี +3 และแรงกระแทก</small></span><button data-stat="str" class="btn-upgrade-stat">+</button></div>
+                        <div class="ar"><span style="color:#6ee7b7">AGI <b id="valAgi" style="color:#fff">1</b><small>ความเร็ว & คูลดาวน์พุ่ง</small></span><button data-stat="agi" class="btn-upgrade-stat">+</button></div>
+                        <div class="ar"><span style="color:#7dd3fc">VIT <b id="valVit" style="color:#fff">1</b><small>Max HP +20 & ป้องกัน</small></span><button data-stat="vit" class="btn-upgrade-stat">+</button></div>
                     </div>
                 </div>
-
-                <!-- Right Column: Equipped Slots & Owned Gear -->
-                <div class="space-y-3">
-                    <div class="text-xs font-bold text-amber-300 uppercase tracking-wide">อุปกรณ์ที่สวมใส่อยู่</div>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <div class="bg-black/40 p-2 rounded-xl border border-amber-500/20">
-                            <div class="text-zinc-400 text-[10px]">อาวุธ</div>
-                            <div id="eqSlotWeapon" class="font-bold text-amber-200 truncate">🗡️ ดาบมาตรฐาน</div>
-                        </div>
-                        <div class="bg-black/40 p-2 rounded-xl border border-white/10">
-                            <div class="text-zinc-400 text-[10px]">หมวก</div>
-                            <div id="eqSlotHelmet" class="font-bold text-zinc-300 truncate">- ว่าง -</div>
-                        </div>
-                        <div class="bg-black/40 p-2 rounded-xl border border-white/10">
-                            <div class="text-zinc-400 text-[10px]">ชุดเกราะ</div>
-                            <div id="eqSlotArmor" class="font-bold text-zinc-300 truncate">- ว่าง -</div>
-                        </div>
-                        <div class="bg-black/40 p-2 rounded-xl border border-white/10">
-                            <div class="text-zinc-400 text-[10px]">รองเท้า</div>
-                            <div id="eqSlotBoots" class="font-bold text-zinc-300 truncate">- ว่าง -</div>
-                        </div>
+                <div>
+                    <div class="cw-stats">
+                        <div class="nm"><span>นักรบเงา</span><span id="cwLv">Lv.1</span></div>
+                        <div class="row"><span>พลังโจมตี</span><b id="statAtk">15</b></div>
+                        <div class="row"><span>ป้องกัน</span><b id="statDef">0</b></div>
+                        <div class="row"><span>Max HP</span><b id="statMaxHp">100</b></div>
+                        <div class="row"><span>ความเร็วเดิน</span><b id="statSpd">203</b></div>
+                        <div class="row"><span>Stamina สูงสุด</span><b id="cwStam">100</b></div>
+                        <div class="row"><span>โอกาสคริติคอล</span><b id="cwCrit">10%</b></div>
+                        <div class="row"><span>คูลดาวน์พุ่งหลบ</span><b id="cwDash">1.3 วิ</b></div>
+                        <div class="row"><span>เหรียญทอง</span><b id="cwGold">0</b></div>
                     </div>
-
-                    <div class="text-xs font-bold text-sky-300 uppercase tracking-wide pt-1">คลังอาวุธและอุปกรณ์ที่มี (ดับเบิลคลิกหรือลากสวมใส่)</div>
-                    <div id="charInventoryList" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+                    <div class="cw-sub">🎒 กระเป๋า <span style="color:#71717a;font-weight:400">(คลิกเลือก • ดับเบิลคลิกหรือลากเพื่อสวมใส่)</span></div>
+                    <div id="charInventoryList"></div>
                 </div>
             </div>
         </div>
@@ -396,7 +429,7 @@
                     ⚔️ เล่นต่อรอบใหม่ (New Game+ ความยากเพิ่ม)
                 </button>
                 <button id="btnVictoryReset" class="py-2.5 rounded-xl text-xs text-zinc-400 hover:text-white border border-white/10 cursor-pointer">
-                    กลับหน้าหลัก / เริ่มใหม่
+                    กลับหน้าหลัก (บันทึกไว้แล้ว)
                 </button>
             </div>
         </div>
@@ -441,6 +474,8 @@
     let lobbyPortal = null;
     let lobbyCamp = null;
     let lobbyShop = null;
+    let lobbyCraft = null;
+    let lobbyGate = null;
     let camera = { x: WORLD_W / 2, y: WORLD_H / 2 };
     let keys = {};
     let mouse = { x: 0, y: 0, worldX: 0, worldY: 0, down: false };
@@ -617,41 +652,6 @@
         }, 2500);
     }
 
-    function saveGame() {
-        try {
-            const data = { player, floor: rematch ? savedFloor : floor, ngPlus };
-            localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-            return true;
-        } catch (e) {
-            return false;
-        }
-    }
-
-    function loadGame() {
-        try {
-            const raw = localStorage.getItem(SAVE_KEY);
-            if (!raw) return false;
-            const data = JSON.parse(raw);
-            if (data && data.player) {
-                player = Object.assign(createDefaultPlayer(), data.player);
-                floor = data.floor || 1;
-                ngPlus = data.ngPlus || 0;
-                recalcPlayerStats(false);
-                return true;
-            }
-        } catch (e) {}
-        return false;
-    }
-
-    function checkSaveAvailable() {
-        const btn = document.getElementById('btnContinueGame');
-        if (localStorage.getItem(SAVE_KEY)) {
-            btn.classList.remove('hidden');
-        } else {
-            btn.classList.add('hidden');
-        }
-    }
-
     function spawnText(x, y, text, color = '#fff', size = 16, vy = -45) {
         floatingTexts.push({ x, y, text, color, size, vy, life: 0.85, maxLife: 0.85 });
     }
@@ -674,6 +674,7 @@
 
     function generateTorches() {
         torches = [];
+        if (caveOn()) { caveMushrooms(); return; }
         const pad = 42;
         for (let x = 220; x < WORLD_W - 150; x += 260) {
             torches.push({ x, y: pad });
@@ -746,7 +747,9 @@
             radius: 48
         };
 
-        showToast('⛺ แคมป์ (ซ้าย) สำหรับยา/ตีบวก | 🏪 ร้านค้า (ขวา) สำหรับอาวุธ/เกราะ', 'text-emerald-300');
+        lobbyCraft = { x: WORLD_W / 2, y: WORLD_H / 2 + 235, radius: 48 };
+        lobbyGate = { x: WORLD_W / 2 + 370, y: WORLD_H / 2 + 175, radius: 40, pulse: 0, inside: false };
+        showToast('⛺ แคมป์ (ซ้าย) ยา/ตีบวก | 🏪 ร้านค้า (ขวา) อาวุธ/เกราะ | ⚒️ โต๊ะ Craft (ล่าง) | 🌀 ประตูมิติ (ขวาล่าง) ท้าบอสซ้ำ', 'text-emerald-300');
         updateHud();
     }
 
@@ -763,6 +766,8 @@
         lobbyPortal = null;
         lobbyCamp = null;
         lobbyShop = null;
+        lobbyCraft = null;
+        lobbyGate = null;
         wavePhase = 'monsters';
 
         player.x = WORLD_W / 2;
@@ -778,7 +783,7 @@
             do {
                 ex = 120 + Math.random() * (WORLD_W - 240);
                 ey = 120 + Math.random() * (WORLD_H - 240);
-            } while (Math.hypot(ex - player.x, ey - player.y) < 260);
+            } while (Math.hypot(ex - player.x, ey - player.y) < 260 || !inArena(ex, ey, 60));
 
             const roll = Math.random();
             let type = 'slime';
@@ -892,7 +897,8 @@
     function addSlowZone(kind, x, y, tx, ty, radius, life, flyTime = 0) {
         const cx = v => Math.max(70, Math.min(WORLD_W - 70, v));
         const cy = v => Math.max(70, Math.min(WORLD_H - 70, v));
-        slowZones.push({ kind, sx: x, sy: y, x: cx(tx), y: cy(ty), radius, life, maxLife: life, fly: flyTime, maxFly: flyTime, seed: Math.random() * 10, touched: false });
+        const q = toArena(cx(tx), cy(ty), radius * 0.5);
+        slowZones.push({ kind, sx: x, sy: y, x: q.x, y: q.y, radius, life, maxLife: life, fly: flyTime, maxFly: flyTime, seed: Math.random() * 10, touched: false });
     }
 
     function updateSlowZones(dt) {
@@ -994,7 +1000,7 @@
         }
     }
     function blast(x, y, r, delay, dmg, kind = 'magma') {
-        aoeTelegraphs.push({ x: clampX(x), y: clampY(y), radius: r, timer: delay, maxTimer: delay, dmg: Math.round(dmg), kind });
+        const q = toArena(clampX(x), clampY(y), r * 0.4); aoeTelegraphs.push({ x: q.x, y: q.y, radius: r, timer: delay, maxTimer: delay, dmg: Math.round(dmg), kind });
     }
     const act = fn => ({ t: 0, end: fn });
     const wait = t => ({ t });
@@ -1028,9 +1034,9 @@
     function leapSteps(r, mult, windup, after) {
         return [{
             t: windup,
-            start: e => { e.lx = clampX(player.x); e.ly = clampY(player.y); e.ox = e.x; e.oy = e.y; },
+            start: e => { { const q = toArena(clampX(player.x), clampY(player.y), e.radius); e.lx = q.x; e.ly = q.y; } e.ox = e.x; e.oy = e.y; },
             tick: (e, dt, p) => {
-                if (p < 0.55) { e.lx = clampX(player.x); e.ly = clampY(player.y); }
+                if (p < 0.55) { { const q = toArena(clampX(player.x), clampY(player.y), e.radius); e.lx = q.x; e.ly = q.y; } }
                 const q = Math.max(0, (p - 0.55) / 0.45);
                 e.x = e.ox + (e.lx - e.ox) * q * q;
                 e.y = e.oy + (e.ly - e.oy) * q * q;
@@ -1344,6 +1350,12 @@
     }
 
     function updateSystems(dt) {
+        if (wavePhase === 'lobby' && lobbyGate) {
+            lobbyGate.pulse += dt * 4;
+            const gd = Math.hypot(player.x - lobbyGate.x, player.y - lobbyGate.y), gr = lobbyGate.radius + player.radius;
+            if (gd < gr) { if (!lobbyGate.inside) { lobbyGate.inside = true; toggleSys('gateModal'); } }
+            else if (gd > gr + 30) lobbyGate.inside = false;
+        }
         if (player.staminaDelay > 0) player.staminaDelay -= dt;
         else player.stamina = Math.min(maxStamina(), player.stamina + 40 * (wearing('c_magma_armor') ? 1.4 : 1) * dt);
         ['parryTimer', 'parryCd', 'shieldTimer'].forEach(k => { if (player[k] > 0) player[k] = Math.max(0, player[k] - dt); });
@@ -1414,7 +1426,6 @@
     <div id="skillBar" class="hidden">${SKILLS.map(s => `<div class="skSlot" data-skill="${s.id}"><b>${s.key}</b>${s.icon}<i></i></div>`).join('')}</div>
     <div id="sysBtns" class="hidden">
       <button class="btn-fantasy" id="btnTree">🌳 Skill Tree [T] <span id="spBadge"></span></button>
-      <button class="btn-fantasy" id="btnForge">⚒️ Craft [R]</button>
       <button class="btn-fantasy" id="btnMusic"></button>
       <button class="btn-fantasy" id="btnTouch"></button>
     </div>
@@ -1426,7 +1437,8 @@
       <div class="tb" data-act="interact" style="right:28px;bottom:184px;width:54px;height:54px;font-size:16px">E</div>
     </div>
     <div id="treeModal" class="sysModal hidden"><div class="sysBox"><div class="sysHead"><span>🌳 Skill Tree</span><button data-close>✕</button></div><div id="treeBody"></div></div></div>
-    <div id="forgeModal" class="sysModal hidden"><div class="sysBox"><div class="sysHead"><span>⚒️ โต๊ะ Craft</span><button data-close>✕</button></div><div id="forgeBody"></div></div></div>`;
+    <div id="forgeModal" class="sysModal hidden"><div class="sysBox"><div class="sysHead"><span>⚒️ โต๊ะ Craft</span><button data-close>✕</button></div><div id="forgeBody"></div></div></div>
+    <div id="gateModal" class="sysModal hidden"><div class="sysBox"><div class="sysHead"><span>🌀 ประตูมิติ • ท้าบอสซ้ำ</span><button data-close>✕</button></div><div id="gateBody"></div></div></div>`;
     document.body.appendChild(ui);
     const $id = id => document.getElementById(id);
     const stamRow = document.createElement('div');
@@ -1434,7 +1446,7 @@
     stamRow.innerHTML = '<div class="flex justify-between text-[10px] mb-0.5"><span style="color:#fde047">Stamina</span><span id="hudStamText"></span></div><div class="bar-bg h-2 rounded-full w-full"><div id="hudStamBar" style="height:100%;background:linear-gradient(90deg,#65a30d,#facc15)"></div></div>';
     $id('hudExpBar').parentElement.parentElement.after(stamRow);
 
-    const gamePaused = () => !$id('treeModal').classList.contains('hidden') || !$id('forgeModal').classList.contains('hidden');
+    const gamePaused = () => !$id('treeModal').classList.contains('hidden') || !$id('forgeModal').classList.contains('hidden') || !$id('gateModal').classList.contains('hidden');
 
     function renderTree() {
         $id('treeBody').innerHTML = `<div style="text-align:center;font-size:13px">แต้มสกิล: <b style="color:#fbbf24;font-size:20px">${player.skillPoints}</b><small style="display:block;color:#a1a1aa">ได้ 1 แต้มทุกเลเวลอัป • สกิลขั้นล่างต้องอัปสกิลแม่ถึง Lv.2 ก่อน</small></div>` +
@@ -1450,14 +1462,20 @@
         const items = [...EQUIPMENT_CATALOG.weapons, ...EQUIPMENT_CATALOG.armor];
         const inLobby = wavePhase === 'lobby';
         $id('forgeBody').innerHTML = `<div style="font-size:13px">🪙 ${player.gold} &nbsp; ${Object.values(MATERIALS).map(m => `${m.icon} ${player.mats[m.id] || 0}`).join(' &nbsp; ')}</div>
-          ${inLobby ? '' : '<div style="color:#fca5a5;font-size:12px;margin-top:6px">Craft และล่าบอสได้เฉพาะตอนอยู่ Lobby</div>'}
+          ${inLobby ? '' : '<div style="color:#fca5a5;font-size:12px;margin-top:6px">Craft ได้เฉพาะตอนอยู่ Lobby</div>'}
           <h4>สูตร</h4>` + RECIPES.map(r => {
             const it = items.find(x => x.id === r.id), own = player.ownedItems.includes(r.id);
             const ok = inLobby && !own && player.gold >= r.gold && Object.entries(r.need).every(([k, v]) => (player.mats[k] || 0) >= v);
             const need = Object.entries(r.need).map(([k, v]) => { const m = Object.values(MATERIALS).find(x => x.id === k), h = player.mats[k] || 0; return `<span style="color:${h >= v ? '#4ade80' : '#f87171'}">${m.icon} ${m.name} ${h}/${v}</span>`; }).join(' • ');
             return `<div class="sysCard"><span style="font-size:26px">${it.icon}</span><div class="g"><b>${it.name}</b><small>${it.desc}</small><small>${need} • 🪙 ${r.gold}</small></div>
               <button class="btn-fantasy" data-craft="${r.id}" ${ok ? '' : 'disabled'}>${own ? 'มีแล้ว' : 'Craft'}</button></div>`;
-          }).join('') + `<h4>ล่าบอสซ้ำ (ได้วัตถุดิบ 3 ชิ้นต่อครั้ง)</h4>` + [1, 2, 3, 4, 5].map(f => {
+          }).join('') + `<div style="margin-top:12px;font-size:12px;color:#a1a1aa">🌀 วัตถุดิบไม่พอ? ไปท้าบอสซ้ำที่ <b style="color:#fda4af">ประตูมิติ</b> (ขวาล่างของ Lobby)</div>`;
+    }
+    function renderGate() {
+        const inLobby = wavePhase === 'lobby';
+        $id('gateBody').innerHTML = `<div style="font-size:13px">${Object.values(MATERIALS).map(m => `${m.icon} ${player.mats[m.id] || 0}`).join(' &nbsp; ')}</div>
+          <div style="color:#a1a1aa;font-size:12px;margin-top:4px">เลือกบอสที่เคยล้มแล้วเพื่อสู้ซ้ำ ได้วัตถุดิบ 3 ชิ้นต่อครั้ง นำไป Craft ที่โต๊ะช่าง</div>
+          <h4>เลือกบอส</h4>` + [1, 2, 3, 4, 5].map(f => {
             const open = f <= player.maxFloor;
             return `<div class="sysCard"><span style="font-size:24px">${MATERIALS[f].icon}</span><div class="g"><b>${BOSS_NAMES[f]}</b><small>ดรอป: ${MATERIALS[f].name}${open ? '' : ' • ต้องไปให้ถึงชั้น ' + f + ' ก่อน'}</small></div>
               <button class="btn-fantasy" data-hunt="${f}" ${open && inLobby ? '' : 'disabled'}>${open ? 'ท้าสู้' : '🔒'}</button></div>`;
@@ -1466,11 +1484,10 @@
     function toggleSys(id) {
         if (!player || gameState !== 'playing') return;
         const el = $id(id), open = el.classList.contains('hidden');
-        ['treeModal', 'forgeModal', 'statsModal', 'shopModal', 'gearShopModal'].forEach(m => $id(m).classList.add('hidden'));
-        if (open) { ensureProgress(); (id === 'treeModal' ? renderTree : renderForge)(); el.classList.remove('hidden'); keys = {}; mouse.down = false; }
+        ['treeModal', 'forgeModal', 'gateModal', 'statsModal', 'shopModal', 'gearShopModal'].forEach(m => $id(m).classList.add('hidden'));
+        if (open) { ensureProgress(); (id === 'treeModal' ? renderTree : id === 'gateModal' ? renderGate : renderForge)(); el.classList.remove('hidden'); keys = {}; mouse.down = false; }
     }
     $id('btnTree').onclick = () => toggleSys('treeModal');
-    $id('btnForge').onclick = () => toggleSys('forgeModal');
     ui.addEventListener('click', ev => {
         const b = ev.target.closest('button, .skSlot');
         if (!b || !player) return;
@@ -1498,7 +1515,7 @@
             const f = +d.hunt;
             if (wavePhase !== 'lobby' || f > player.maxFloor) return;
             savedFloor = floor; rematch = f;
-            $id('forgeModal').classList.add('hidden');
+            $id('forgeModal').classList.add('hidden'); $id('gateModal').classList.add('hidden');
             startFloor(f); enemies = []; startBossCountdown();
         }
     });
@@ -1605,8 +1622,7 @@
     window.addEventListener('keydown', e => {
         if (!player || gameState !== 'playing' || e.repeat) return;
         if (e.code === 'KeyT') toggleSys('treeModal');
-        else if (e.code === 'KeyR') toggleSys('forgeModal');
-        else if (e.code === 'Escape') { $id('treeModal').classList.add('hidden'); $id('forgeModal').classList.add('hidden'); }
+        else if (e.code === 'Escape') { $id('treeModal').classList.add('hidden'); $id('forgeModal').classList.add('hidden'); $id('gateModal').classList.add('hidden'); }
         else if (e.code === 'KeyF') performParry();
         else { const s = SKILLS.find(s => e.code === 'Digit' + s.key); if (s) useSkill(s.id); }
     });
@@ -1627,6 +1643,591 @@
             el.classList.toggle('locked', !tl(s.id));
             el.querySelector('i').style.height = Math.min(100, (player.cds[s.id] || 0) / s.cd * 100) + '%';
         });
+    }
+
+    // ===================== Floor 1: Slime Cave =====================
+    const CAVE = { cx: WORLD_W / 2, cy: WORLD_H / 2, rx: 540, ry: 355 };
+    function caveR(a) {
+        const c = Math.cos(a), s = Math.sin(a);
+        const e = CAVE.rx * CAVE.ry / Math.sqrt((CAVE.ry * c) ** 2 + (CAVE.rx * s) ** 2);
+        return e * (1 + 0.06 * Math.sin(3 * a + 1) + 0.045 * Math.sin(5 * a + 2.3) + 0.03 * Math.sin(8 * a));
+    }
+    const caveOn = () => wavePhase !== 'lobby' && floor === 1;
+    function toArena(x, y, m = 0) {
+        if (!caveOn()) return { x, y };
+        const dx = x - CAVE.cx, dy = y - CAVE.cy, d = Math.hypot(dx, dy) || 1, R = caveR(Math.atan2(dy, dx)) - m;
+        return d <= R ? { x, y } : { x: CAVE.cx + dx / d * R, y: CAVE.cy + dy / d * R };
+    }
+    function inArena(x, y, m = 0) {
+        if (!caveOn()) return true;
+        const dx = x - CAVE.cx, dy = y - CAVE.cy;
+        return Math.hypot(dx, dy) <= caveR(Math.atan2(dy, dx)) - m;
+    }
+    function caveMushrooms() {
+        for (let k = 0; k < 18; k++) {
+            const a = k * Math.PI * 2 / 18 + 0.2;
+            const R = caveR(a) - 30;
+            torches.push({ kind: 'mush', s: 0.8 + (k % 3) * 0.2, x: CAVE.cx + Math.cos(a) * R, y: CAVE.cy + Math.sin(a) * R });
+        }
+    }
+    function drawMushroom(x, y, t, s) {
+        const p = 0.75 + 0.25 * Math.sin(t * 0.003 + x);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        glow(x, y - 6, 75 * s, '45,212,191', 0.32 * p);
+        ctx.restore();
+        [[-11, 4, 0.8], [8, 0, 1], [0, 10, 0.65]].forEach(([ox, oy, k]) => {
+            const mx = x + ox * s, my = y + oy * s, r = 11 * s * k;
+            ctx.fillStyle = '#d1fae5'; ctx.fillRect(mx - 2 * s, my - 1, 4 * s, 9 * s * k);
+            const g = ctx.createRadialGradient(mx - r * 0.3, my - r * 0.5, 1, mx, my - 2, r * 1.3);
+            g.addColorStop(0, '#99f6e4'); g.addColorStop(0.6, '#14b8a6'); g.addColorStop(1, '#0f766e');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.ellipse(mx, my - 2, r * 1.25, r * 0.85, 0, Math.PI, 0); ctx.fill();
+            ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 1.5; ctx.stroke();
+            ctx.fillStyle = 'rgba(240,253,250,0.85)';
+            ctx.beginPath(); ctx.arc(mx - r * 0.4, my - r * 0.65, r * 0.16, 0, TAU); ctx.arc(mx + r * 0.35, my - r * 0.5, r * 0.12, 0, TAU); ctx.fill();
+        });
+    }
+    function buildCaveLayer() {
+        const c = document.createElement('canvas');
+        c.width = WORLD_W; c.height = WORLD_H;
+        const g = c.getContext('2d');
+        const rnd = seeded(20241);
+        const path = () => {
+            g.beginPath();
+            for (let k = 0; k <= 180; k++) {
+                const a = k / 180 * TAU, R = caveR(a);
+                const x = CAVE.cx + Math.cos(a) * R, y = CAVE.cy + Math.sin(a) * R;
+                k ? g.lineTo(x, y) : g.moveTo(x, y);
+            }
+            g.closePath();
+        };
+        // solid rock
+        g.fillStyle = '#080b0a'; g.fillRect(0, 0, WORLD_W, WORLD_H);
+        for (let i = 0; i < 650; i++) {
+            const x = rnd() * WORLD_W, y = rnd() * WORLD_H, r = 8 + rnd() * 38;
+            g.fillStyle = rnd() > 0.5 ? 'rgba(48,62,56,0.18)' : 'rgba(0,0,0,0.35)';
+            g.beginPath(); g.ellipse(x, y, r, r * (0.6 + rnd() * 0.5), rnd() * 3, 0, TAU); g.fill();
+        }
+        g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 2;
+        for (let i = 0; i < 70; i++) {
+            let x = rnd() * WORLD_W, y = rnd() * WORLD_H;
+            g.beginPath(); g.moveTo(x, y);
+            for (let k = 0; k < 4; k++) { x += (rnd() - 0.5) * 60; y += (rnd() - 0.5) * 60; g.lineTo(x, y); }
+            g.stroke();
+        }
+        // rim
+        g.lineJoin = 'round';
+        path(); g.lineWidth = 56; g.strokeStyle = '#040605'; g.stroke();
+        path(); g.lineWidth = 22; g.strokeStyle = '#26312d'; g.stroke();
+        path(); g.lineWidth = 8; g.strokeStyle = '#3a4a43'; g.stroke();
+        // cave floor
+        g.save(); path(); g.clip();
+        const base = g.createRadialGradient(CAVE.cx, CAVE.cy, 40, CAVE.cx, CAVE.cy, 620);
+        base.addColorStop(0, '#2c3d2f'); base.addColorStop(0.65, '#1e2c22'); base.addColorStop(1, '#121a15');
+        g.fillStyle = base; g.fillRect(0, 0, WORLD_W, WORLD_H);
+        const tints = ['74,222,128', '163,230,53', '20,83,45', '120,90,50', '45,212,191'];
+        for (let i = 0; i < 280; i++) {
+            const x = rnd() * WORLD_W, y = rnd() * WORLD_H, r = 25 + rnd() * 70, t = tints[Math.floor(rnd() * tints.length)];
+            const gr = g.createRadialGradient(x, y, 0, x, y, r);
+            gr.addColorStop(0, `rgba(${t},${0.05 + rnd() * 0.08})`); gr.addColorStop(1, `rgba(${t},0)`);
+            g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        for (let i = 0; i < 340; i++) {
+            const x = rnd() * WORLD_W, y = rnd() * WORLD_H, r = 1.5 + rnd() * 4.5;
+            g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.ellipse(x + 1, y + 2, r, r * 0.6, 0, 0, TAU); g.fill();
+            g.fillStyle = rnd() > 0.5 ? '#46564a' : '#364439'; g.beginPath(); g.ellipse(x, y, r, r * 0.7, 0, 0, TAU); g.fill();
+            g.fillStyle = 'rgba(255,255,255,0.1)'; g.fillRect(x - r * 0.4, y - r * 0.5, r * 0.6, 1);
+        }
+        g.lineCap = 'round';
+        for (let i = 0; i < 170; i++) {
+            const x = rnd() * WORLD_W, y = rnd() * WORLD_H;
+            g.strokeStyle = rnd() > 0.4 ? 'rgba(74,222,128,0.5)' : 'rgba(21,128,61,0.55)'; g.lineWidth = 1.4;
+            g.beginPath();
+            for (let k = -1; k <= 1; k++) { g.moveTo(x + k * 3, y); g.lineTo(x + k * 5, y - 6 - rnd() * 6); }
+            g.stroke();
+        }
+        g.strokeStyle = 'rgba(0,0,0,0.4)'; g.lineWidth = 1.5;
+        for (let i = 0; i < 26; i++) {
+            let x = rnd() * WORLD_W, y = rnd() * WORLD_H;
+            g.beginPath(); g.moveTo(x, y);
+            for (let k = 0; k < 4; k++) { x += (rnd() - 0.5) * 40; y += (rnd() - 0.5) * 40; g.lineTo(x, y); }
+            g.stroke();
+        }
+        // slime pools
+        [[285, 300, 62], [330, 610, 48], [940, 290, 56], [960, 620, 66], [640, 140, 40], [620, 760, 44]].forEach(([x, y, r]) => {
+            g.beginPath();
+            for (let k = 0; k <= 30; k++) {
+                const a = k / 30 * TAU, rr = r * (1 + 0.18 * Math.sin(a * 3 + x) + 0.08 * Math.sin(a * 5));
+                const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * 0.72;
+                k ? g.lineTo(px, py) : g.moveTo(px, py);
+            }
+            g.closePath();
+            const pg = g.createRadialGradient(x - r * 0.3, y - r * 0.3, 2, x, y, r * 1.2);
+            pg.addColorStop(0, 'rgba(110,231,183,0.75)'); pg.addColorStop(0.6, 'rgba(16,185,129,0.6)'); pg.addColorStop(1, 'rgba(4,120,87,0.7)');
+            g.fillStyle = pg; g.fill();
+            g.strokeStyle = 'rgba(167,243,208,0.7)'; g.lineWidth = 2.5; g.stroke();
+            g.fillStyle = 'rgba(255,255,255,0.35)';
+            g.beginPath(); g.ellipse(x - r * 0.35, y - r * 0.3, r * 0.28, r * 0.1, -0.4, 0, TAU); g.fill();
+            for (let b = 0; b < 4; b++) {
+                g.strokeStyle = 'rgba(209,250,229,0.6)'; g.lineWidth = 1.2;
+                g.beginPath(); g.arc(x + (rnd() - 0.5) * r, y + (rnd() - 0.5) * r * 0.5, 2 + rnd() * 4, 0, TAU); g.stroke();
+            }
+        });
+        // inner shadow toward the walls
+        [100, 70, 44, 22].forEach(w => { path(); g.lineWidth = w; g.strokeStyle = 'rgba(0,0,0,0.17)'; g.stroke(); });
+        g.restore();
+        path(); g.lineWidth = 2.5; g.strokeStyle = 'rgba(150,180,165,0.28)'; g.stroke();
+        // rocks, moss and roots on the edge
+        for (let i = 0; i < 80; i++) {
+            const a = rnd() * TAU, R = caveR(a) + 6 + rnd() * 20, x = CAVE.cx + Math.cos(a) * R, y = CAVE.cy + Math.sin(a) * R, r = 8 + rnd() * 20;
+            const rg = g.createRadialGradient(x - r * 0.3, y - r * 0.4, 1, x, y, r);
+            rg.addColorStop(0, '#53655c'); rg.addColorStop(1, '#141b18');
+            g.fillStyle = rg; g.beginPath(); g.ellipse(x, y, r, r * 0.8, rnd() * 3, 0, TAU); g.fill();
+            g.strokeStyle = '#050706'; g.lineWidth = 2; g.stroke();
+        }
+        for (let i = 0; i < 40; i++) {
+            const a = rnd() * TAU, R = caveR(a) - 4, x = CAVE.cx + Math.cos(a) * R, y = CAVE.cy + Math.sin(a) * R, r = 18 + rnd() * 26;
+            const mg = g.createRadialGradient(x, y, 0, x, y, r);
+            mg.addColorStop(0, 'rgba(74,222,128,0.4)'); mg.addColorStop(1, 'rgba(74,222,128,0)');
+            g.fillStyle = mg; g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        g.lineCap = 'round';
+        for (let i = 0; i < 26; i++) {
+            const a = rnd() * TAU, R = caveR(a) + 8;
+            let x = CAVE.cx + Math.cos(a) * R, y = CAVE.cy + Math.sin(a) * R;
+            g.strokeStyle = '#3b2a1c'; g.lineWidth = 4;
+            g.beginPath(); g.moveTo(x, y);
+            for (let k = 0; k < 4; k++) { x += Math.cos(a) * 16 + (rnd() - 0.5) * 22; y += Math.sin(a) * 16 + (rnd() - 0.5) * 22; g.lineTo(x, y); }
+            g.stroke();
+        }
+        return c;
+    }
+
+    // ===================== Character window (paper-doll) =====================
+    let cwSel = null, cwHover = null;
+    const CW_KEY = { weapon: 'equippedWeapon', helmet: 'equippedHelmet', armor: 'equippedArmor', boots: 'equippedBoots' };
+    const CW_HOLD = { equippedWeapon: '🗡️', equippedHelmet: '🪖', equippedArmor: '🦺', equippedBoots: '👢' };
+    function cwFind(id) {
+        if (!id) return null;
+        const w = EQUIPMENT_CATALOG.weapons.find(x => x.id === id);
+        if (w) return { ...w, kind: 'อาวุธ', slotKey: 'equippedWeapon' };
+        const a = EQUIPMENT_CATALOG.armor.find(x => x.id === id);
+        if (!a) return null;
+        return { ...a, kind: a.slot === 'helmet' ? 'หมวก' : a.slot === 'armor' ? 'ชุดเกราะ' : 'รองเท้า', slotKey: a.slot === 'helmet' ? 'equippedHelmet' : a.slot === 'armor' ? 'equippedArmor' : 'equippedBoots' };
+    }
+    function cwTarget(el) {
+        if (!el || !player) return null;
+        if (el.classList.contains('inv-slot')) {
+            const idx = parseInt(el.dataset.invIdx, 10), id = player.inventorySlots[idx];
+            return id ? { id, from: 'inv', idx } : null;
+        }
+        const key = CW_KEY[el.dataset.slot], id = player[key];
+        return id ? { id, from: 'eq', slotKey: key } : null;
+    }
+    function cwExtra() {
+        const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        set('cwLv', 'Lv.' + player.lv);
+        set('cwGold', player.gold);
+        set('cwStam', typeof maxStamina === 'function' ? maxStamina() : 100);
+        set('cwCrit', Math.round((0.1 + player.agi * 0.01) * 100) + '%');
+        set('cwDash', getDashCooldownMax().toFixed(2) + ' วิ');
+        document.querySelectorAll('#statsModal .eq-slot').forEach(b => {
+            const t = cwTarget(b);
+            b.classList.toggle('filled', !!t);
+            b.classList.toggle('cw-sel', !!(cwSel && cwSel.from === 'eq' && t && cwSel.slotKey === t.slotKey));
+        });
+        cwInfo();
+    }
+    function cwInfo() {
+        const el = document.getElementById('cwInfo');
+        if (!el || !player) return;
+        const hovering = !!cwHover, tg = cwHover || cwSel;
+        const it = tg && cwFind(tg.id);
+        if (!it) { el.innerHTML = '<span style="color:#71717a">เลื่อนเมาส์หรือคลิกไอเท็มเพื่อดูรายละเอียด</span>'; return; }
+        const equipped = player[it.slotKey] === it.id;
+        const num = o => ({ ATK: (o && o.atkBonus) || 0, HP: (o && o.hp) || 0, DEF: (o && o.def) || 0, SPD: (o && o.spd) || 0 });
+        let cmp = '';
+        if (!equipped) {
+            const a = num(it), b = num(cwFind(player[it.slotKey]));
+            cmp = Object.keys(a).map(k => [k, a[k] - b[k]]).filter(x => x[1]).map(([k, d]) => `<span class="${d > 0 ? 'up' : 'dn'}">${k} ${d > 0 ? '+' : ''}${d}</span>`).join(' &nbsp; ');
+            if (cmp) cmp = `<div class="d">เทียบกับที่ใส่อยู่: ${cmp}</div>`;
+        }
+        const btn = (cwSel && cwSel.id === it.id) ? `<button data-cw-act="${equipped ? 'off' : 'on'}">${equipped ? 'ถอดออก' : 'สวมใส่'}</button>` : '';
+        el.innerHTML = `<b>${it.icon} ${it.name}</b> <span style="color:#71717a">• ${it.kind}${equipped ? ' • ใส่อยู่' : ''}</span><div class="d">${it.desc}</div>${cmp}${btn}`;
+    }
+    function cwEquip(id) {
+        const it = cwFind(id);
+        if (!it) return;
+        player[it.slotKey] = it.id;
+        recalcPlayerStats(true); AudioEngine.coin();
+        showToast(`สวมใส่ ${it.name} แล้ว`, 'text-amber-300');
+        updateHud(); saveGame();
+    }
+    function cwUnequip(slotKey) {
+        player[slotKey] = null;
+        recalcPlayerStats(true);
+        showToast(slotKey === 'equippedWeapon' ? 'ถอดอาวุธแล้ว (ใช้หมัดเปล่าต่อสู้)' : 'ถอดอุปกรณ์เก็บลงกระเป๋าแล้ว', 'text-sky-300');
+        updateHud(); saveGame();
+    }
+    (function wireCharWindow() {
+        const modal = document.getElementById('statsModal');
+        modal.addEventListener('mouseover', e => {
+            const s = e.target.closest('.inv-slot, .eq-slot'), t = s ? cwTarget(s) : null;
+            if ((t && t.id) !== (cwHover && cwHover.id)) { cwHover = t; cwInfo(); }
+        });
+        modal.addEventListener('mouseleave', () => { if (cwHover) { cwHover = null; cwInfo(); } });
+        modal.addEventListener('click', e => {
+            const b = e.target.closest('[data-cw-act]');
+            if (b && cwSel) {
+                if (b.dataset.cwAct === 'on') cwEquip(cwSel.id); else cwUnequip(cwFind(cwSel.id).slotKey);
+                return;
+            }
+            const s = e.target.closest('.inv-slot, .eq-slot');
+            if (!s) return;
+            cwSel = cwTarget(s);
+            cwHover = null;
+            renderCharEquipment();
+            document.querySelectorAll('#charInventoryList .inv-slot').forEach(x => x.classList.toggle('cw-sel', !!(cwSel && cwSel.from === 'inv' && +x.dataset.invIdx === cwSel.idx)));
+        });
+        window.addEventListener('keydown', e => { if (e.code === 'Escape') modal.classList.add('hidden'); });
+        setInterval(() => { if (player && !modal.classList.contains('hidden')) drawPortrait(performance.now()); }, 60);
+    })();
+
+    function drawPortrait(t) {
+        const c = document.getElementById('cwCanvas');
+        if (!c || !player) return;
+        const g = c.getContext('2d');
+        g.setTransform(2, 0, 0, 2, 0, 0);
+        g.clearRect(0, 0, 200, 260);
+        const bg = g.createRadialGradient(100, 120, 10, 100, 130, 175);
+        bg.addColorStop(0, '#6b1530'); bg.addColorStop(0.5, '#2a0b17'); bg.addColorStop(1, '#07070a');
+        g.fillStyle = bg; g.fillRect(0, 0, 200, 260);
+        g.save(); g.translate(100, 130); g.globalCompositeOperation = 'lighter';
+        for (let k = 0; k < 10; k++) {
+            g.save(); g.rotate(t / 7000 + k * Math.PI / 5);
+            g.fillStyle = 'rgba(244,63,94,0.07)';
+            g.beginPath(); g.moveTo(0, 0); g.lineTo(-14, -190); g.lineTo(14, -190); g.fill();
+            g.restore();
+        }
+        g.restore();
+        g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.ellipse(100, 232, 62, 12, 0, 0, Math.PI * 2); g.fill();
+
+        const bob = Math.sin(t / 450) * 2.5, sway = Math.sin(t / 700) * 6, cx = 100, cy = 140 + bob, R = 50;
+        const eq = { w: player.equippedWeapon, h: player.equippedHelmet, a: player.equippedArmor, b: player.equippedBoots };
+        const grad = (x0, y0, x1, y1, stops) => { const q = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => q.addColorStop(o, col)); return q; };
+
+        // cape
+        g.beginPath();
+        g.moveTo(cx - 36, cy - 30);
+        g.quadraticCurveTo(cx - 92, cy + 38 + sway, cx - 64, cy + 94);
+        g.lineTo(cx + 64, cy + 94);
+        g.quadraticCurveTo(cx + 92, cy + 38 - sway, cx + 36, cy - 30);
+        g.closePath();
+        g.fillStyle = grad(0, cy - 30, 0, cy + 94, [[0, '#e11d48'], [1, '#4c0519']]); g.fill();
+        g.strokeStyle = '#2a0210'; g.lineWidth = 2; g.stroke();
+
+        // boots
+        const bootCol = { boot_swift: ['#fbbf24', '#92400e'], boot_shadow: ['#a78bfa', '#4c1d95'], c_slime_boots: ['#6ee7b7', '#047857'] }[eq.b] || ['#71717a', '#27272a'];
+        [-1, 1].forEach(s => {
+            const fx = cx + s * 22;
+            if (eq.b) { g.fillStyle = grad(0, 186, 0, 208, [[0, bootCol[0]], [1, bootCol[1]]]); g.beginPath(); g.roundRect(fx - 12, 184, 24, 24, 5); g.fill(); g.strokeStyle = '#0b0b10'; g.lineWidth = 1.5; g.stroke(); }
+            g.fillStyle = grad(0, 198, 0, 218, [[0, bootCol[0]], [1, bootCol[1]]]);
+            g.beginPath(); g.ellipse(fx + s * 3, 208, 18, 11, 0, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#0b0b10'; g.lineWidth = 1.5; g.stroke();
+        });
+
+        // body
+        const orb = g.createRadialGradient(cx - 16, cy - 20, 4, cx, cy, R);
+        orb.addColorStop(0, '#f0f9ff'); orb.addColorStop(0.5, '#38bdf8'); orb.addColorStop(1, '#172554');
+        g.fillStyle = orb; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(224,242,254,0.85)'; g.lineWidth = 2.5; g.stroke();
+
+        // armor
+        const am = { arm_plate: ['#e2e8f0', '#475569'], arm_dragon: ['#fca5a5', '#7f1d1d'], c_magma_armor: ['#78716c', '#1c1917'] }[eq.a];
+        if (am) {
+            g.save(); g.beginPath(); g.arc(cx, cy, R - 1, 0, Math.PI * 2); g.clip();
+            g.fillStyle = grad(0, cy - 6, 0, cy + R, [[0, am[0]], [1, am[1]]]);
+            g.beginPath(); g.moveTo(cx - R, cy - 4); g.quadraticCurveTo(cx, cy + 10, cx + R, cy - 4); g.lineTo(cx + R, cy + R); g.lineTo(cx - R, cy + R); g.fill();
+            g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - R, cy - 4); g.quadraticCurveTo(cx, cy + 10, cx + R, cy - 4); g.stroke();
+            if (eq.a === 'arm_dragon') {
+                g.strokeStyle = 'rgba(0,0,0,0.28)'; g.lineWidth = 1.5;
+                for (let r = 0; r < 4; r++) for (let q = -3; q <= 3; q++) { g.beginPath(); g.arc(cx + q * 15 + (r % 2) * 7, cy + 14 + r * 11, 8, 0, Math.PI); g.stroke(); }
+            } else if (eq.a === 'c_magma_armor') {
+                g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(251,146,60,${0.7 + 0.3 * Math.sin(t / 300)})`; g.lineWidth = 3;
+                g.beginPath(); g.moveTo(cx - 26, cy + 10); g.lineTo(cx - 6, cy + 26); g.lineTo(cx - 14, cy + 44); g.moveTo(cx - 6, cy + 26); g.lineTo(cx + 18, cy + 22); g.lineTo(cx + 30, cy + 8); g.stroke();
+            } else {
+                g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy + 6); g.lineTo(cx, cy + R); g.stroke();
+            }
+            g.restore();
+            [-1, 1].forEach(s => {
+                g.fillStyle = grad(0, cy - 20, 0, cy + 10, [[0, am[0]], [1, am[1]]]);
+                g.beginPath(); g.arc(cx + s * (R - 2), cy - 4, 14, 0, Math.PI * 2); g.fill();
+                g.strokeStyle = '#0b0b10'; g.lineWidth = 2; g.stroke();
+            });
+        }
+
+        // hood (behind the visor)
+        if (eq.h === 'helm_shadow') {
+            g.beginPath();
+            g.moveTo(cx - R - 6, cy + 6);
+            g.quadraticCurveTo(cx - R - 10, cy - R - 8, cx + 6, cy - R - 34);
+            g.quadraticCurveTo(cx + R + 10, cy - R - 8, cx + R + 6, cy + 6);
+            g.quadraticCurveTo(cx + R - 4, cy - 28, cx, cy - 30);
+            g.quadraticCurveTo(cx - R + 4, cy - 28, cx - R - 6, cy + 6);
+            g.fillStyle = grad(0, cy - R - 30, 0, cy + 6, [[0, '#7c3aed'], [1, '#1e1b4b']]); g.fill();
+            g.strokeStyle = '#0b0b10'; g.lineWidth = 2; g.stroke();
+        }
+        // visor + eyes
+        g.fillStyle = '#020617'; g.beginPath(); g.roundRect(cx - 32, cy - 18, 64, 26, 12); g.fill();
+        g.shadowColor = '#facc15'; g.shadowBlur = 14; g.fillStyle = '#fef08a';
+        [-14, 14].forEach(x => { g.beginPath(); g.arc(cx + x, cy - 5, 4.5, 0, Math.PI * 2); g.fill(); });
+        g.shadowBlur = 0;
+
+        // helmet / crown (in front)
+        if (eq.h === 'helm_iron') {
+            g.beginPath(); g.arc(cx, cy - 14, R + 4, Math.PI, Math.PI * 2); g.closePath();
+            g.fillStyle = grad(cx - R, 0, cx + R, 0, [[0, '#475569'], [0.4, '#e2e8f0'], [1, '#334155']]); g.fill();
+            g.strokeStyle = '#0f172a'; g.lineWidth = 2.5; g.stroke();
+            g.fillStyle = '#94a3b8'; g.fillRect(cx - 4, cy - 14, 8, 22);
+            g.fillStyle = '#dc2626'; g.beginPath(); g.ellipse(cx, cy - R - 10, 7, 15, 0, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#450a0a'; g.lineWidth = 1.5; g.stroke();
+        } else if (eq.h === 'c_lord_crown') {
+            g.save(); g.globalCompositeOperation = 'lighter';
+            const cg = g.createRadialGradient(cx, cy - R, 2, cx, cy - R, 46); cg.addColorStop(0, 'rgba(217,70,239,0.5)'); cg.addColorStop(1, 'rgba(217,70,239,0)');
+            g.fillStyle = cg; g.fillRect(cx - 50, cy - R - 50, 100, 100); g.restore();
+            const y0 = cy - R + 10;
+            g.beginPath(); g.moveTo(cx - 28, y0); g.lineTo(cx - 32, y0 - 26); g.lineTo(cx - 16, y0 - 12); g.lineTo(cx, y0 - 34); g.lineTo(cx + 16, y0 - 12); g.lineTo(cx + 32, y0 - 26); g.lineTo(cx + 28, y0); g.closePath();
+            g.fillStyle = grad(0, y0 - 34, 0, y0, [[0, '#fde047'], [1, '#b45309']]); g.fill(); g.strokeStyle = '#78350f'; g.lineWidth = 2; g.stroke();
+            [[0, y0 - 14, '#e11d48'], [-19, y0 - 7, '#38bdf8'], [19, y0 - 7, '#38bdf8']].forEach(([x, y, col]) => { g.fillStyle = col; g.beginPath(); g.arc(cx + x, y, 4, 0, Math.PI * 2); g.fill(); });
+        }
+
+        // weapon in the right hand
+        const wi = cwFind(eq.w), base = wi ? (wi.base || wi.id) : null;
+        const hx = cx + R + 8, hy = cy + 34;
+        if (base) {
+            g.save(); g.translate(hx, hy);
+            const bone = eq.w === 'c_bone_blade', venom = eq.w === 'c_venom_bow', night = eq.w === 'c_night_staff';
+            if (base === 'sword' || base === 'greatsword') {
+                const big = base === 'greatsword', w = big ? 11 : 6, len = big ? 120 : 92;
+                g.rotate(-0.08);
+                g.shadowColor = big ? '#fb923c' : '#38bdf8'; g.shadowBlur = 10;
+                g.beginPath(); g.moveTo(-w, -8); g.lineTo(w, -8); g.lineTo(w, -len + 14); g.lineTo(0, -len); g.lineTo(-w, -len + 14); g.closePath();
+                g.fillStyle = grad(-w, 0, w, 0, bone ? [[0, '#fef3c7'], [0.5, '#d6d3d1'], [1, '#fffbeb']] : [[0, '#f8fafc'], [0.5, '#94a3b8'], [1, '#e2e8f0']]); g.fill();
+                g.shadowBlur = 0; g.strokeStyle = '#0f172a'; g.lineWidth = 1.8; g.stroke();
+                g.fillStyle = big ? '#fb923c' : '#cbd5e1'; g.fillRect(-1.5, -len + 18, 3, len - 34);
+                g.fillStyle = bone ? '#a16207' : '#facc15'; g.beginPath(); g.roundRect(-(w + 9), -12, (w + 9) * 2, 7, 3); g.fill(); g.strokeStyle = '#713f12'; g.stroke();
+                g.fillStyle = '#78350f'; g.fillRect(-3, -6, 6, 22);
+            } else if (base === 'bow') {
+                const col = venom ? ['#bef264', '#3f6212'] : ['#fcd34d', '#78350f'];
+                g.strokeStyle = col[1]; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.arc(-26, 0, 58, -1.0, 1.0); g.stroke();
+                g.strokeStyle = col[0]; g.lineWidth = 4.5; g.beginPath(); g.arc(-26, 0, 58, -1.0, 1.0); g.stroke();
+                g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-26 + Math.cos(-1) * 58, Math.sin(-1) * 58); g.lineTo(-26 + Math.cos(1) * 58, Math.sin(1) * 58); g.stroke();
+            } else if (base === 'staff') {
+                g.strokeStyle = '#451a03'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 48); g.lineTo(0, -88); g.stroke();
+                g.strokeStyle = night ? '#6d28d9' : '#a16207'; g.lineWidth = 5; g.stroke();
+                const oy = -98 + Math.sin(t / 400) * 3;
+                g.save(); g.globalCompositeOperation = 'lighter';
+                const og = g.createRadialGradient(0, oy, 1, 0, oy, 34); og.addColorStop(0, night ? 'rgba(232,121,249,0.85)' : 'rgba(192,132,252,0.85)'); og.addColorStop(1, 'rgba(192,132,252,0)');
+                g.fillStyle = og; g.fillRect(-36, oy - 36, 72, 72); g.restore();
+                const o2 = g.createRadialGradient(-3, oy - 3, 1, 0, oy, 12); o2.addColorStop(0, '#faf5ff'); o2.addColorStop(0.5, night ? '#e879f9' : '#c084fc'); o2.addColorStop(1, '#581c87');
+                g.fillStyle = o2; g.beginPath(); g.arc(0, oy, 12, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#2e1065'; g.lineWidth = 1.5; g.stroke();
+            }
+            g.restore();
+        }
+        g.fillStyle = '#1e3a8a'; g.beginPath(); g.arc(hx, hy, 9, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; g.stroke();
+        if (!base) { g.fillStyle = '#fde68a'; g.beginPath(); g.arc(hx, hy, 6, 0, Math.PI * 2); g.fill(); }
+    }
+
+    // ===================== Save slots =====================
+    const SLOT_COUNT = 3;
+    const slotKey = n => `shadow_dungeon_rpg_slot_${n}`;
+    let currentSlot = null, playTime = 0, importTarget = null;
+
+    function storageOk() {
+        try { localStorage.setItem('sd_probe', '1'); localStorage.removeItem('sd_probe'); return true; } catch (e) { return false; }
+    }
+    function readSlot(n) {
+        let raw = null;
+        try { raw = localStorage.getItem(slotKey(n)); } catch (e) {}
+        if (!raw) return null;
+        try {
+            const d = JSON.parse(raw);
+            if (d && d.player && typeof d.player === 'object') return { ok: true, data: d };
+        } catch (e) {}
+        return { ok: false };
+    }
+    function migrateOldSave() {
+        try {
+            if (localStorage.getItem('sd_migrated')) return;
+            const old = localStorage.getItem(SAVE_KEY);
+            if (old && !localStorage.getItem(slotKey(1))) {
+                const d = JSON.parse(old);
+                if (d && d.player) {
+                    d.savedAt = Date.now(); d.playTime = d.playTime || 0;
+                    localStorage.setItem(slotKey(1), JSON.stringify(d));
+                }
+            }
+            localStorage.setItem('sd_migrated', '1');
+        } catch (e) {}
+    }
+    function saveGame() {
+        if (!currentSlot || !player) return false;
+        try {
+            const data = {
+                v: 2, player, floor: rematch ? savedFloor : floor, ngPlus,
+                savedAt: Date.now(), playTime: Math.round(playTime)
+            };
+            localStorage.setItem(slotKey(currentSlot), JSON.stringify(data));
+            return true;
+        } catch (e) { return false; }
+    }
+    function loadGame(n) {
+        const r = readSlot(n);
+        if (!r || !r.ok) return false;
+        const d = r.data;
+        player = Object.assign(createDefaultPlayer(), d.player);
+        floor = d.floor || 1;
+        ngPlus = d.ngPlus || 0;
+        playTime = d.playTime || 0;
+        currentSlot = n;
+        rematch = null;
+        recalcPlayerStats(false);
+        return true;
+    }
+    function fmtTime(s) {
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+        return h ? `${h} ชม. ${m} น.` : `${m} นาที`;
+    }
+    function fmtDate(ts) {
+        try { return new Date(ts).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return ''; }
+    }
+    function slotMsg(t) { const e = document.getElementById('slotMsg'); if (e) e.textContent = t || ''; }
+
+    function renderSlots() {
+        const box = document.getElementById('slotList');
+        if (!box) return;
+        box.innerHTML = '';
+        for (let n = 1; n <= SLOT_COUNT; n++) {
+            const r = readSlot(n);
+            const card = document.createElement('div');
+            card.className = 'slotCard' + (r ? ' filled' : '');
+            let info = '', btns = '';
+            if (!r) {
+                info = '<div class="slotInfo" style="color:#71717a">ช่องว่าง</div>';
+                btns = `<button class="new main" data-a="new" data-n="${n}">⚔️ เริ่มการผจญภัย</button><button data-a="import" data-n="${n}">📥 นำเข้า</button>`;
+            } else if (!r.ok) {
+                info = '<div class="slotInfo" style="color:#fca5a5">⚠️ ข้อมูลเซฟเสียหาย อ่านไม่ได้</div>';
+                btns = `<button class="danger" data-a="del" data-n="${n}">🗑 ลบ</button><button data-a="import" data-n="${n}">📥 นำเข้า</button>`;
+            } else {
+                const d = r.data, p = d.player;
+                info = `<div class="slotInfo">นักรบเงา • <b>Lv.${p.lv || 1}</b> • ชั้น ${d.floor || 1}${d.ngPlus ? ' • NG+' + d.ngPlus : ''} • 🪙 ${p.gold || 0}<small>⏱ ${fmtTime(d.playTime || 0)}${d.savedAt ? ' • บันทึก ' + fmtDate(d.savedAt) : ''}</small></div>`;
+                btns = `<button class="main" data-a="load" data-n="${n}">▶ เล่นต่อ</button><button data-a="new" data-n="${n}">เริ่มใหม่</button><button data-a="export" data-n="${n}">📤</button><button data-a="import" data-n="${n}">📥</button><button class="danger" data-a="del" data-n="${n}">🗑</button>`;
+            }
+            card.innerHTML = `<div class="slotTop"><b>ช่องเซฟ ${n}</b><span>${currentSlot === n ? 'กำลังเล่น' : ''}</span></div>${info}<div class="slotBtns">${btns}</div>`;
+            box.appendChild(card);
+        }
+        if (!storageOk()) slotMsg('⚠️ เบราว์เซอร์นี้ไม่อนุญาตให้เซฟ (เล่นได้แต่จะไม่ถูกบันทึก) ลองเปิดไฟล์นอกโหมดส่วนตัว');
+    }
+    function checkSaveAvailable() { renderSlots(); }
+
+    function armConfirm(btn, label, fn) {
+        if (btn.classList.contains('armed')) { fn(); return; }
+        const old = btn.textContent;
+        btn.classList.add('armed'); btn.textContent = label;
+        setTimeout(() => { if (btn.isConnected) { btn.classList.remove('armed'); btn.textContent = old; } }, 3000);
+    }
+    function enterGame() {
+        AudioEngine.init();
+        document.getElementById('mainMenu').classList.add('hidden');
+        document.getElementById('hudLayer').classList.remove('hidden');
+        gameState = 'playing';
+        startLobby();
+    }
+    function startNewGame(n) {
+        currentSlot = n;
+        player = createDefaultPlayer();
+        floor = 1; ngPlus = 0; playTime = 0; rematch = null;
+        enterGame();
+        saveGame();
+        showToast(`เริ่มการผจญภัยในช่องเซฟ ${n}`, 'text-amber-300');
+    }
+    function continueSlot(n) {
+        if (!loadGame(n)) { slotMsg('โหลดเซฟไม่ได้'); renderSlots(); return; }
+        enterGame();
+        showToast(`โหลดช่องเซฟ ${n} สำเร็จ!`, 'text-emerald-400');
+    }
+    function exportSlot(n) {
+        const raw = localStorage.getItem(slotKey(n));
+        if (!raw) return;
+        const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = `shadow_dungeon_slot${n}.json`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        slotMsg(`ส่งออกช่อง ${n} แล้ว (ไฟล์ shadow_dungeon_slot${n}.json)`);
+    }
+    function importSlot(n, file) {
+        const rd = new FileReader();
+        rd.onload = () => {
+            try {
+                const d = JSON.parse(rd.result);
+                if (!d || typeof d.player !== 'object' || !(d.player.lv >= 1)) throw new Error('bad');
+                localStorage.setItem(slotKey(n), JSON.stringify(d));
+                slotMsg(`นำเข้าลงช่อง ${n} สำเร็จ`);
+            } catch (e) { slotMsg('ไฟล์นี้ไม่ใช่เซฟของเกม หรือข้อมูลเสียหาย'); }
+            renderSlots();
+        };
+        rd.readAsText(file);
+    }
+    document.getElementById('slotList').addEventListener('click', ev => {
+        const b = ev.target.closest('button[data-a]');
+        if (!b) return;
+        const n = +b.dataset.n, a = b.dataset.a;
+        slotMsg('');
+        if (a === 'load') continueSlot(n);
+        else if (a === 'new') {
+            if (readSlot(n)) armConfirm(b, 'กดอีกครั้ง = ทับเซฟเดิม!', () => startNewGame(n));
+            else startNewGame(n);
+        } else if (a === 'del') armConfirm(b, 'ลบจริงหรือ? กดอีกครั้ง', () => { try { localStorage.removeItem(slotKey(n)); } catch (e) {} renderSlots(); });
+        else if (a === 'export') exportSlot(n);
+        else if (a === 'import') {
+            const go = () => { importTarget = n; const f = document.getElementById('slotImport'); f.value = ''; f.click(); };
+            if (readSlot(n)) armConfirm(b, 'กดอีกครั้ง = ทับเซฟเดิม!', go); else go();
+        }
+    });
+    document.getElementById('slotImport').addEventListener('change', ev => {
+        const f = ev.target.files && ev.target.files[0];
+        if (f && importTarget) importSlot(importTarget, f);
+    });
+    migrateOldSave();
+    function showMenuScreen(which) {
+        document.getElementById('titleScreen').classList.toggle('hidden', which !== 'title');
+        document.getElementById('slotScreen').classList.toggle('hidden', which !== 'slots');
+        if (which === 'slots') { slotMsg(''); renderSlots(); }
+    }
+    document.getElementById('btnPressStart').addEventListener('click', () => { AudioEngine.init(); showMenuScreen('slots'); });
+    document.getElementById('btnBackTitle').addEventListener('click', () => showMenuScreen('title'));
+    window.addEventListener('keydown', e => {
+        const menu = document.getElementById('mainMenu');
+        if (e.code === 'Enter' && gameState === 'menu' && !menu.classList.contains('hidden') && !document.getElementById('titleScreen').classList.contains('hidden')) document.getElementById('btnPressStart').click();
+    });
+
+
+    function goToMenu() {
+        saveGame();
+        hideBossCountdown();
+        ['statsModal', 'shopModal', 'gearShopModal', 'treeModal', 'forgeModal', 'gateModal', 'gameOverModal', 'victoryModal'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.add('hidden'); });
+        document.getElementById('toastArea').innerHTML = '';
+        enemies = []; projectiles = []; aoeTelegraphs = []; poisonPools = []; slowZones = []; shockwaves = [];
+        particles = []; slashEffects = []; floatingTexts = []; playerMeteors = [];
+        portal = null; lobbyPortal = null; lobbyCamp = null; lobbyShop = null; lobbyCraft = null; lobbyGate = null;
+        rematch = null; keys = {}; mouse.down = false;
+        player = null; currentSlot = null; wavePhase = 'lobby'; gameState = 'menu';
+        document.getElementById('hudLayer').classList.add('hidden');
+        document.getElementById('mainMenu').classList.remove('hidden');
+        showMenuScreen('slots');
     }
 
     function performAttack() {
@@ -2044,6 +2645,7 @@
         const wall = 56;
         player.x = Math.max(wall, Math.min(WORLD_W - wall, player.x));
         player.y = Math.max(wall, Math.min(WORLD_H - wall, player.y));
+        { const q = toArena(player.x, player.y, player.radius + 12); player.x = q.x; player.y = q.y; }
 
         mouse.worldX = mouse.x + camera.x - canvas.width / 2;
         mouse.worldY = mouse.y + camera.y - canvas.height / 2;
@@ -2433,6 +3035,7 @@
             e.y += e.vy * dt;
             e.x = Math.max(wall + e.radius, Math.min(WORLD_W - wall - e.radius, e.x));
             e.y = Math.max(wall + e.radius, Math.min(WORLD_H - wall - e.radius, e.y));
+            { const q = toArena(e.x, e.y, e.radius + 6); e.x = q.x; e.y = q.y; }
 
             if (!(e.isBoss && (e.jumping || e.invuln || e.tired > 0)) && dist < e.radius + player.radius - 2) {
                 damagePlayer(e.atk, dx / dist, dy / dist);
@@ -2459,7 +3062,7 @@
             p.y += p.vy * dt;
             p.life -= dt;
             if (p.kind === 'web') p.range -= Math.hypot(p.vx, p.vy) * dt;
-            if (p.life <= 0 || p.x < wall || p.x > WORLD_W - wall || p.y < wall || p.y > WORLD_H - wall || (p.kind === 'web' && p.range <= 0)) {
+            if (p.life <= 0 || p.x < wall || p.x > WORLD_W - wall || p.y < wall || p.y > WORLD_H - wall || (p.kind === 'web' && p.range <= 0) || !inArena(p.x, p.y, 4)) {
                 if (p.kind === 'web') addSlowZone('web', p.x, p.y, p.x, p.y, 62, 6);
                 projectiles.splice(i, 1);
                 continue;
@@ -2573,6 +3176,7 @@
     function getFloorLayer() {
         const key = wavePhase === 'lobby' ? 'lobby' : 'f' + Math.min(5, floor);
         if (floorCache[key]) return floorCache[key];
+        if (key === 'f1') return (floorCache[key] = buildCaveLayer());
         const themes = {
             lobby: { h: 145, s: 14, l: 13, moss: '74,160,90' },
             f1: { h: 160, s: 10, l: 12, moss: '52,180,120' },
@@ -3006,7 +3610,7 @@
         if (lightCanvas.width !== w || lightCanvas.height !== h) { lightCanvas.width = w; lightCanvas.height = h; }
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, w, h);
-        lctx.fillStyle = wavePhase === 'lobby' ? 'rgba(1,4,3,0.48)' : 'rgba(2,1,6,0.62)';
+        lctx.fillStyle = wavePhase === 'lobby' ? 'rgba(1,4,3,0.48)' : (caveOn() ? 'rgba(1,7,5,0.58)' : 'rgba(2,1,6,0.62)');
         lctx.fillRect(0, 0, w, h);
         lctx.globalCompositeOperation = 'destination-out';
         const light = (x, y, r, a = 1) => {
@@ -3026,6 +3630,8 @@
             light(WORLD_W / 2, WORLD_H / 2 + 20, 410);
             if (lobbyCamp) light(lobbyCamp.x, lobbyCamp.y, 190, 0.8);
             if (lobbyShop) light(lobbyShop.x, lobbyShop.y, 190, 0.8);
+            if (lobbyCraft) light(lobbyCraft.x, lobbyCraft.y, 190, 0.8);
+            if (lobbyGate) light(lobbyGate.x, lobbyGate.y, 260, 0.9);
         }
         [portal, lobbyPortal].forEach(p => { if (p) light(p.x, p.y, 240); });
         enemies.forEach(e => light(e.x, e.y, e.radius * 5 + 50, 0.7));
@@ -3034,7 +3640,10 @@
         aoeTelegraphs.forEach(a => light(a.x, a.y, a.radius * 2, 0.75));
         slowZones.forEach(z => { if (z.fly <= 0) light(z.x, z.y, z.radius * 2, 0.55); });
         poisonPools.forEach(p => light(p.x, p.y, p.radius * 2.2, 0.5));
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(lightCanvas, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
     }
 
     function drawPortal(p, t, rgb, main, pale, icon) {
@@ -3098,6 +3707,36 @@
         ctx.restore();
         drawFlame(cx, cy, 1.35, t);
 
+        if (lobbyGate) {
+            const x = lobbyGate.x, y = lobbyGate.y;
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            ctx.beginPath(); ctx.ellipse(x, y + 46, 74, 16, 0, 0, TAU); ctx.fill();
+            [-1, 1].forEach(sd => {
+                const px = x + sd * 66;
+                poly([[px - 11, y + 44], [px + 11, y + 44], [px + 8, y - 52], [px - 8, y - 52]], '#3f3f46', '#09090b');
+                poly([[px - 15, y - 52], [px + 15, y - 52], [px + 12, y - 62], [px - 12, y - 62]], '#52525b', '#09090b');
+                ctx.save(); ctx.globalCompositeOperation = 'lighter';
+                glow(px, y - 20, 22, '244,63,94', 0.35 + 0.15 * Math.sin(t * 0.005 + sd));
+                ctx.restore();
+                circle(px, y - 20, 4, '#fb7185');
+            });
+            drawPortal(lobbyGate, t, '190,24,93', '#f43f5e', '#fecdd3');
+        }
+        if (lobbyCraft) {
+            const x = lobbyCraft.x, y = lobbyCraft.y;
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            ctx.beginPath(); ctx.ellipse(x, y + 30, 62, 17, 0, 0, TAU); ctx.fill();
+            poly([[x - 50, y - 6], [x + 50, y - 6], [x + 50, y + 8], [x - 50, y + 8]], '#92400e', '#2b1203');
+            poly([[x - 44, y + 8], [x - 34, y + 8], [x - 34, y + 30], [x - 44, y + 30]], '#78350f', '#2b1203');
+            poly([[x + 34, y + 8], [x + 44, y + 8], [x + 44, y + 30], [x + 34, y + 30]], '#78350f', '#2b1203');
+            poly([[x - 26, y - 6], [x - 14, y - 22], [x + 30, y - 22], [x + 30, y - 14], [x + 14, y - 12], [x + 14, y - 6]], '#64748b', '#0f172a');
+            poly([[x - 26, y - 22], [x - 40, y - 18], [x - 26, y - 14]], '#94a3b8', '#0f172a', 1.5);
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            glow(x + 4, y - 24, 22 + 4 * Math.sin(t * 0.008), '251,146,60', 0.55);
+            ctx.restore();
+            poly([[x + 34, y - 8], [x + 40, y - 36], [x + 44, y - 36], [x + 40, y - 8]], '#78350f');
+            poly([[x + 30, y - 40], [x + 50, y - 40], [x + 50, y - 32], [x + 30, y - 32]], '#cbd5e1', '#0f172a', 1.5);
+        }
         if (lobbyCamp) {
             const x = lobbyCamp.x, y = lobbyCamp.y;
             ctx.fillStyle = 'rgba(0,0,0,0.5)';
@@ -3128,7 +3767,9 @@
     function drawLobbyLabels() {
         const items = [
             [lobbyCamp, '⛺ แคมป์ (ยา & ตีบวก)', '#6ee7b7', '[E] เปิดแคมป์', -68],
-            [lobbyShop, '🏪 ร้านค้าอาวุธ & เกราะ', '#fbbf24', '[E] เปิดร้านค้าอุปกรณ์', -49]
+            [lobbyShop, '🏪 ร้านค้าอาวุธ & เกราะ', '#fbbf24', '[E] เปิดร้านค้าอุปกรณ์', -49],
+            [lobbyCraft, '⚒️ โต๊ะ Craft (ของจากบอส)', '#7dd3fc', '[E] เปิดโต๊ะ Craft', -52],
+            [lobbyGate, '🌀 ประตูมิติ (ท้าบอสซ้ำ)', '#fda4af', '[E] เลือกบอส', -76]
         ];
         items.forEach(([o, name, color, hint, dy]) => {
             if (!o) return;
@@ -3152,6 +3793,7 @@
         ctx.drawImage(getFloorLayer(), 0, 0);
 
         torches.forEach(tc => {
+            if (tc.kind === 'mush') { drawMushroom(tc.x, tc.y, t, tc.s); return; }
             ctx.fillStyle = '#292524';
             ctx.beginPath(); ctx.roundRect(tc.x - 14, tc.y + 3, 28, 13, 5); ctx.fill();
             ctx.strokeStyle = '#78716c'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -3348,7 +3990,7 @@
             const x = (k * 197.3 + Math.sin(t * 0.0003 + k) * 40 + WORLD_W) % WORLD_W;
             const y = WORLD_H - ((k * 89.7 + t * (0.008 + (k % 5) * 0.003)) % WORLD_H);
             ctx.globalAlpha = 0.12 + 0.12 * Math.sin(t * 0.002 + k);
-            circle(x, y, 1.3 + (k % 3) * 0.5, '#fde68a');
+            circle(x, y, 1.3 + (k % 3) * 0.5, caveOn() ? '#86efac' : '#fde68a');
         }
         ctx.restore();
 
@@ -3528,6 +4170,7 @@
     function renderCharEquipment() {
         const listEl = document.getElementById('charInventoryList');
         if (!listEl || !player) return;
+        cwExtra(); drawPortrait(performance.now());
 
         if (!Array.isArray(player.inventorySlots) || player.inventorySlots.length < 12) {
             player.inventorySlots = Array(20).fill(null);
@@ -3567,7 +4210,8 @@
             const el = document.getElementById(def.elId);
             if (!el) return;
             const item = findItem(player[def.key]);
-            el.textContent = item ? `${item.icon} ${item.name}` : '- ว่าง -';
+            el.textContent = item ? item.icon : CW_HOLD[def.key];
+            el.style.opacity = item ? '1' : '0.22';
             const box = el.parentElement;
             if (box) {
                 box.draggable = !!item;
@@ -3604,12 +4248,11 @@
             }
         });
 
-        listEl.className = 'grid grid-cols-4 gap-2 p-1 bg-black/30 rounded-xl border border-white/10';
         listEl.innerHTML = player.inventorySlots.map((id, idx) => {
             const item = findItem(id);
             const isEquipped = item && player[item.slotKey] === item.id;
             return `
-                <div data-inv-idx="${idx}" class="inv-slot relative h-14 rounded-lg border ${isEquipped ? 'border-emerald-400 bg-emerald-950/40' : 'border-white/15 bg-slate-900/80'} flex flex-col items-center justify-center p-1 transition-colors" ${item ? 'draggable="true" style="cursor:grab"' : ''}>
+                <div data-inv-idx="${idx}" class="inv-slot ${isEquipped ? 'is-eq' : ''} ${cwSel && cwSel.from === 'inv' && cwSel.idx === idx ? 'cw-sel' : ''} relative h-14 rounded-lg border ${isEquipped ? 'border-emerald-400 bg-emerald-950/40' : 'border-white/15 bg-slate-900/80'} flex flex-col items-center justify-center p-1 transition-colors" ${item ? 'draggable="true" style="cursor:grab"' : ''}>
                     ${item ? `
                         <div class="text-xl leading-none pointer-events-none">${item.icon}</div>
                         <div class="text-[9px] text-zinc-200 truncate w-full text-center mt-0.5 pointer-events-none">${item.name}</div>
@@ -3719,27 +4362,6 @@
     }
 
     // UI Buttons
-    document.getElementById('btnStartGame').addEventListener('click', () => {
-        AudioEngine.init();
-        player = createDefaultPlayer();
-        floor = 1;
-        document.getElementById('mainMenu').classList.add('hidden');
-        document.getElementById('hudLayer').classList.remove('hidden');
-        gameState = 'playing';
-        startLobby();
-    });
-
-    document.getElementById('btnContinueGame').addEventListener('click', () => {
-        AudioEngine.init();
-        if (loadGame()) {
-            document.getElementById('mainMenu').classList.add('hidden');
-            document.getElementById('hudLayer').classList.remove('hidden');
-            gameState = 'playing';
-            startLobby();
-            showToast('โหลดเซฟสำเร็จ!', 'text-emerald-400');
-        }
-    });
-
     document.getElementById('btnToggleStats').addEventListener('click', () => toggleModal('statsModal'));
     document.getElementById('closeStats').addEventListener('click', () => document.getElementById('statsModal').classList.add('hidden'));
     document.getElementById('closeShop').addEventListener('click', () => document.getElementById('shopModal').classList.add('hidden'));
@@ -3814,8 +4436,10 @@
     });
 
     document.getElementById('btnSaveGameHud').addEventListener('click', () => {
-        if (saveGame()) showToast('💾 บันทึกเกมเรียบร้อย!', 'text-emerald-400');
+        if (saveGame()) showToast(`💾 บันทึกลงช่องเซฟ ${currentSlot} เรียบร้อย!`, 'text-emerald-400');
+        else showToast('บันทึกไม่สำเร็จ (เบราว์เซอร์ไม่อนุญาต)', 'text-rose-400');
     });
+    document.getElementById('btnToMenu').addEventListener('click', goToMenu);
 
     document.getElementById('btnRespawn').addEventListener('click', () => {
         player.hp = player.maxHp;
@@ -3844,8 +4468,7 @@
     });
 
     document.getElementById('btnVictoryReset').addEventListener('click', () => {
-        localStorage.removeItem(SAVE_KEY);
-        location.reload();
+        goToMenu();
     });
 
     function updateHudDash() {
@@ -3894,6 +4517,10 @@
                     toggleModal('shopModal');
                 } else if (lobbyShop && Math.hypot(player.x - lobbyShop.x, player.y - lobbyShop.y) < lobbyShop.radius + 55) {
                     toggleModal('gearShopModal');
+                } else if (lobbyCraft && Math.hypot(player.x - lobbyCraft.x, player.y - lobbyCraft.y) < lobbyCraft.radius + 55) {
+                    toggleSys('forgeModal');
+                } else if (lobbyGate && Math.hypot(player.x - lobbyGate.x, player.y - lobbyGate.y) < lobbyGate.radius + 55) {
+                    toggleSys('gateModal');
                 }
             }
         }
@@ -3917,6 +4544,7 @@
         if (!lastTime) lastTime = timestamp;
         const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
         lastTime = timestamp;
+        if (gameState === 'playing' && player && document.getElementById('mainMenu').classList.contains('hidden')) playTime += dt;
         // ถ้าเฟรมไหนเกิด error เกมจะไม่ค้างถาวร
         try {
             systemsFrame();
