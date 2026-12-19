@@ -1446,7 +1446,7 @@
         e.move = { steps, i: 0, time: 0, started: false };
         e.jumping = false; e.jumpPhase = 'none'; e.charging = false;
         e.attackState = 'idle'; e.aimLaserTimer = 0; e.tele = null;
-        spawnText(e.x, e.y - e.radius - 25, name, '#fca5a5', 22, -32);
+        if (name) spawnText(e.x, e.y - e.radius - 25, name, '#fca5a5', 22, -32);
     }
 
     function enterPhase2(e) {
@@ -1483,7 +1483,8 @@
             }
             return true;
         }
-        const free = !e.jumping && !e.charging && e.attackState === 'idle';
+        if (e.leviOwner) return true; // หัวที่งอกใหม่: ทำท่าตามหัวหลักเท่านั้น
+        const free = !e.jumping && !e.charging && e.attackState === 'idle' && !(e.bossKey === 'leviathan' && enemies.some(h => h.leviOwner === e && h.move));
         if (e.p2 && free) e.patternTimer -= dt * 0.45;
         e.soulCd -= dt;
         if (e.soulCd <= 0 && free) {
@@ -1493,6 +1494,7 @@
             if (e.bossKey === 'leviathan' && (e.sinceBite || 0) >= 2) k = 2;
             e.lastMove = k;
             startMove(e, list[k].name, list[k].make(e));
+            if (e.bossKey === 'leviathan') enemies.forEach(h => { if (h.leviOwner === e) startMove(h, '', list[k].make(h)); });
             return true;
         }
         return false;
@@ -2227,6 +2229,12 @@
 
     // ===================== Secret boss: Leviathan (floor 6 arena) =====================
     const LEVI_HOME = { x: WORLD_W / 2, y: 150 };
+    const HX = b => (b.hx !== undefined ? b.hx : LEVI_HOME.x);   // ตำแหน่ง X ประจำของแต่ละหัว
+    const HEAD_GAP = 300;          // ระยะห่างหัวใหม่ซ้าย/ขวาจากหัวกลาง
+    const HEAD_SPREAD = 340;       // หัวซ้าย/ขวาเล็งเยื้องจากผู้เล่นเท่านี้ (กันซ้อนทับจนหลบไม่ได้)
+    const LEVI_REGROW_HP = 0.7;    // เลือดที่ฟื้นหลังงอกหัว (0.7 = 70%)
+    const LEVI_PIERCE = 1;         // ลำแสงเมินค่า DEF ของผู้เล่นกี่ส่วน (1 = ทั้งหมด)
+    const crossDir = d => ({ down: 'right', up: 'left', left: 'up', right: 'down' }[d]);
     const NOZ_YS = [200, 320, 440, 560, 680];
     const NOZ_X = [58, WORLD_W - 58];
     let tideShots = [], tailSweep = null, nozzleFx = null;
@@ -2236,10 +2244,10 @@
         tideShots.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r, life: 4, dmg });
     }
     function leviTick(e, dt) {
-        const mine = e.move && e.move.steps && e.move.steps.levi;
+        const mine = (e.move && e.move.steps && e.move.steps.levi) || e.growing;
         if (!mine) {
-            e.shielded = true; e.hide = false; e.rot = 0; e.neckLen = undefined; e.fade = 1; leviBeam = null; e.tele = e.tele && e.tele.type === 'circle' ? null : e.tele;
-            const dx = LEVI_HOME.x - e.x, dy = LEVI_HOME.y - e.y, d = Math.hypot(dx, dy);
+            e.shielded = true; e.hide = false; e.rot = 0; e.neckLen = undefined; e.fade = 1; e.beam = null; e.tele = e.tele && e.tele.type === 'circle' ? null : e.tele;
+            const dx = HX(e) - e.x, dy = LEVI_HOME.y - e.y, d = Math.hypot(dx, dy);
             if (d > 2) { const sp = Math.min(d, 420 * dt); e.x += dx / d * sp; e.y += dy / d * sp; }
             e.mouthWant = 0.2;
         }
@@ -2250,16 +2258,15 @@
     }
     function updateLevi(dt) {
         if (!leviOn()) { tideShots = []; tailSweep = null; nozzleFx = null; leviBeam = null; leviSlams = []; leviWaves = []; return; }
-        const boss = enemies.find(e => e.bossKey === 'leviathan');
-        if (boss) leviTick(boss, dt);
-        if (!boss || boss.hp <= 0 || !boss.move) { leviBeam = null; }
+        const heads = enemies.filter(e => e.bossKey === 'leviathan');
+        heads.forEach(h => { leviTick(h, dt); if (!h.move) h.beam = null; });
         if (nozzleFx) nozzleFx.t += dt;
         // 5-prong beam from the side head
-        if (leviBeam && leviBeam.on) {
-            const b = leviBeam;
+        for (const h of heads) if (h.beam && h.beam.on) {
+            const b = h.beam;
             for (const a of b.angs) {
                 const ang = a + b.sweep;
-                if (segDist(player.x, player.y, b.x, b.y, b.x + Math.cos(ang) * 1500, b.y + Math.sin(ang) * 1500) < b.w / 2 + player.radius * 0.7) { damagePlayer(b.dmg, Math.cos(ang), Math.sin(ang)); break; }
+                if (segDist(player.x, player.y, b.x, b.y, b.x + Math.cos(ang) * 1500, b.y + Math.sin(ang) * 1500) < b.w / 2 + player.radius * 0.7) { damagePlayer(b.dmg, Math.cos(ang), Math.sin(ang), null, LEVI_PIERCE); break; }
             }
         }
         // tail slams (visual) + ground shock waves (damaging rings)
@@ -2272,8 +2279,8 @@
             }
             if (w.r > w.max) leviWaves.splice(i, 1);
         }
-        if (tailSweep) {
-            const s = tailSweep; s.t += dt;
+        for (const h of heads) if (h.tail) {
+            const s = h.tail; s.t += dt;
             if (s.t >= s.warn) {
                 const p = Math.min(1, (s.t - s.warn) / s.dur), L = s.axis === 'y' ? WORLD_H : WORLD_W;
                 s.pos = -s.th / 2 + p * (L + s.th); if (s.rev) s.pos = L - s.pos;
@@ -2282,7 +2289,7 @@
                     const kx = s.axis === 'x' ? (s.rev ? -1 : 1) : 0, ky = s.axis === 'y' ? (s.rev ? -1 : 1) : 0;
                     damagePlayer(s.dmg, kx, ky);
                 }
-                if (s.t >= s.warn + s.dur + 0.1) tailSweep = null;
+                if (s.t >= s.warn + s.dur + 0.1) h.tail = null;
             }
         }
         for (let i = tideShots.length - 1; i >= 0; i--) {
@@ -2301,24 +2308,24 @@
     // ---- NEW: Leviathan dives, then thrusts its head out of a side wall and fires a 5-pronged beam ----
     function leviSide(e, sides) {
         const out = [];
-        const P = e.p2;
+        const P = e.p2, wm = e.regrown ? 0.75 : 1;   // หลายหัวยิงพร้อมกัน: ลดความกว้างลำแสงลงเล็กน้อย
         out.push({ t: P ? 0.7 : 0.9, start: b => { b.mouthWant = 0.5; b.fade = 1; spawnText(b.x, b.y - b.radius - 22, 'ดำดิ่งลงน้ำ!', '#7dd3fc', 22); AudioEngine.playTone('sine', 420, 90, 0.9, 0.14); b.sx = b.x; b.sy = b.y; },
             tick: (b, dt, p) => {
                 b.y = b.sy + 220 * p * p; b.fade = Math.max(0, 1 - p * 1.25);
                 if (Math.random() < 0.6) spawnParticles(b.sx + (Math.random() - 0.5) * 120, LEVI_HOME.y + 20, '#7dd3fc', 2, 120);
             },
-            end: b => { b.hide = true; b.fade = 0; shockwaves.push({ x: LEVI_HOME.x, y: LEVI_HOME.y + 30, radius: 12, maxRadius: 170, color: '#38bdf8', life: 0.5, maxLife: 0.5 }); } });
+            end: b => { b.hide = true; b.fade = 0; shockwaves.push({ x: HX(b), y: LEVI_HOME.y + 30, radius: 12, maxRadius: 170, color: '#38bdf8', life: 0.5, maxLife: 0.5 }); } });
         sides.forEach((side, i) => {
             const warn = (i === 0 ? 1.35 : 0.95) * (P ? 0.8 : 1), fireDur = P ? 1.25 : 1.25, hx = side < 0 ? 150 : WORLD_W - 150;
             const sp = P ? 0.3 : 0.26, angs = [-2 * sp, -sp, 0, sp, 2 * sp].map(a => a + (side < 0 ? 0 : Math.PI));
-            const aimY = () => Math.max(190, Math.min(WORLD_H - 150, player.y));
+            const aimY = () => Math.max(190, Math.min(WORLD_H - 150, player.y + (e.spread || 0) * 190));
             out.push({ t: warn, start: b => {
                     b.hide = true; b.ty = aimY(); AudioEngine.playTone('sine', 140, 260, warn, 0.1);
                     spawnText(side < 0 ? 150 : WORLD_W - 150, b.ty - 70, '⚠ ระวังด้านข้าง!', '#fca5a5', 20);
                 },
                 tick: (b, dt, p) => {
                     if (p < 0.65) b.ty += (aimY() - b.ty) * Math.min(1, dt * 6);
-                    leviBeam = { on: false, x: hx + (side < 0 ? 56 : -56), y: b.ty, angs, sweep: 0, w: 0, p, locked: p >= 0.65, tele: true, side, dmg: 0 };
+                    b.beam = { on: false, x: hx + (side < 0 ? 56 : -56), y: b.ty, angs, sweep: 0, w: 0, p, locked: p >= 0.65, tele: true, side, dmg: 0 };
                     if (Math.random() < 0.5) spawnParticles(side < 0 ? 90 : WORLD_W - 90, b.ty + (Math.random() - 0.5) * 120, '#7dd3fc', 2, 100);
                 } });
             out.push({ t: P ? 0.28 : 0.35, start: b => {
@@ -2330,25 +2337,25 @@
                 tick: (b, dt, p) => {
                     const q = 1 - Math.pow(1 - p, 3); b.neckLen = 30 + (hx + 60 - 30) * q * (side < 0 ? 1 : 1);
                     b.mouthWant = 0.2 + 0.8 * p; b.x = hx; b.y = b.ty;
-                    leviBeam = { on: false, x: hx + (side < 0 ? 56 : -56), y: b.ty, angs, sweep: 0, w: 0, p: 1, locked: true, tele: true, side, charge: p, dmg: 0 };
+                    b.beam = { on: false, x: hx + (side < 0 ? 56 : -56), y: b.ty, angs, sweep: 0, w: 0, p: 1, locked: true, tele: true, side, charge: p, dmg: 0 };
                 } });
-            out.push({ t: fireDur, start: b => { AudioEngine.playTone('sawtooth', 700, 220, fireDur, 0.16); spawnText(b.x, b.y - b.radius - 24, 'ลำแสงห้าแฉก!', '#bae6fd', 22); b.mouthWant = 1; },
+            out.push({ t: fireDur, start: b => { AudioEngine.playTone('sawtooth', 700, 220, fireDur, 0.16); spawnText(b.x, b.y - b.radius - 24, 'ลำแสงห้าแฉก ทะลุเกราะ!', '#bae6fd', 22); b.mouthWant = 1; },
                 tick: (b, dt, p) => {
                     b.x = hx + Math.sin(p * 90) * 1.5; b.y = b.ty;
                     const sw = Math.sin(p * Math.PI * (P ? 3 : 2)) * (P ? 0.26 : 0.2) * (side < 0 ? 1 : -1);
                     const ramp = Math.min(1, p * 8), fade = Math.min(1, (1 - p) * 6);
-                    leviBeam = { on: true, x: hx + (side < 0 ? 56 : -56), y: b.ty, angs, sweep: sw, w: (P ? 54 : 40) * ramp * fade + 6, p: 1, locked: true, tele: false, side, dmg: Math.round(b.atk * (P ? 1.1 : 0.9)) };
-                    if (Math.random() < 0.7) spawnParticles(leviBeam.x + Math.cos(angs[2]) * 60, leviBeam.y, '#e0f2fe', 2, 160);
+                    b.beam = { on: true, x: hx + (side < 0 ? 56 : -56), y: b.ty, angs, sweep: sw, w: ((P ? 54 : 40) * ramp * fade + 6) * wm, p: 1, locked: true, tele: false, side, dmg: Math.round(b.atk * (P ? 1.1 : 0.9)) };
+                    if (Math.random() < 0.7) spawnParticles(b.beam.x + Math.cos(angs[2]) * 60, b.beam.y, '#e0f2fe', 2, 160);
                 },
-                end: () => { leviBeam = null; } });
+                end: b => { b.beam = null; } });
             out.push({ t: P ? 0.35 : 0.45, start: b => { b.mouthWant = 0.2; spawnText(b.x, b.y - b.radius - 24, 'ถอนหัวลงน้ำ', '#7dd3fc', 15); },
                 tick: (b, dt, p) => { b.neckLen = (hx + 60) * (1 - p * 0.9) + 20; b.fade = 1 - p; },
                 end: b => { b.hide = true; b.fade = 0; shockwaves.push({ x: b.x, y: b.y, radius: 12, maxRadius: 120, color: '#38bdf8', life: 0.35, maxLife: 0.35 }); } });
         });
-        out.push({ t: 0.8, start: b => { b.x = LEVI_HOME.x; b.sy = LEVI_HOME.y + 200; b.y = b.sy; b.rot = 0; b.neckLen = undefined; b.hide = false; b.fade = 0; b.shielded = true; b.mouthWant = 0.6;
+        out.push({ t: 0.8, start: b => { b.x = HX(b); b.sy = LEVI_HOME.y + 200; b.y = b.sy; b.rot = 0; b.neckLen = undefined; b.hide = false; b.fade = 0; b.shielded = true; b.mouthWant = 0.6;
                 spawnText(b.x, b.y - 60, 'ผุดขึ้นมา!', '#7dd3fc', 18); AudioEngine.playTone('sine', 120, 420, 0.7, 0.14);
-                shockwaves.push({ x: LEVI_HOME.x, y: LEVI_HOME.y + 30, radius: 12, maxRadius: 200, color: '#38bdf8', life: 0.5, maxLife: 0.5 }); },
-            tick: (b, dt, p) => { const q = 1 - Math.pow(1 - p, 3); b.y = b.sy + (LEVI_HOME.y - b.sy) * q; b.x = LEVI_HOME.x; b.fade = Math.min(1, p * 2); },
+                shockwaves.push({ x: HX(b), y: LEVI_HOME.y + 30, radius: 12, maxRadius: 200, color: '#38bdf8', life: 0.5, maxLife: 0.5 }); },
+            tick: (b, dt, p) => { const q = 1 - Math.pow(1 - p, 3); b.y = b.sy + (LEVI_HOME.y - b.sy) * q; b.x = HX(b); b.fade = Math.min(1, p * 2); },
             end: b => { b.fade = 1; b.mouthWant = 0.2; } });
         return out.concat([wait(0.5)]);
     }
@@ -2359,14 +2366,14 @@
         for (let i = 0; i < N; i++) {
             const warn = i === 0 ? 1.0 : 0.55, R = 115;
             out.push({ t: warn, start: b => {
-                    b.sl = { x: Math.max(120, Math.min(WORLD_W - 120, player.x)), y: Math.max(200, Math.min(WORLD_H - 110, player.y)) };
-                    b.mouthWant = 1; if (i === 0) spawnText(b.x, b.y - b.radius - 22, 'ลำแสงทำลายล้าง ×5!', '#bae6fd', 22);
+                    b.sl = { x: Math.max(120, Math.min(WORLD_W - 120, player.x + (b.spread || 0) * HEAD_SPREAD)), y: Math.max(200, Math.min(WORLD_H - 110, player.y)) };
+                    b.mouthWant = 1; if (i === 0) spawnText(b.x, b.y - b.radius - 22, 'ลำแสงทำลายล้าง ×5 ทะลุเกราะ!', '#bae6fd', 22);
                     AudioEngine.playTone('sine', 300, 700, warn, 0.09);
                 },
                 tick: (b, dt, p) => {
-                    if (p < 0.7) { b.sl.x += (Math.max(120, Math.min(WORLD_W - 120, player.x)) - b.sl.x) * Math.min(1, dt * 8); b.sl.y += (Math.max(200, Math.min(WORLD_H - 110, player.y)) - b.sl.y) * Math.min(1, dt * 8); }
+                    if (p < 0.7) { b.sl.x += (Math.max(120, Math.min(WORLD_W - 120, player.x + (b.spread || 0) * HEAD_SPREAD)) - b.sl.x) * Math.min(1, dt * 8); b.sl.y += (Math.max(200, Math.min(WORLD_H - 110, player.y)) - b.sl.y) * Math.min(1, dt * 8); }
                     b.tele = { type: 'circle', x: b.sl.x, y: b.sl.y, r: R, p };
-                    b.x = LEVI_HOME.x + Math.sin(p * 60) * 2 * p;
+                    b.x = HX(b) + Math.sin(p * 60) * 2 * p;
                 } });
             out.push(act(b => {
                 const x = b.sl.x, y = b.sl.y; b.tele = null;
@@ -2375,30 +2382,30 @@
                 spawnParticles(x, y, '#7dd3fc', 30, 280); spawnParticles(x, y, '#e0f2fe', 16, 200);
                 AudioEngine.playTone('sawtooth', 600, 80, 0.45, 0.2);
                 const dx = player.x - x, dy = player.y - y, d = Math.hypot(dx, dy) || 1;
-                if (d < R + player.radius * 0.5) damagePlayer(Math.round(b.atk * 1.4), dx / d, dy / d);
+                if (d < R + player.radius * 0.5) damagePlayer(Math.round(b.atk * 1.4), dx / d, dy / d, null, LEVI_PIERCE);
             }));
             out.push(wait(0.1));
         }
         return out.concat([wait(0.8)]);
     }
-    function leviSlam(e) {
-        if (e.p2) return leviZap(e);
+    function leviSlam(e, tailOnly) {
+        if (e.p2 && !tailOnly) return leviZap(e);
         const out = [], P = e.p2, N = 4;
         for (let i = 0; i < N; i++) {
             const warn = i === 0 ? (P ? 0.95 : 1.15) : (P ? 0.5 : 0.78), R = P ? 125 : 100;
             out.push({ t: warn, start: b => {
-                    b.sl = { x: Math.max(120, Math.min(WORLD_W - 120, player.x)), y: Math.max(200, Math.min(WORLD_H - 110, player.y)) };
+                    b.sl = { x: Math.max(120, Math.min(WORLD_W - 120, player.x + (b.spread || 0) * HEAD_SPREAD)), y: Math.max(200, Math.min(WORLD_H - 110, player.y)) };
                     b.mouthWant = 0.9; if (i === 0) spawnText(b.x, b.y - b.radius - 22, 'หางฟาด ×4!', '#fca5a5', 22);
                     AudioEngine.playTone('sawtooth', 110, 200, warn, 0.09);
                 },
                 tick: (b, dt, p) => {
-                    if (p < 0.7) { b.sl.x += (Math.max(120, Math.min(WORLD_W - 120, player.x)) - b.sl.x) * Math.min(1, dt * 7); b.sl.y += (Math.max(200, Math.min(WORLD_H - 110, player.y)) - b.sl.y) * Math.min(1, dt * 7); }
+                    if (p < 0.7) { b.sl.x += (Math.max(120, Math.min(WORLD_W - 120, player.x + (b.spread || 0) * HEAD_SPREAD)) - b.sl.x) * Math.min(1, dt * 7); b.sl.y += (Math.max(200, Math.min(WORLD_H - 110, player.y)) - b.sl.y) * Math.min(1, dt * 7); }
                     b.tele = { type: 'circle', x: b.sl.x, y: b.sl.y, r: R, p };
-                    b.x = LEVI_HOME.x + Math.sin(p * 60) * 2 * p;
+                    b.x = HX(b) + Math.sin(p * 60) * 2 * p;
                 } });
             out.push(act(b => {
                 const x = b.sl.x, y = b.sl.y; b.tele = null;
-                leviSlams.push({ x, y, t: 0, life: 0.75, tx: LEVI_HOME.x, ty: -80 });
+                leviSlams.push({ x, y, t: 0, life: 0.75, tx: HX(b), ty: -80 });
                 screenShake = Math.max(screenShake, 22); hitstopTimer = Math.max(hitstopTimer, 0.06);
                 shockwaves.push({ x, y, radius: 14, maxRadius: P ? 230 : 180, color: '#38bdf8', life: 0.55, maxLife: 0.55 });
                 shockwaves.push({ x, y, radius: 10, maxRadius: 110, color: '#ffffff', life: 0.3, maxLife: 0.3 });
@@ -2418,18 +2425,18 @@
             const warn = (i === 0 ? 1.3 : 0.95) * (e.p2 ? 0.8 : 1), dur = e.p2 ? 1.55 : 2.3;
             out.push({ t: warn + dur + 0.25, start: b => {
                 const axis = (dir === 'down' || dir === 'up') ? 'y' : 'x';
-                tailSweep = { dir, axis, rev: dir === 'up' || dir === 'left', flip: Math.random() < 0.5, t: 0, warn, dur, th: e.p2 ? 135 : 100, dmg: Math.round(b.atk * 1.3), pos: -200 };
+                b.tail = { dir, axis, rev: dir === 'up' || dir === 'left', flip: Math.random() < 0.5, t: 0, warn, dur, th: e.p2 ? 135 : 100, dmg: Math.round(b.atk * 1.3), pos: -200 };
                 b.mouthWant = 0.9; spawnText(b.x, b.y - b.radius - 22, 'หางกวาด!', '#fca5a5', 22); AudioEngine.playTone('sawtooth', 120, 220, warn, 0.1);
-            }, tick: (b, dt, p) => { b.x = LEVI_HOME.x + Math.sin(p * 40) * 2; } });
+            }, tick: (b, dt, p) => { b.x = HX(b) + Math.sin(p * 40) * 2; } });
         });
         return out.concat([wait(0.7)]);
     }
     function leviBite(e) {
         const expose = e.p2 ? 3.4 : 4.2, R = e.p2 ? 130 : 100;
         return [
-            { t: e.p2 ? 0.88 : 1.15, start: b => { b.ox = b.x; b.oy = b.y; b.lx = Math.max(140, Math.min(WORLD_W - 140, player.x)); b.ly = Math.max(240, Math.min(WORLD_H - 110, player.y)); b.mouthWant = 1; spawnText(b.x, b.y - b.radius - 22, 'ขย้ำจากเบื้องบน!', '#fda4af', 22); AudioEngine.playTone('sawtooth', 90, 180, 1.0, 0.12); },
+            { t: e.p2 ? 0.88 : 1.15, start: b => { b.ox = b.x; b.oy = b.y; b.lx = Math.max(140, Math.min(WORLD_W - 140, player.x + (b.spread || 0) * HEAD_SPREAD)); b.ly = Math.max(240, Math.min(WORLD_H - 110, player.y)); b.mouthWant = 1; spawnText(b.x, b.y - b.radius - 22, 'ขย้ำจากเบื้องบน!', '#fda4af', 22); AudioEngine.playTone('sawtooth', 90, 180, 1.0, 0.12); },
               tick: (b, dt, p) => {
-                  if (p < 0.72) { b.lx = Math.max(140, Math.min(WORLD_W - 140, player.x)); b.ly = Math.max(240, Math.min(WORLD_H - 110, player.y)); }
+                  if (p < 0.72) { b.lx = Math.max(140, Math.min(WORLD_W - 140, player.x + (b.spread || 0) * HEAD_SPREAD)); b.ly = Math.max(240, Math.min(WORLD_H - 110, player.y)); }
                   b.tele = { type: 'circle', x: b.lx, y: b.ly, r: R, p };
                   b.y = b.oy - 22 * Math.sin(Math.min(1, p) * Math.PI * 0.5); b.x = b.ox + Math.sin(p * 70) * 3 * p;
               } },
@@ -2448,25 +2455,110 @@
                 spawnText(b.x, b.y - b.radius - 30, 'เกราะแตก! ตีเลย!', '#fde047', 24);
             }),
             { t: expose, start: b => { b.shielded = false; b.tired = expose; b.mouthWant = 1; }, tick: b => { b.vx = 0; b.vy = 0; b.x = b.lx; b.y = b.ly; }, end: b => { b.shielded = true; spawnText(b.x, b.y - b.radius - 24, 'เกราะน้ำกลับมา', '#7dd3fc', 16); } },
-            { t: 0.9, start: b => { b.shielded = true; b.sx = b.x; b.sy = b.y; b.mouthWant = 0.2; }, tick: (b, dt, p) => { const q = 1 - Math.pow(1 - p, 2); b.x = b.sx + (LEVI_HOME.x - b.sx) * q; b.y = b.sy + (LEVI_HOME.y - b.sy) * q; } }
+            { t: 0.9, start: b => { b.shielded = true; b.sx = b.x; b.sy = b.y; b.mouthWant = 0.2; }, tick: (b, dt, p) => { const q = 1 - Math.pow(1 - p, 2); b.x = b.sx + (HX(b) - b.sx) * q; b.y = b.sy + (LEVI_HOME.y - b.sy) * q; } }
         ];
     }
     const pickDir = () => ['down', 'up', 'left', 'right'][Math.floor(Math.random() * 4)];
+    const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const roleOf = e => { const o = e.leviOwner || e; return o.regrown && o.roles ? o.roles[e.spread < 0 ? 1 : e.spread > 0 ? 2 : 0] : 'beam'; };
     BOSS_MOVES.leviathan = [
-        { name: 'ดำน้ำโผล่ลำแสง!', make: e => { e.sinceBite = (e.sinceBite || 0) + 1; return leviSteps(leviSide(e, e.p2 ? (Math.random() < 0.5 ? [-1, 1] : [1, -1]) : [Math.random() < 0.5 ? -1 : 1])); } },
+        { name: 'ดำน้ำโผล่ลำแสง!', make: e => {
+            // 3 หัว: หัวหนึ่งยิงลำแสง / หัวหนึ่งฟาดหาง / หัวหนึ่งตวัดหางกวาด (สุ่มสลับหัวทุกครั้ง)
+            e.sinceBite = (e.sinceBite || 0) + 1;
+            const o = e.leviOwner || e;
+            if (!e.leviOwner) { e.sideOrder = Math.random() < 0.5 ? [-1, 1] : [1, -1]; e.tailDir1 = pickDir(); if (e.regrown) e.roles = shuf(['beam', 'slam', 'tail']); }
+            const role = roleOf(e);
+            if (role === 'slam') return leviSteps(leviSlam(e, true));
+            if (role === 'tail') return leviSteps(leviTail(e, [o.tailDir1]));
+            return leviSteps(leviSide(e, e.p2 ? o.sideOrder : [o.sideOrder[0]]));
+        } },
         { name: 'หางกวาดสมุทร!', make: e => {
             e.sinceBite = (e.sinceBite || 0) + 1;
-            const d1 = pickDir(), ax = d => (d === 'down' || d === 'up') ? 'y' : 'x';
-            let d2 = pickDir(); while (ax(d2) === ax(d1)) d2 = pickDir();
-            return leviSteps(leviTail(e, e.p2 ? [d1, d2] : [d1]));
+            if (!e.leviOwner) {
+                const d1 = pickDir(), ax = d => (d === 'down' || d === 'up') ? 'y' : 'x';
+                let d2 = pickDir(); while (ax(d2) === ax(d1)) d2 = pickDir();
+                e.tailDirs = e.p2 ? [d1, d2] : [d1];
+            }
+            let dirs = (e.leviOwner || e).tailDirs;
+            if (e.spread < 0) dirs = dirs.map(crossDir);
+            return leviSteps(leviTail(e, dirs));
         } },
         { name: 'ขย้ำจากเบื้องบน!', make: e => { e.sinceBite = 0; return leviSteps(leviBite(e)); } },
         { name: 'หางฟาดสะท้านพิภพ!', make: e => { e.sinceBite = (e.sinceBite || 0) + 1; return leviSteps(leviSlam(e)); } },
         { name: 'คลื่นซัดพายุ!', make: e => {
             e.sinceBite = (e.sinceBite || 0) + 1;
-            return leviSteps(leviSide(e, [Math.random() < 0.5 ? -1 : 1]).concat(leviTail(e, [pickDir()])));
+            const o = e.leviOwner || e;
+            if (!e.leviOwner) { e.stormSide = Math.random() < 0.5 ? -1 : 1; e.stormDir = pickDir(); if (e.regrown) e.roles = shuf(['beam', 'slam', 'tail']); }
+            const role = roleOf(e);
+            if (role === 'slam') return leviSteps(leviSlam(e, true));
+            if (role === 'tail') return leviSteps(leviTail(e, [o.stormDir]));
+            return leviSteps(leviSide(e, [o.stormSide]).concat(leviTail(e, [o.stormDir])));
         } }
     ];
+
+    // ---- Hydra: เมื่อหัวหลักตายครั้งแรก จะงอกหัวใหม่อีก 2 หัว (ท่าเหมือนเดิม แต่ทำพร้อมกัน) ----
+    function makeLeviHead(o, hx, spread) {
+        const h = Object.assign({}, o, { leviOwner: o, minionBoss: true, hx, spread, x: hx, y: LEVI_HOME.y, vx: 0, vy: 0, hp: o.maxHp,
+            move: null, tele: null, beam: null, tail: null, hide: false, fade: 0, rot: 0, neckLen: 10, growing: true,
+            shielded: true, invuln: true, tired: 0, mouth: 0.2, mouthWant: 0.2, soulCd: 9, sinceBite: 0, lastMove: undefined,
+            riposte: false, regrown: true, hitFlash: 0, scaleX: 1, scaleY: 1, p2Pending: false });
+        enemies.push(h);
+        return h;
+    }
+    function leviRegrow(e) {
+        e.regrown = true; e.hp = 1; e.invuln = true; e.p2Pending = false; e.shielded = true; e.tired = 0; e.tele = null;
+        e.beam = null; e.tail = null; e.spread = 0; e.hx = LEVI_HOME.x; e.hide = false; e.rot = 0; e.neckLen = undefined;
+        projectiles = []; aoeTelegraphs = []; tideShots = []; leviSlams = []; leviWaves = [];
+        hitstopTimer = Math.max(hitstopTimer, 0.3); screenShake = Math.max(screenShake, 24);
+        showToast('🐉 หัวของเลวีอาธานถูกตัดขาด... แต่มีหัวใหม่ 2 หัวกำลังงอกขึ้นมา!', 'text-cyan-300');
+        updateHud();
+        startMove(e, 'หัวถูกตัดขาด!', leviSteps([
+            { t: 1.3,
+              start: b => { b.oy = b.y; b.mouthWant = 1; AudioEngine.playTone('sawtooth', 260, 40, 1.2, 0.24); },
+              tick: (b, dt, p) => {
+                  b.x = HX(b) + Math.sin(p * 80) * 5 * (1 - p); b.y = b.oy + 90 * p * p; b.fade = 1 - 0.7 * p; b.invuln = true;
+                  if (Math.random() < 0.6) spawnParticles(b.x + (Math.random() - 0.5) * b.radius, b.y + (Math.random() - 0.5) * b.radius * 0.6, Math.random() < 0.5 ? '#7dd3fc' : '#fda4af', 3, 190);
+                  screenShake = Math.max(screenShake, 6);
+              } },
+            { t: 2.0,
+              start: b => {
+                  b.sx = b.x; b.sy = b.y; b.name = 'เลวีอาธานเจ้าสมุทร (3 เศียร)';
+                  [-1, 1].forEach(sd => {
+                      const h = makeLeviHead(b, HX(b) + sd * HEAD_GAP, sd);
+                      shockwaves.push({ x: h.x, y: LEVI_HOME.y + 30, radius: 12, maxRadius: 200, color: '#38bdf8', life: 0.6, maxLife: 0.6 });
+                  });
+                  spawnText(HX(b), LEVI_HOME.y + 150, 'งอกหัวใหม่ ×2!', '#bae6fd', 26);
+                  AudioEngine.playTone('sine', 120, 520, 1.8, 0.18); updateHud();
+              },
+              tick: (b, dt, p) => {
+                  const q = 1 - Math.pow(1 - p, 3);
+                  b.y = b.sy + (LEVI_HOME.y - b.sy) * q; b.x = HX(b); b.fade = 0.3 + 0.7 * q; b.invuln = true;
+                  b.hp = Math.max(1, 1 + (b.maxHp * LEVI_REGROW_HP - 1) * q);
+                  enemies.forEach(h => {
+                      if (h.leviOwner !== b) return;
+                      h.fade = Math.min(1, p * 1.5); h.neckLen = Math.max(10, (LEVI_HOME.y + 130) * q); h.invuln = true;
+                      if (Math.random() < 0.5) spawnParticles(h.x + (Math.random() - 0.5) * 100, LEVI_HOME.y + 10, '#7dd3fc', 2, 130);
+                  });
+                  screenShake = Math.max(screenShake, 5); updateHud();
+              },
+              end: b => {
+                  b.fade = 1; b.hp = Math.ceil(b.maxHp * LEVI_REGROW_HP);
+                  enemies.forEach(h => { if (h.leviOwner === b) { h.fade = 1; h.neckLen = undefined; h.growing = false; } });
+              } },
+            { t: 0.9,
+              start: b => {
+                  b.mouthWant = 1; screenShake = Math.max(screenShake, 26); AudioEngine.playTone('sawtooth', 180, 60, 0.9, 0.26);
+                  spawnText(b.x, b.y - b.radius - 36, 'เลวีอาธาน 3 เศียร!', '#fde047', 28);
+                  shockwaves.push({ x: b.x, y: b.y + 30, radius: 20, maxRadius: 520, color: '#38bdf8', life: 0.7, maxLife: 0.7 });
+              },
+              tick: b => { b.invuln = true; },
+              end: b => {
+                  b.invuln = false; b.mouthWant = 0.2;
+                  enemies.forEach(h => { if (h.leviOwner === b) { h.invuln = false; h.mouthWant = 0.2; } });
+                  updateHud();
+              } }
+        ]));
+    }
 
     function drawLeviathan(e, t, flash) {
         if (e.hide) return;
@@ -2799,8 +2891,8 @@
                 ctx.restore();
             }));
         }
-        if (tailSweep) {
-            const s = tailSweep, L = s.axis === 'y' ? WORLD_W : WORLD_H, M = s.axis === 'y' ? WORLD_H : WORLD_W;
+        for (const h of enemies) if (h.tail) {
+            const s = h.tail, L = s.axis === 'y' ? WORLD_W : WORLD_H, M = s.axis === 'y' ? WORLD_H : WORLD_W;
             const f = 0.5 + 0.5 * Math.sin(t * 0.03);
             if (s.t < s.warn) {
                 const k = s.t / s.warn;
@@ -2855,8 +2947,8 @@
             if (u < 0.5) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(sl.x, sl.y, 120 * (1 - u * 1.5), '186,230,253', 0.5 * (1 - u * 2)); ctx.restore(); }
         });
         // --- side-head 5-prong beam ---
-        if (leviBeam) {
-            const b = leviBeam, f = 0.5 + 0.5 * Math.sin(t * 0.03);
+        for (const h of enemies) if (h.beam) {
+            const b = h.beam, f = 0.5 + 0.5 * Math.sin(t * 0.03);
             if (b.tele) {
                 ctx.save();
                 b.angs.forEach(a => {
@@ -2966,7 +3058,7 @@
     function giveMat(id, n = 1) { if (!player) return; if (!player.mats) player.mats = {}; player.mats[id] = (player.mats[id] || 0) + n; }
     function flushLoot() {
         // grant anything still on the ground / not yet dropped, then clear
-        dyingBosses.forEach(d => giveMat(d.mat.id, 3));
+        dyingBosses.forEach(d => { if (!d.noLoot) giveMat(d.mat.id, 3); });
         lootDrops.forEach(l => giveMat(l.id, 1));
         dyingBosses = []; lootDrops = [];
     }
@@ -3011,7 +3103,7 @@
                 AudioEngine.playTone('sawtooth', 320, 30, 1.0, 0.28);
                 AudioEngine.levelUp();
                 dyingBosses.splice(i, 1);
-                dropLoot(e, d.mat);
+                if (!d.noLoot) dropLoot(e, d.mat);
                 if (d.onDone) d.onDone();
             }
         }
@@ -4144,6 +4236,7 @@
     let deathFx = null;
     function startDeathFx() {
         leviBeam = null; leviSlams = []; leviWaves = []; tideShots = []; tailSweep = null;
+        enemies.forEach(h => { h.beam = null; h.tail = null; });
         particles = [];
         deathFx = { t: 0, boomed: false, modal: false, x: player.x, y: player.y, shards: [], embers: [], smoke: [] };
         AudioEngine.playTone('sine', 160, 360, DEATH_WIND, 0.16);
@@ -4841,8 +4934,14 @@
     }
 
     function damageEnemy(e, dmg, hitAngle, isCrit = false, isHeavy = false, isDot = false) {
+        const head = e;   // หัวที่โดนตี (อาจเป็นหัวใหม่ — ความเสียหายไปลดเลือดก้อนเดียวกันของหัวหลัก)
+        if (e.leviOwner) {
+            const o = e.leviOwner;
+            if (!enemies.includes(o) || o.invuln || e.invuln) return;
+            if (!e.shielded) e = o;
+        }
         if (e.invuln) return;
-        if (e.shielded) {
+        if (e.shielded && e === head) {
             const now = performance.now();
             if ((e.shieldMsg || 0) <= now) { e.shieldMsg = now + 700; spawnText(e.x, e.y - e.radius - 12, 'เกราะน้ำ! ล่อให้มันขย้ำก่อน', '#7dd3fc', 15); AudioEngine.playTone('square', 900, 700, 0.05, 0.05); }
             spawnParticles(e.x + (Math.random() - 0.5) * e.radius, e.y + (Math.random() - 0.5) * e.radius, '#7dd3fc', 3, 90);
@@ -4856,7 +4955,7 @@
         if (isDot) {
             e.hp -= dmg;
             if (e.isBoss && !e.minionBoss && !e.p2 && e.hp <= e.maxHp * SOULS.phase2At) { e.hp = Math.ceil(e.maxHp * SOULS.phase2At); e.p2Pending = true; e.invuln = true; }
-            spawnText(e.x + (Math.random() - 0.5) * 14, e.y - e.radius - 4, `${dmg}`, '#fb923c', 13);
+            spawnText(head.x + (Math.random() - 0.5) * 14, head.y - head.radius - 4, `${dmg}`, '#fb923c', 13);
             if (e.hp <= 0) killEnemy(e); else if (e.isBoss) updateHud();
             return;
         }
@@ -4867,15 +4966,15 @@
             e.hp = Math.ceil(e.maxHp * SOULS.phase2At);
             e.p2Pending = true; e.invuln = true;
         }
-        e.hitFlash = 0.14;
+        e.hitFlash = 0.14; head.hitFlash = 0.14;
         e.scaleX = 0.78; e.scaleY = 1.25;
         const kb = (e.isBoss ? 90 : 280 + player.str * 12) * (isHeavy ? 1.45 : 1);
         e.vx += Math.cos(hitAngle) * kb;
         e.vy += Math.sin(hitAngle) * kb;
 
         spawnText(
-            e.x + (Math.random() - 0.5) * 18,
-            e.y - e.radius - 6,
+            head.x + (Math.random() - 0.5) * 18,
+            head.y - head.radius - 6,
             isCrit ? `CRIT ${dmg}!` : `${dmg}`,
             isCrit ? '#facc15' : (isHeavy ? '#fde047' : '#ffffff'),
             isCrit ? 22 : (isHeavy ? 18 : 15)
@@ -4885,7 +4984,7 @@
             const spread = hitAngle + (Math.random() - 0.5) * 1.1;
             const spd = (0.4 + Math.random() * 0.8) * (isHeavy ? 210 : 155);
             particles.push({
-                x: e.x, y: e.y,
+                x: head.x, y: head.y,
                 vx: Math.cos(spread) * spd,
                 vy: Math.sin(spread) * spd,
                 size: 2 + Math.random() * 3.5,
@@ -4903,6 +5002,8 @@
     }
 
     function killEnemy(e) {
+        if (e.leviOwner) e = e.leviOwner;
+        if (e.bossKey === 'leviathan' && !e.regrown && enemies.includes(e)) { leviRegrow(e); return; }
         if (e.minionBoss) {
             const i = enemies.indexOf(e); if (i !== -1) enemies.splice(i, 1);
             spawnParticles(e.x, e.y, '#e2e8f0', 30, 220); shockwaves.push({ x: e.x, y: e.y, radius: 14, maxRadius: 130, color: '#e2e8f0', life: 0.4, maxLife: 0.4 });
@@ -4919,6 +5020,7 @@
         spawnText(e.x, e.y, `+${e.gold}🪙 +${e.exp}EXP`, '#fbbf24', 13, -30);
 
         if (e.isBoss) {
+            const leviClones = enemies.filter(m => m.leviOwner === e);
             enemies = enemies.filter(m => !m.minionBoss);
             wavePhase = 'cleared';
             tideShots = []; tailSweep = null; nozzleFx = null; leviBeam = null; leviSlams = []; leviWaves = [];
@@ -4927,6 +5029,7 @@
             AudioEngine.levelUp();
             const bossMat = onBossKilled();
             saveGame();
+            leviClones.forEach(c => dyingBosses.push({ e: c, t: 0, mat: { id: 'leviathan_scale', icon: '', name: '' }, onDone: null, nextBurst: 0, noLoot: true }));
             startBossDeath(e, bossMat, () => {
                 showToast(`${bossMat.icon} ${bossMat.name} x3 ตกอยู่บนพื้น เดินไปเก็บได้เลย!`, 'text-sky-300');
                 if (leviToastPending) { leviToastPending = false; setTimeout(() => showToast('🌊 ผนึกแตกออก! ประตูเลวีอาธาน (ขวาบนของ Lobby) เปิดแล้ว!', 'text-cyan-300'), 2200); }
@@ -4984,11 +5087,11 @@
         }
     }
 
-    function damagePlayer(rawDmg, knockX = 0, knockY = 0, src = null) {
+    function damagePlayer(rawDmg, knockX = 0, knockY = 0, src = null, pierce = 0) {
         if (player.invulnTimer > 0 || gameState !== 'playing') return;
         if (src && player.parryTimer > 0) { parrySuccess(src); return; }
         if (player.shieldTimer > 0) return;
-        let dmg = Math.max(1, Math.round(rawDmg - getPlayerDef()));
+        let dmg = Math.max(1, Math.round(rawDmg - getPlayerDef() * (1 - pierce)));
         if (wp('greatsword', 10) && player.attackCooldown > 0.15) dmg = Math.max(1, Math.round(dmg * 0.65));
         player.hp -= dmg;
         player.invulnTimer = 0.55;
@@ -6187,7 +6290,7 @@
             NOZ_X.forEach((nx, si) => NOZ_YS.forEach(ny => light(nx + (si ? -30 : 30), ny, 130, 0.55)));
             light(WORLD_W / 2, 60, 330, 0.55);
             tideShots.forEach(sh => light(sh.x, sh.y, 80, 0.7));
-            if (tailSweep && tailSweep.t >= tailSweep.warn && tailSweep.pos !== undefined) { const ts = tailSweep; for (let i = 0; i < 9; i++) { const q = (i + 0.5) / 9 * (ts.axis === 'y' ? WORLD_W : WORLD_H); light(ts.axis === 'y' ? q : ts.pos, ts.axis === 'y' ? ts.pos : q, 130, 0.8); } }
+            for (const h of enemies) if (h.tail && h.tail.t >= h.tail.warn && h.tail.pos !== undefined) { const ts = h.tail; for (let i = 0; i < 9; i++) { const q = (i + 0.5) / 9 * (ts.axis === 'y' ? WORLD_W : WORLD_H); light(ts.axis === 'y' ? q : ts.pos, ts.axis === 'y' ? ts.pos : q, 130, 0.8); } }
         }
         dyingBosses.forEach(d => light(d.e.x, d.e.y, d.e.radius * 5 + 120 * (d.t / BOSS_DEATH_DUR), 0.9));
         lootDrops.forEach(l => light(l.x, l.y, 90, 0.8));
