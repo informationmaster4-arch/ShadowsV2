@@ -668,7 +668,7 @@
         if (cryptOn()) { cryptBraziers(); return; }
         if (nestOn()) { nestSacs(); return; }
         if (throneOn()) { throneBraziers(); return; }
-        if (leviOn()) { leviResetPillars(); return; }
+        if (leviOn()) return;
         if (lavaOn()) return;
         const pad = 42;
         for (let x = 220; x < WORLD_W - 150; x += 260) {
@@ -708,7 +708,7 @@
         enemies = [];
         projectiles = [];
         aoeTelegraphs = [];
-        poisonPools = []; fireZones = []; lavaSurge = null;
+        poisonPools = []; fireZones = []; lavaSurge = null; tideShots = []; tailSweep = null; nozzleFx = null; leviBeam = null; leviSlams = []; leviWaves = []; lordWaves = []; lordFx = null;
         slowZones = [];
         shockwaves = [];
 
@@ -758,7 +758,7 @@
         enemies = [];
         projectiles = [];
         aoeTelegraphs = [];
-        poisonPools = []; fireZones = []; lavaSurge = null;
+        poisonPools = []; fireZones = []; lavaSurge = null; tideShots = []; tailSweep = null; nozzleFx = null; leviBeam = null; leviSlams = []; leviWaves = [];
         slowZones = [];
         shockwaves = [];
         portal = null;
@@ -780,7 +780,7 @@
         if (floor === 2) showToast('💀 ชั้น 2: สุสานขุนพลกระดูก', 'text-sky-300');
         if (floor === 3) showToast('🕷️ ชั้น 3: รังแมงมุมพิษเงามืด', 'text-fuchsia-300');
         if (floor === 5) showToast('👑 ชั้น 5: ห้องบัลลังก์จอมมารทมิฬ', 'text-fuchsia-300');
-        if (floor === 6) showToast('🌊 บอสลับ: ถ้ำเลวีอาธาน', 'text-cyan-300');
+        if (floor === 6) showToast('🌊 บอสลับ: วิหารเลวีอาธาน', 'text-cyan-300');
 
         const count = Math.min(14, 4 + floor * 2);
         for (let i = 0; i < count; i++) {
@@ -865,7 +865,7 @@
         const ngScale = 1 + ngPlus * 0.75;
         const scale = (1 + (floor - 1) * 0.35) * ngScale;
         const bossConfigs = {
-            6: { bossKey: 'leviathan', name: 'เลวีอาธานเจ้าสมุทร', color: '#14b8a6', radius: 58, hp: 900, atk: 34, speed: 72, exp: 900, gold: 600 },
+            6: { bossKey: 'leviathan', name: 'เลวีอาธานเจ้าสมุทร', color: '#0ea5e9', radius: 64, hp: 1300, atk: 30, speed: 0, exp: 900, gold: 700 },
             1: { bossKey: 'king_slime', name: 'ราชาสไลม์ยักษ์', color: '#22c55e', radius: 42, hp: 380, atk: 14, speed: 68, exp: 140, gold: 80 },
             2: { bossKey: 'skeleton_warlord', name: 'ขุนพลโครงกระดูก', color: '#cbd5e1', radius: 34, hp: 520, atk: 18, speed: 92, exp: 200, gold: 120 },
             3: { bossKey: 'venom_spider', name: 'แมงมุมพิษเงามืด', color: '#7e22ce', radius: 36, hp: 660, atk: 20, speed: 105, exp: 260, gold: 160 },
@@ -904,6 +904,7 @@
             jumping: false, jumpPhase: 'none', jumpTimer: 0, jumpTargetX: 0, jumpTargetY: 0,
             charging: false, chargeTimer: 0, chargeVx: 0, chargeVy: 0, poolTimer: 0
         };
+        if (b.bossKey === 'leviathan') { b.x = LEVI_HOME.x; b.y = LEVI_HOME.y; b.shielded = true; b.sinceBite = 0; b.mouth = 0.2; }
         enemies.push(b);
         showToast(`⚠️ บอสปรากฏตัว: ${b.name}!`, 'text-rose-400');
         if (b.bossKey === 'dark_lord') {
@@ -1215,12 +1216,6 @@
                 return [...out, tired(1.3)];
             }}
         ],
-        leviathan: [
-            { name: 'พ่นน้ำ!', make: e => leviSpray(e) },
-            { name: 'หางตวัด!', make: e => leviTail(e) },
-            { name: 'พุ่งกัด!', make: e => leviRam(e) },
-            { name: 'ดำน้ำ!', make: e => leviDive(e) }
-        ],
         dark_lord: [
             { name: 'ก้าวเงาสังหาร!', make: e => {
                 const out = [], delays = e.p2 ? [0.6, 0.42, 0.98] : [0.68, 1.02];
@@ -1243,6 +1238,209 @@
             }}
         ]
     };
+
+    // ===================== True Demon Lord: floor collapse + final form =====================
+    let lordWaves = [], lordFx = null;
+    const LORD_C = () => ({ x: WORLD_W / 2, y: WORLD_H / 2 - 60 });
+    // Summoned floor-2 Skeleton Warlord: real boss AI/moves, half HP, never counts as "the boss" for clearing the floor
+    function spawnLordWarlord(x, y) {
+        const sc = 1.35 * (1 + ngPlus * 0.75), hp = Math.max(1, Math.round(520 * sc * SOULS.hpMult * 0.5));
+        enemies.push({ type: 'boss', bossKey: 'skeleton_warlord', name: 'ขุนพลโครงกระดูก (ลูกสมุน)', x, y, vx: 0, vy: 0, radius: 34, hp, maxHp: hp,
+            atk: Math.round(18 * sc * SOULS.atkMult), soulCd: 1.6, move: null, p2: false, p2Pending: false, tired: 0, invuln: false, tele: null, speed: 92, exp: 20, gold: 10,
+            color: '#cbd5e1', hitFlash: 0, isBoss: true, isSummon: false, minionBoss: true, lordSkel: true, angle: 0, animTime: 0, patternTimer: 1.8,
+            attackState: 'idle', attackTimer: 0, attackAngle: 0, aimLaserTimer: 0, aimAngle: 0, scaleX: 1, scaleY: 1,
+            jumping: false, jumpPhase: 'none', jumpTimer: 0, jumpTargetX: 0, jumpTargetY: 0, charging: false, chargeTimer: 0, chargeVx: 0, chargeVy: 0, poolTimer: 0 });
+    }
+    // True Demon Lord model: armour stripped, bare hellfire demon
+    function drawTrueLord(e, t, flash) {
+        const r = e.radius, col = c => flash ? '#ffffff' : c, a = e.angle || 0, pu = 0.5 + 0.5 * Math.sin(t * 0.006);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        glow(0, 0, r * 2.5, '244,63,94', 0.26 + 0.12 * pu);
+        for (let i = 0; i < 9; i++) {
+            const ang = i / 9 * TAU + t * 0.0006, fl = r * (1.3 + 0.35 * Math.sin(t * 0.01 + i * 1.7));
+            ctx.fillStyle = i % 2 ? 'rgba(251,146,60,0.34)' : 'rgba(244,63,94,0.34)'; ctx.beginPath();
+            ctx.moveTo(Math.cos(ang - 0.2) * r * 0.9, Math.sin(ang - 0.2) * r * 0.9); ctx.lineTo(Math.cos(ang) * fl * 1.35, Math.sin(ang) * fl * 1.35); ctx.lineTo(Math.cos(ang + 0.2) * r * 0.9, Math.sin(ang + 0.2) * r * 0.9);
+            ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        const sw = Math.sin(t * 0.004) * r * 0.2;
+        poly([[-r * 0.9, 0], [r * 0.9, 0], [r * 1.5 + sw, r * 1.2], [r * 1.0 + sw, r * 1.05], [r * 0.8, r * 1.7], [r * 0.25 + sw, r * 1.25], [-r * 0.1, r * 1.8], [-r * 0.6 + sw, r * 1.2], [-r * 1.0, r * 1.65], [-r * 1.45 + sw, r * 1.1]], col('#3b0a14'), 'rgba(0,0,0,0.7)');
+        [-1, 1].forEach(s => {
+            poly([[s * r * 0.45, -r * 0.6], [s * r * 1.0, -r * 1.2], [s * r * 1.55, -r * 2.05], [s * r * 1.25, -r * 1.1], [s * r * 0.85, -r * 0.45]], col('#1c1917'), '#450a0a');
+            poly([[s * r * 0.7, -r * 0.5], [s * r * 1.75, -r * 1.0], [s * r * 1.15, -r * 0.35]], col('#292524'), '#450a0a');
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(s * r * 1.55, -r * 2.05, r * 0.5, '251,63,94', 0.5 * (0.6 + 0.4 * pu)); ctx.restore();
+        });
+        orb(0, 0, r, col('#be3a4a'), col('#5a0a1c'), col('#12030a'));
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
+        [-1, 1].forEach(s => {
+            ctx.beginPath(); ctx.moveTo(s * r * 0.1, -r * 0.95); ctx.lineTo(s * r * 0.25, -r * 0.6); ctx.lineTo(s * r * 0.12, -r * 0.45);
+            ctx.moveTo(s * r * 0.85, -r * 0.1); ctx.lineTo(s * r * 0.65, r * 0.1); ctx.lineTo(s * r * 0.75, r * 0.35);
+            ctx.strokeStyle = `rgba(251,146,60,${0.55 + 0.35 * pu})`; ctx.lineWidth = 3; ctx.stroke();
+        });
+        glow(0, -r * 0.55, r * 0.35, '253,224,71', 0.5 + 0.3 * pu); ctx.restore();
+        [-1, 1].forEach(s => poly([[s * r * 0.08, -r * 0.12], [s * r * 0.85, -r * 0.5], [s * r * 0.75, -r * 0.2], [s * r * 0.1, -r * 0.02]], col('#12030a'), null, 1));
+        eyes(r, a, col('#fde047'), '253,224,71');
+        ctx.fillStyle = col('#1a0408'); ctx.beginPath(); ctx.ellipse(0, r * 0.52, r * 0.48, r * 0.2, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = col('#f5f5f4');
+        for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.moveTo(k * r * 0.13 - 3, r * 0.4); ctx.lineTo(k * r * 0.13 + 3, r * 0.4); ctx.lineTo(k * r * 0.13, r * (k % 2 ? 0.55 : 0.66)); ctx.closePath(); ctx.fill(); }
+        ctx.strokeStyle = `rgba(244,63,94,${0.5 + 0.4 * pu})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, r * 0.95, 0, TAU); ctx.stroke();
+        for (let i = 0; i < 4; i++) {
+            const ang = t * 0.0009 + i * TAU / 4, d = r * (1.75 + 0.12 * Math.sin(t * 0.004 + i)), x = Math.cos(ang) * d, y = Math.sin(ang) * d * 0.8;
+            ctx.save(); ctx.translate(x, y); ctx.rotate(ang * 2);
+            poly([[-9, -6], [10, -3], [5, 8], [-8, 5]], col('#71717a'), col('#fbbf24'), 1.5); ctx.restore();
+        }
+    }
+    // ===================== Abyss floor: the arena below the collapsed throne room =====================
+    let abyssCv = null, abyssGlowCv = null;
+    function buildAbyss() {
+        const mk = () => { const c = document.createElement('canvas'); c.width = WORLD_W; c.height = WORLD_H; return c; };
+        abyssCv = mk(); abyssGlowCv = mk();
+        const c = abyssCv.getContext('2d'), g = abyssGlowCv.getContext('2d'), cx = CAVE.cx, cy = CAVE.cy;
+        const path = (k, m) => { k.beginPath(); for (let a = 0; a <= TAU + 0.02; a += 0.02) { const R = throneR(a) + m; a ? k.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R) : k.moveTo(cx + R, cy); } k.closePath(); };
+        c.save(); path(c, 6); c.clip();
+        const bg = c.createRadialGradient(cx, cy, 40, cx, cy, 620); bg.addColorStop(0, '#2a0a12'); bg.addColorStop(0.6, '#150408'); bg.addColorStop(1, '#070103');
+        c.fillStyle = bg; c.fillRect(0, 0, WORLD_W, WORLD_H);
+        c.strokeStyle = 'rgba(0,0,0,0.5)'; c.lineWidth = 2;
+        for (let i = -8; i < 12; i++) { c.beginPath(); c.moveTo(cx - 640, cy + i * 70); c.lineTo(cx + 640, cy + i * 70 + 24); c.stroke(); }
+        for (let i = -10; i < 12; i++) { c.beginPath(); c.moveTo(cx + i * 80, cy - 420); c.lineTo(cx + i * 80 + 30, cy + 420); c.stroke(); }
+        // lava fissures (dark groove + glow copy)
+        for (let n = 0; n < 22; n++) {
+            let a = Math.random() * TAU, x = cx + Math.cos(a) * (40 + Math.random() * 140), y = cy + Math.sin(a) * (30 + Math.random() * 100);
+            const pts = [[x, y]]; let dir = a;
+            for (let k = 0; k < 7; k++) { dir += (Math.random() - 0.5) * 1.0; x += Math.cos(dir) * (45 + Math.random() * 50); y += Math.sin(dir) * (45 + Math.random() * 50); pts.push([x, y]); }
+            [[c, '#050002', 9], [g, '#fb5a2a', 3]].forEach(([k, col, w]) => { k.save(); if (k === g) path(k, 4), k.clip(); k.beginPath(); pts.forEach((p, i) => i ? k.lineTo(p[0], p[1]) : k.moveTo(p[0], p[1])); k.strokeStyle = col; k.lineWidth = w; k.lineJoin = 'round'; k.stroke(); k.restore(); });
+        }
+        c.restore();
+        // broken rim: rubble + glowing edge
+        path(c, 6); c.strokeStyle = '#030001'; c.lineWidth = 16; c.stroke();
+        for (let i = 0; i < 90; i++) { const a = Math.random() * TAU, R = throneR(a) + 4 + Math.random() * 16; c.fillStyle = i % 3 ? '#1b0a10' : '#2a1218'; c.save(); c.translate(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.rotate(Math.random() * 3); c.fillRect(-7, -5, 8 + Math.random() * 12, 6 + Math.random() * 8); c.restore(); }
+        path(g, 2); g.strokeStyle = 'rgba(251,90,42,0.7)'; g.lineWidth = 3; g.stroke();
+    }
+    function drawAbyssFloor(t) {
+        if (!abyssCv) buildAbyss();
+        const e = enemies.find(b => b.isTrue), rage = e && e.p2, pu = 0.5 + 0.5 * Math.sin(t * 0.003);
+        ctx.drawImage(abyssCv, 0, 0);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (rage ? 0.85 : 0.5) + 0.3 * pu; ctx.drawImage(abyssGlowCv, 0, 0);
+        // rotating inverted pentagram sigil
+        const cx = CAVE.cx, cy = CAVE.cy, R = 230, rgb = rage ? '255,90,60' : '244,63,94';
+        ctx.globalAlpha = 1; glow(cx, cy, R * 1.4, rgb, (rage ? 0.2 : 0.12) + 0.05 * pu);
+        ctx.strokeStyle = `rgba(${rgb},${rage ? 0.6 : 0.38})`; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, R * 0.86, 0, TAU); ctx.stroke();
+        ctx.beginPath(); const rot = t * 0.0002;
+        [0, 2, 4, 1, 3, 0].forEach((k, i) => { const a = Math.PI / 2 + rot + k * TAU / 5, x = cx + Math.cos(a) * R * 0.86, y = cy + Math.sin(a) * R * 0.86; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        ctx.stroke(); ctx.restore();
+    }
+    function drawAbyssEmbers(t) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 46; i++) {
+            const sp = 0.03 + (i % 5) * 0.012, y = WORLD_H + 20 - ((t * sp + i * 97) % (WORLD_H + 40)), x = (i * 211 + Math.sin(t * 0.001 + i) * 24) % WORLD_W, a = Math.min(1, y / 200) * 0.7;
+            ctx.fillStyle = `rgba(${i % 3 ? '251,146,60' : '244,63,94'},${a})`; ctx.beginPath(); ctx.arc(x, y, 1.4 + (i % 3) * 0.6, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+    }
+    function lordCollapse(e) {
+        e.hp = 1; e.invuln = true; e.p2Pending = false; e.tele = null; e.name = 'จอมมารอัศวินทมิฬ';
+        const C = LORD_C();
+        lordFx = { cx: C.x, cy: C.y, crack: 0, hole: 0, fade: 0, abyss: false, rays: Array.from({ length: 16 }, (_, i) => {
+            const a = i / 16 * TAU + Math.random() * 0.3, pts = [[0, 0]]; let x = 0, y = 0, aa = a;
+            for (let k = 0; k < 9; k++) { aa += (Math.random() - 0.5) * 0.7; x += Math.cos(aa) * (60 + Math.random() * 40); y += Math.sin(aa) * (60 + Math.random() * 40); pts.push([x, y]); }
+            return pts; }) };
+        projectiles = []; aoeTelegraphs = [];
+        startMove(e, 'ข้า...ยังไม่จบ!', [
+            { t: 0.9, start: b => { showToast('👑 จอมมารกำลังคลั่ง... พื้นห้องสั่นสะเทือน!', 'text-fuchsia-300'); }, tick: b => { screenShake = Math.max(screenShake, 6); if (Math.random() < 0.5) spawnParticles(b.x, b.y, '#c026d3', 3, 200); } },
+            { t: 0.8, start: b => { b.sx = b.x; b.sy = b.y; b.attackState = 'windup_cleave'; },
+              tick: (b, dt, p) => { b.x = b.sx + (C.x - b.sx) * p; b.y = b.sy + (C.y - 40 - b.sy) * p; b.attackAngle = Math.PI / 2; b.angle = Math.PI / 2; b.attackTimer = 0.5; b.tele = { type: 'circle', x: b.x, y: b.y, r: 260, p }; } },
+            act(b => { b.tele = null; b.attackState = 'idle'; AudioEngine.playTone('sawtooth', 120, 25, 0.9, 0.3); screenShake = 32;
+                shockwaves.push({ x: b.x, y: b.y, radius: 20, maxRadius: 520, color: '#f43f5e', life: 0.7, maxLife: 0.7 });
+                spawnParticles(b.x, b.y, '#fb923c', 40, 320); spawnText(b.x, b.y - 70, 'พื้นแตก!!', '#fecdd3', 30, -30); }),
+            { t: 1.5, tick: (b, dt, p) => { lordFx.crack = Math.min(1, p * 1.2); screenShake = Math.max(screenShake, 10 + p * 8); player.invulnTimer = Math.max(player.invulnTimer, 3); if (Math.random() < 0.6) spawnParticles(C.x + (Math.random() - 0.5) * 600, C.y + (Math.random() - 0.5) * 400, '#78350f', 2, 160); } },
+            { t: 1.1, start: () => { showToast('🕳️ พื้นถล่ม! ร่วงลงสู่ชั้นล่างสุด...', 'text-rose-300'); AudioEngine.playTone('sine', 300, 40, 1.1, 0.2); },
+              tick: (b, dt, p) => { lordFx.hole = p; lordFx.fade = Math.max(0, (p - 0.35) / 0.65); player.invulnTimer = Math.max(player.invulnTimer, 3); screenShake = Math.max(screenShake, 12); } },
+            act(b => {
+                lordFx.abyss = true; lordFx.crack = 0; lordFx.hole = 0; lordFx.fall = 1.4; lordWaves = []; slashEffects.length = 0;
+                b.isTrue = true; b.armorOn = true; b.invuln = true; b.p2 = false; b.p2Pending = false; b.moveKey = 'true_lord';
+                b.name = 'จอมมารที่แท้จริง'; b.maxHp = Math.round(b.maxHp * 1.4); b.hp = b.maxHp; b.radius = 44; b.speed = 112; b.atk = Math.round(b.atk * 1.15); b.color = '#7f1d1d';
+                b.x = WORLD_W / 2; b.y = WORLD_H / 2 - 170; b.soulCd = 2.4;
+                const q = toArena(WORLD_W / 2, WORLD_H / 2 + 190, 30); player.x = q.x; player.y = q.y; camera.x = player.x; camera.y = player.y; player.invulnTimer = 1.5;
+                shockwaves.push({ x: player.x, y: player.y, radius: 10, maxRadius: 260, color: '#7f1d1d', life: 0.6, maxLife: 0.6 });
+                showToast('👹 จอมมารที่แท้จริงปรากฏตัว!', 'text-rose-400'); updateHud(); }),
+            { t: 1.3, tick: b => { b.invuln = true; } },
+            { t: 1.2, start: b => { b.armorOn = false; AudioEngine.playTone('sawtooth', 260, 40, 0.8, 0.26); screenShake = 26;
+                spawnParticles(b.x, b.y, '#a1a1aa', 50, 380); spawnParticles(b.x, b.y, '#fbbf24', 30, 300); spawnParticles(b.x, b.y, '#f43f5e', 40, 360);
+                shockwaves.push({ x: b.x, y: b.y, radius: 20, maxRadius: 420, color: '#ffffff', life: 0.5, maxLife: 0.5 }); shockwaves.push({ x: b.x, y: b.y, radius: 20, maxRadius: 560, color: '#f43f5e', life: 0.8, maxLife: 0.8 });
+                spawnText(b.x, b.y - b.radius - 40, 'ถอดเกราะ!!', '#fecdd3', 30, -30); showToast('🔥 จอมมารถอดเกราะ... ร่างที่แท้จริงตื่นขึ้น!', 'text-rose-400'); },
+              tick: b => { screenShake = Math.max(screenShake, 8); if (Math.random() < 0.7) spawnParticles(b.x, b.y, '#fb923c', 3, 220); }, end: b => { b.invuln = false; } }
+        ]);
+    }
+    function updateLordFx(dt) {
+        if (lordFx && lordFx.fall > 0) { lordFx.fall -= dt; lordFx.fade = Math.max(0, lordFx.fall / 1.4); if (lordFx.fall <= 0) lordFx.fade = 0; }
+        for (let i = lordWaves.length - 1; i >= 0; i--) {
+            const w = lordWaves[i];
+            if (w.delay > 0) { w.delay -= dt; continue; }
+            const prev = w.r; w.r += 250 * dt;
+            if (!w.hit && gameState === 'playing') {
+                const d = Math.hypot(player.x - w.x, player.y - w.y);
+                if (d > prev - 18 && d < w.r + 18) { w.hit = true; damagePlayer(w.dmg, (player.x - w.x) / (d || 1) * 260, (player.y - w.y) / (d || 1) * 260); }
+            }
+            if (w.r > 1300) lordWaves.splice(i, 1);
+        }
+    }
+    function drawLordFx(t) {
+        if (lordFx && !lordFx.abyss && lordFx.crack > 0) {
+            const f = lordFx; ctx.save(); ctx.translate(f.cx, f.cy); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+            f.rays.forEach(R => {
+                const n = Math.max(1, Math.floor(R.length * f.crack)); ctx.beginPath(); ctx.moveTo(0, 0);
+                for (let k = 1; k < n; k++) ctx.lineTo(R[k][0], R[k][1]);
+                ctx.strokeStyle = '#0a0010'; ctx.lineWidth = 12; ctx.stroke();
+                ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(244,63,94,${0.5 + 0.3 * Math.sin(t * 0.01)})`; ctx.lineWidth = 3; ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+            });
+            if (f.hole > 0) { const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 80 + f.hole * 900); g.addColorStop(0, '#000'); g.addColorStop(0.8, 'rgba(10,0,16,0.95)'); g.addColorStop(1, 'rgba(10,0,16,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 80 + f.hole * 900, 0, TAU); ctx.fill(); }
+            ctx.restore();
+        }
+        if (lordFx && lordFx.abyss) drawAbyssEmbers(t);
+        lordWaves.forEach(w => {
+            if (w.delay > 0) return; const k = Math.max(0, 1 - w.r / 1300);
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            ctx.strokeStyle = `rgba(244,63,94,${0.25 + 0.6 * k})`; ctx.lineWidth = 22; ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, TAU); ctx.stroke();
+            ctx.strokeStyle = `rgba(254,226,226,${0.4 + 0.5 * k})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, TAU); ctx.stroke(); ctx.restore();
+        });
+        if (lordFx && lordFx.fade > 0) { ctx.save(); ctx.fillStyle = `rgba(0,0,0,${Math.min(1, lordFx.fade)})`; ctx.fillRect(-3000, -3000, WORLD_W + 6000, WORLD_H + 6000); ctx.restore(); }
+    }
+    BOSS_MOVES.true_lord = [
+        { name: 'ฟันมหาประลัย!', make: e => {
+            const f = e.p2 ? 0.82 : 1, w = [0.62, 0.46, 0.46, 0.4, 0.4, 0.85], out = [];
+            w.forEach((d, i) => out.push(...meleeSteps(d * f, i === 5 ? 230 : 195, i === 5 ? 3.2 : 2.7, i === 5 ? 1.7 : 1.4, 380, 330)));
+            return [...out, tired(1.5)];
+        } },
+        { name: 'วาร์ปเงา ฟันสังหาร!', make: e => {
+            const out = [], f = e.p2 ? 0.8 : 1;
+            for (let i = 0; i < 5; i++) out.push(wait(0.12), act(b => {
+                spawnParticles(b.x, b.y, '#c026d3', 22, 190);
+                const a = player.angle + Math.PI;
+                b.x = clampX(player.x + Math.cos(a) * 100); b.y = clampY(player.y + Math.sin(a) * 100);
+                spawnParticles(b.x, b.y, '#e11d48', 22, 190); AudioEngine.dash();
+            }), ...meleeSteps(0.46 * f, 170, 2.5, 1.35, 260));
+            return [...out, tired(1.5)];
+        } },
+        { name: 'ดาบทลายพิภพ!', make: e => {
+            const n = e.p2 ? 3 : 2;
+            return [{ t: 1.0, start: b => { b.attackState = 'windup_cleave'; }, tick: (b, dt, p) => { b.attackTimer = 0.5; b.tele = { type: 'circle', x: b.x, y: b.y, r: 110, p }; } },
+                act(b => { b.tele = null; b.attackState = 'idle'; screenShake = 26; AudioEngine.playTone('sawtooth', 140, 30, 0.7, 0.28);
+                    for (let i = 0; i < n; i++) lordWaves.push({ x: b.x, y: b.y, r: 30, delay: i * 0.95, hit: false, dmg: b.atk * 1.2 });
+                    shockwaves.push({ x: b.x, y: b.y, radius: 20, maxRadius: 220, color: '#f43f5e', life: 0.5, maxLife: 0.5 }); }),
+                wait(1.3 + n * 0.95), tired(1.2)];
+        } },
+        { name: 'พลังมาร: ปลุกโครงกระดูก!', make: e => [
+            { t: 0.9, start: b => { b.attackState = 'windup_cleave'; }, tick: (b, dt, p) => { b.attackTimer = 0.5; if (Math.random() < 0.7) spawnParticles(b.x, b.y, '#a855f7', 3, 180); } },
+            act(b => {
+                b.attackState = 'idle'; const alive = enemies.filter(m => m.lordSkel).length;
+                for (let i = alive; i < 2; i++) {
+                    const q = toArena(b.x + (i ? 170 : -170), b.y + 90, 34); spawnLordWarlord(q.x, q.y);
+                    shockwaves.push({ x: q.x, y: q.y, radius: 10, maxRadius: 110, color: '#a855f7', life: 0.5, maxLife: 0.5 }); spawnParticles(q.x, q.y, '#a855f7', 24, 200);
+                }
+                AudioEngine.portal(); screenShake = 12;
+            }), wait(0.8), tired(0.9)] }
+    ];
 
     function startMove(e, name, steps) {
         e.move = { steps, i: 0, time: 0, started: false };
@@ -1289,9 +1487,10 @@
         if (e.p2 && free) e.patternTimer -= dt * 0.45;
         e.soulCd -= dt;
         if (e.soulCd <= 0 && free) {
-            const list = (e.bossKey === 'leviathan' && !e.p2) ? BOSS_MOVES.leviathan.slice(0, 3) : BOSS_MOVES[e.bossKey];
+            const list = BOSS_MOVES[e.moveKey || e.bossKey];
             let k = Math.floor(Math.random() * list.length);
             if (k === e.lastMove && Math.random() < 0.65) k = (k + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+            if (e.bossKey === 'leviathan' && (e.sinceBite || 0) >= 2) k = 2;
             e.lastMove = k;
             startMove(e, list[k].name, list[k].make(e));
             return true;
@@ -1301,7 +1500,7 @@
 
     function drawBossTells(t) {
         enemies.forEach(e => {
-            if (!e.isBoss) return;
+            if (!e.isBoss || e.hide) return;
             ctx.save();
             if (e.p2) {
                 ctx.globalCompositeOperation = 'lighter';
@@ -1368,17 +1567,21 @@
         { id: 'c_venom_bow', gold: 450, need: { venom_fang: 3, bone_shard: 2 } },
         { id: 'c_magma_armor', gold: 650, need: { magma_heart: 3, venom_fang: 2 } },
         { id: 'c_night_staff', gold: 900, need: { shadow_essence: 3, venom_fang: 3 } },
-        { id: 'c_lord_crown', gold: 1200, need: { shadow_essence: 4, magma_heart: 3 } }
+        { id: 'c_lord_crown', gold: 1200, need: { shadow_essence: 4, magma_heart: 3 } },
+        { id: 'c_tide_blade', gold: 1800, need: { leviathan_scale: 3, shadow_essence: 2 } },
+        { id: 'c_tide_armor', gold: 2200, need: { leviathan_scale: 4, magma_heart: 2 } }
     ];
     EQUIPMENT_CATALOG.weapons.push(
         { id: 'c_bone_blade', craft: true, base: 'greatsword', name: 'ดาบกระดูกขุนพล', desc: 'ดาบใหญ่ ATK +34, ใช้ Stamina ตอนตีน้อยลง 30%', cost: 0, atkBonus: 34, icon: '🦴' },
         { id: 'c_venom_bow', craft: true, base: 'bow', name: 'ธนูเขี้ยวพิษ', desc: 'ธนู ATK +32, ดูดเลือด 5% ของดาเมจ', cost: 0, atkBonus: 32, icon: '🏹' },
-        { id: 'c_night_staff', craft: true, base: 'staff', name: 'ไม้เท้าราตรี', desc: 'ไม้เท้า ATK +48, ดาเมจเวททุกชนิด +35% (รวมอุกกาบาต)', cost: 0, atkBonus: 48, icon: '🔮' }
+        { id: 'c_night_staff', craft: true, base: 'staff', name: 'ไม้เท้าราตรี', desc: 'ไม้เท้า ATK +48, ดาเมจเวททุกชนิด +35% (รวมอุกกาบาต)', cost: 0, atkBonus: 48, icon: '🔮' },
+        { id: 'c_tide_blade', craft: true, base: 'greatsword', name: 'ดาบคลื่นสมุทร', desc: 'ดาบใหญ่ ATK +66 แรงที่สุดในเกม', cost: 0, atkBonus: 66, icon: '🌊' }
     );
     EQUIPMENT_CATALOG.armor.push(
         { id: 'c_slime_boots', craft: true, slot: 'boots', name: 'รองเท้าเมือกราชา', desc: 'ความเร็ว +50, HP +60, ไม่ติดสถานะช้า', cost: 0, hp: 60, def: 3, spd: 50, icon: '🟢' },
         { id: 'c_magma_armor', craft: true, slot: 'armor', name: 'เกราะหัวใจลาวา', desc: 'HP +220, DEF +15, Stamina ฟื้นเร็วขึ้น 40%', cost: 0, hp: 220, def: 15, spd: 0, icon: '🌋' },
-        { id: 'c_lord_crown', craft: true, slot: 'helmet', name: 'มงกุฎจอมมาร', desc: 'HP +130, DEF +8, Stamina ฟื้นเร็ว +25%, Parry คูลดาวน์สั้นลง', cost: 0, hp: 130, def: 8, spd: 20, icon: '👑' }
+        { id: 'c_lord_crown', craft: true, slot: 'helmet', name: 'มงกุฎจอมมาร', desc: 'HP +130, DEF +8, Stamina ฟื้นเร็ว +25%, Parry คูลดาวน์สั้นลง', cost: 0, hp: 130, def: 8, spd: 20, icon: '👑' },
+        { id: 'c_tide_armor', craft: true, slot: 'armor', name: 'เกราะเกล็ดเลวีอาธาน', desc: 'HP +320, DEF +24, ความเร็ว +30', cost: 0, hp: 320, def: 24, spd: 30, icon: '🐉' }
     );
     const wearing = id => [player.equippedWeapon, player.equippedHelmet, player.equippedArmor, player.equippedBoots].includes(id);
     const weaponBase = () => {
@@ -1752,7 +1955,7 @@
     function renderLevi() {
         const inLobby = wavePhase === 'lobby', m = MATERIALS[6];
         $id('leviBody').innerHTML = `<div class="sysCard"><span style="font-size:40px">🌊</span><div class="g"><b style="font-size:16px;color:#67e8f9">${BOSS_NAMES[6]}</b><small>บอสลับสุดท้าย • ดรอป: ${m.icon} ${m.name} x3</small></div></div>
-          <div class="sysCard" style="border:1px solid rgba(248,113,113,.35)"><span style="font-size:26px">⚠️</span><div class="g"><small style="color:#fca5a5;font-size:12px;line-height:1.7">เมื่อมันพุ่งมางับ ต้องกดปุ่มรัวๆ (คลิกรัว / แตะรัว) เพื่อดันขากรรไกรออก ไม่งั้นจะถูกกลืนทันที เตรียมยาและอุปกรณ์ให้พร้อมก่อนลงไป</small></div></div>
+          <div class="sysCard" style="border:1px solid rgba(248,113,113,.35)"><span style="font-size:26px">⚠️</span><div class="g"><small style="color:#fca5a5;font-size:12px;line-height:1.7">หัวมีเกราะน้ำ ตีไม่เข้า ต้องล่อให้มันขย้ำลงพื้น เกราะจึงแตกและตีได้ราว 4 วินาที ระวังน้ำพุ่งจากผนังและหางที่กวาดทั้งแมพ (กดพุ่งหลบให้ตรงจังหวะ) เตรียมยาและอุปกรณ์ให้พร้อมก่อนลงไป</small></div></div>
           <div style="display:flex;gap:8px;margin-top:10px"><button class="btn-fantasy" style="flex:1;padding:10px;border-radius:10px;font-weight:700;color:#67e8f9;cursor:pointer" data-hunt="6" ${inLobby ? '' : 'disabled'}>🌊 ท้าสู้เลวีอาธาน</button><button class="btn-fantasy" style="flex:1;padding:10px;border-radius:10px;color:#d4d4d8;cursor:pointer" data-close>ยังก่อน</button></div>`;
     }
     function toggleSys(id) {
@@ -2022,6 +2225,741 @@
         }
     });
 
+    // ===================== Secret boss: Leviathan (floor 6 arena) =====================
+    const LEVI_HOME = { x: WORLD_W / 2, y: 150 };
+    const NOZ_YS = [200, 320, 440, 560, 680];
+    const NOZ_X = [58, WORLD_W - 58];
+    let tideShots = [], tailSweep = null, nozzleFx = null;
+    let leviBeam = null, leviSlams = [], leviWaves = [];
+
+    function tideShot(x, y, ang, sp, dmg, r = 15) {
+        tideShots.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r, life: 4, dmg });
+    }
+    function leviTick(e, dt) {
+        const mine = e.move && e.move.steps && e.move.steps.levi;
+        if (!mine) {
+            e.shielded = true; e.hide = false; e.rot = 0; e.neckLen = undefined; e.fade = 1; leviBeam = null; e.tele = e.tele && e.tele.type === 'circle' ? null : e.tele;
+            const dx = LEVI_HOME.x - e.x, dy = LEVI_HOME.y - e.y, d = Math.hypot(dx, dy);
+            if (d > 2) { const sp = Math.min(d, 420 * dt); e.x += dx / d * sp; e.y += dy / d * sp; }
+            e.mouthWant = 0.2;
+        }
+        if (!e.shielded) { e.vx = 0; e.vy = 0; }
+        if (e.mouth === undefined) e.mouth = 0.2;
+        const want = !e.shielded ? 1 : (e.mouthWant === undefined ? 0.2 : e.mouthWant);
+        e.mouth += (want - e.mouth) * Math.min(1, dt * 8);
+    }
+    function updateLevi(dt) {
+        if (!leviOn()) { tideShots = []; tailSweep = null; nozzleFx = null; leviBeam = null; leviSlams = []; leviWaves = []; return; }
+        const boss = enemies.find(e => e.bossKey === 'leviathan');
+        if (boss) leviTick(boss, dt);
+        if (!boss || boss.hp <= 0 || !boss.move) { leviBeam = null; }
+        if (nozzleFx) nozzleFx.t += dt;
+        // 5-prong beam from the side head
+        if (leviBeam && leviBeam.on) {
+            const b = leviBeam;
+            for (const a of b.angs) {
+                const ang = a + b.sweep;
+                if (segDist(player.x, player.y, b.x, b.y, b.x + Math.cos(ang) * 1500, b.y + Math.sin(ang) * 1500) < b.w / 2 + player.radius * 0.7) { damagePlayer(b.dmg, Math.cos(ang), Math.sin(ang)); break; }
+            }
+        }
+        // tail slams (visual) + ground shock waves (damaging rings)
+        for (let i = leviSlams.length - 1; i >= 0; i--) { leviSlams[i].t += dt; if (leviSlams[i].t > leviSlams[i].life) leviSlams.splice(i, 1); }
+        for (let i = leviWaves.length - 1; i >= 0; i--) {
+            const w = leviWaves[i]; w.t += dt; w.r = w.t * w.speed;
+            if (!w.hit && Math.abs(Math.hypot(player.x - w.x, player.y - w.y) - w.r) < w.th / 2 + player.radius * 0.7) {
+                w.hit = true; const dx = player.x - w.x, dy = player.y - w.y, d = Math.hypot(dx, dy) || 1;
+                damagePlayer(w.dmg, dx / d, dy / d);
+            }
+            if (w.r > w.max) leviWaves.splice(i, 1);
+        }
+        if (tailSweep) {
+            const s = tailSweep; s.t += dt;
+            if (s.t >= s.warn) {
+                const p = Math.min(1, (s.t - s.warn) / s.dur), L = s.axis === 'y' ? WORLD_H : WORLD_W;
+                s.pos = -s.th / 2 + p * (L + s.th); if (s.rev) s.pos = L - s.pos;
+                const pc = s.axis === 'y' ? player.y : player.x;
+                if (p < 1 && Math.abs(pc - s.pos) < s.th / 2 + player.radius * 0.7) {
+                    const kx = s.axis === 'x' ? (s.rev ? -1 : 1) : 0, ky = s.axis === 'y' ? (s.rev ? -1 : 1) : 0;
+                    damagePlayer(s.dmg, kx, ky);
+                }
+                if (s.t >= s.warn + s.dur + 0.1) tailSweep = null;
+            }
+        }
+        for (let i = tideShots.length - 1; i >= 0; i--) {
+            const sh = tideShots[i];
+            sh.x += sh.vx * dt; sh.y += sh.vy * dt; sh.life -= dt;
+            if (sh.life <= 0 || sh.x < 40 || sh.x > WORLD_W - 40 || sh.y < 40 || sh.y > WORLD_H - 40) { spawnParticles(sh.x, sh.y, '#7dd3fc', 4, 70); tideShots.splice(i, 1); continue; }
+            if (Math.hypot(sh.x - player.x, sh.y - player.y) < sh.r + player.radius * 0.8) {
+                damagePlayer(sh.dmg);
+                player.slowTimer = Math.max(player.slowTimer, 1.0);
+                spawnParticles(sh.x, sh.y, '#7dd3fc', 8, 120);
+                tideShots.splice(i, 1);
+            }
+        }
+    }
+    const leviSteps = a => { a.levi = true; return a; };
+    // ---- NEW: Leviathan dives, then thrusts its head out of a side wall and fires a 5-pronged beam ----
+    function leviSide(e, sides) {
+        const out = [];
+        const P = e.p2;
+        out.push({ t: P ? 0.7 : 0.9, start: b => { b.mouthWant = 0.5; b.fade = 1; spawnText(b.x, b.y - b.radius - 22, 'ดำดิ่งลงน้ำ!', '#7dd3fc', 22); AudioEngine.playTone('sine', 420, 90, 0.9, 0.14); b.sx = b.x; b.sy = b.y; },
+            tick: (b, dt, p) => {
+                b.y = b.sy + 220 * p * p; b.fade = Math.max(0, 1 - p * 1.25);
+                if (Math.random() < 0.6) spawnParticles(b.sx + (Math.random() - 0.5) * 120, LEVI_HOME.y + 20, '#7dd3fc', 2, 120);
+            },
+            end: b => { b.hide = true; b.fade = 0; shockwaves.push({ x: LEVI_HOME.x, y: LEVI_HOME.y + 30, radius: 12, maxRadius: 170, color: '#38bdf8', life: 0.5, maxLife: 0.5 }); } });
+        sides.forEach((side, i) => {
+            const warn = (i === 0 ? 1.35 : 0.95) * (P ? 0.8 : 1), fireDur = P ? 1.25 : 1.25, hx = side < 0 ? 150 : WORLD_W - 150;
+            const sp = P ? 0.3 : 0.26, angs = [-2 * sp, -sp, 0, sp, 2 * sp].map(a => a + (side < 0 ? 0 : Math.PI));
+            const aimY = () => Math.max(190, Math.min(WORLD_H - 150, player.y));
+            out.push({ t: warn, start: b => {
+                    b.hide = true; b.ty = aimY(); AudioEngine.playTone('sine', 140, 260, warn, 0.1);
+                    spawnText(side < 0 ? 150 : WORLD_W - 150, b.ty - 70, '⚠ ระวังด้านข้าง!', '#fca5a5', 20);
+                },
+                tick: (b, dt, p) => {
+                    if (p < 0.65) b.ty += (aimY() - b.ty) * Math.min(1, dt * 6);
+                    leviBeam = { on: false, x: hx + (side < 0 ? 56 : -56), y: b.ty, angs, sweep: 0, w: 0, p, locked: p >= 0.65, tele: true, side, dmg: 0 };
+                    if (Math.random() < 0.5) spawnParticles(side < 0 ? 90 : WORLD_W - 90, b.ty + (Math.random() - 0.5) * 120, '#7dd3fc', 2, 100);
+                } });
+            out.push({ t: P ? 0.28 : 0.35, start: b => {
+                    b.hide = false; b.x = hx; b.y = b.ty; b.rot = side < 0 ? -Math.PI / 2 : Math.PI / 2; b.shielded = true; b.mouthWant = 0.2;
+                    b.neckLen = 30; b.fade = 1; screenShake = Math.max(screenShake, 14);
+                    shockwaves.push({ x: side < 0 ? 60 : WORLD_W - 60, y: b.ty, radius: 12, maxRadius: 150, color: '#38bdf8', life: 0.4, maxLife: 0.4 });
+                    spawnParticles(side < 0 ? 70 : WORLD_W - 70, b.ty, '#e0f2fe', 26, 260); AudioEngine.playTone('sawtooth', 200, 60, 0.4, 0.2);
+                },
+                tick: (b, dt, p) => {
+                    const q = 1 - Math.pow(1 - p, 3); b.neckLen = 30 + (hx + 60 - 30) * q * (side < 0 ? 1 : 1);
+                    b.mouthWant = 0.2 + 0.8 * p; b.x = hx; b.y = b.ty;
+                    leviBeam = { on: false, x: hx + (side < 0 ? 56 : -56), y: b.ty, angs, sweep: 0, w: 0, p: 1, locked: true, tele: true, side, charge: p, dmg: 0 };
+                } });
+            out.push({ t: fireDur, start: b => { AudioEngine.playTone('sawtooth', 700, 220, fireDur, 0.16); spawnText(b.x, b.y - b.radius - 24, 'ลำแสงห้าแฉก!', '#bae6fd', 22); b.mouthWant = 1; },
+                tick: (b, dt, p) => {
+                    b.x = hx + Math.sin(p * 90) * 1.5; b.y = b.ty;
+                    const sw = Math.sin(p * Math.PI * (P ? 3 : 2)) * (P ? 0.26 : 0.2) * (side < 0 ? 1 : -1);
+                    const ramp = Math.min(1, p * 8), fade = Math.min(1, (1 - p) * 6);
+                    leviBeam = { on: true, x: hx + (side < 0 ? 56 : -56), y: b.ty, angs, sweep: sw, w: (P ? 54 : 40) * ramp * fade + 6, p: 1, locked: true, tele: false, side, dmg: Math.round(b.atk * (P ? 1.1 : 0.9)) };
+                    if (Math.random() < 0.7) spawnParticles(leviBeam.x + Math.cos(angs[2]) * 60, leviBeam.y, '#e0f2fe', 2, 160);
+                },
+                end: () => { leviBeam = null; } });
+            out.push({ t: P ? 0.35 : 0.45, start: b => { b.mouthWant = 0.2; spawnText(b.x, b.y - b.radius - 24, 'ถอนหัวลงน้ำ', '#7dd3fc', 15); },
+                tick: (b, dt, p) => { b.neckLen = (hx + 60) * (1 - p * 0.9) + 20; b.fade = 1 - p; },
+                end: b => { b.hide = true; b.fade = 0; shockwaves.push({ x: b.x, y: b.y, radius: 12, maxRadius: 120, color: '#38bdf8', life: 0.35, maxLife: 0.35 }); } });
+        });
+        out.push({ t: 0.8, start: b => { b.x = LEVI_HOME.x; b.sy = LEVI_HOME.y + 200; b.y = b.sy; b.rot = 0; b.neckLen = undefined; b.hide = false; b.fade = 0; b.shielded = true; b.mouthWant = 0.6;
+                spawnText(b.x, b.y - 60, 'ผุดขึ้นมา!', '#7dd3fc', 18); AudioEngine.playTone('sine', 120, 420, 0.7, 0.14);
+                shockwaves.push({ x: LEVI_HOME.x, y: LEVI_HOME.y + 30, radius: 12, maxRadius: 200, color: '#38bdf8', life: 0.5, maxLife: 0.5 }); },
+            tick: (b, dt, p) => { const q = 1 - Math.pow(1 - p, 3); b.y = b.sy + (LEVI_HOME.y - b.sy) * q; b.x = LEVI_HOME.x; b.fade = Math.min(1, p * 2); },
+            end: b => { b.fade = 1; b.mouthWant = 0.2; } });
+        return out.concat([wait(0.5)]);
+    }
+    // ---- NEW: tail slams the ground 4 times; every slam releases an expanding shock wave ----
+    // ---- Phase 2 version of the slam skill: 5 beams fired down onto the floor ----
+    function leviZap(e) {
+        const out = [], N = 5;
+        for (let i = 0; i < N; i++) {
+            const warn = i === 0 ? 1.0 : 0.55, R = 115;
+            out.push({ t: warn, start: b => {
+                    b.sl = { x: Math.max(120, Math.min(WORLD_W - 120, player.x)), y: Math.max(200, Math.min(WORLD_H - 110, player.y)) };
+                    b.mouthWant = 1; if (i === 0) spawnText(b.x, b.y - b.radius - 22, 'ลำแสงทำลายล้าง ×5!', '#bae6fd', 22);
+                    AudioEngine.playTone('sine', 300, 700, warn, 0.09);
+                },
+                tick: (b, dt, p) => {
+                    if (p < 0.7) { b.sl.x += (Math.max(120, Math.min(WORLD_W - 120, player.x)) - b.sl.x) * Math.min(1, dt * 8); b.sl.y += (Math.max(200, Math.min(WORLD_H - 110, player.y)) - b.sl.y) * Math.min(1, dt * 8); }
+                    b.tele = { type: 'circle', x: b.sl.x, y: b.sl.y, r: R, p };
+                    b.x = LEVI_HOME.x + Math.sin(p * 60) * 2 * p;
+                } });
+            out.push(act(b => {
+                const x = b.sl.x, y = b.sl.y; b.tele = null;
+                leviSlams.push({ beam: true, x, y, t: 0, life: 0.85, tx: b.x, ty: b.y + 40, r: R });
+                screenShake = Math.max(screenShake, 16);
+                spawnParticles(x, y, '#7dd3fc', 30, 280); spawnParticles(x, y, '#e0f2fe', 16, 200);
+                AudioEngine.playTone('sawtooth', 600, 80, 0.45, 0.2);
+                const dx = player.x - x, dy = player.y - y, d = Math.hypot(dx, dy) || 1;
+                if (d < R + player.radius * 0.5) damagePlayer(Math.round(b.atk * 1.4), dx / d, dy / d);
+            }));
+            out.push(wait(0.1));
+        }
+        return out.concat([wait(0.8)]);
+    }
+    function leviSlam(e) {
+        if (e.p2) return leviZap(e);
+        const out = [], P = e.p2, N = 4;
+        for (let i = 0; i < N; i++) {
+            const warn = i === 0 ? (P ? 0.95 : 1.15) : (P ? 0.5 : 0.78), R = P ? 125 : 100;
+            out.push({ t: warn, start: b => {
+                    b.sl = { x: Math.max(120, Math.min(WORLD_W - 120, player.x)), y: Math.max(200, Math.min(WORLD_H - 110, player.y)) };
+                    b.mouthWant = 0.9; if (i === 0) spawnText(b.x, b.y - b.radius - 22, 'หางฟาด ×4!', '#fca5a5', 22);
+                    AudioEngine.playTone('sawtooth', 110, 200, warn, 0.09);
+                },
+                tick: (b, dt, p) => {
+                    if (p < 0.7) { b.sl.x += (Math.max(120, Math.min(WORLD_W - 120, player.x)) - b.sl.x) * Math.min(1, dt * 7); b.sl.y += (Math.max(200, Math.min(WORLD_H - 110, player.y)) - b.sl.y) * Math.min(1, dt * 7); }
+                    b.tele = { type: 'circle', x: b.sl.x, y: b.sl.y, r: R, p };
+                    b.x = LEVI_HOME.x + Math.sin(p * 60) * 2 * p;
+                } });
+            out.push(act(b => {
+                const x = b.sl.x, y = b.sl.y; b.tele = null;
+                leviSlams.push({ x, y, t: 0, life: 0.75, tx: LEVI_HOME.x, ty: -80 });
+                screenShake = Math.max(screenShake, 22); hitstopTimer = Math.max(hitstopTimer, 0.06);
+                shockwaves.push({ x, y, radius: 14, maxRadius: P ? 230 : 180, color: '#38bdf8', life: 0.55, maxLife: 0.55 });
+                shockwaves.push({ x, y, radius: 10, maxRadius: 110, color: '#ffffff', life: 0.3, maxLife: 0.3 });
+                spawnParticles(x, y, '#7dd3fc', 34, 300); spawnParticles(x, y, '#e0f2fe', 18, 210);
+                AudioEngine.playTone('sawtooth', 160, 30, 0.6, 0.26);
+                const dx = player.x - x, dy = player.y - y, d = Math.hypot(dx, dy) || 1;
+                if (d < R + player.radius * 0.5) damagePlayer(Math.round(b.atk * 1.4), dx / d, dy / d);
+                leviWaves.push({ x, y, t: 0, r: 0, speed: P ? 520 : 410, max: P ? 230 : 180, th: P ? 38 : 32, dmg: Math.round(b.atk * 0.85), hit: false, n: i });
+            }));
+            out.push(wait(P ? 0.08 : 0.18));
+        }
+        return out.concat([wait(0.8)]);
+    }
+    function leviTail(e, dirs) {
+        const out = [];
+        dirs.forEach((dir, i) => {
+            const warn = (i === 0 ? 1.3 : 0.95) * (e.p2 ? 0.8 : 1), dur = e.p2 ? 1.55 : 2.3;
+            out.push({ t: warn + dur + 0.25, start: b => {
+                const axis = (dir === 'down' || dir === 'up') ? 'y' : 'x';
+                tailSweep = { dir, axis, rev: dir === 'up' || dir === 'left', flip: Math.random() < 0.5, t: 0, warn, dur, th: e.p2 ? 135 : 100, dmg: Math.round(b.atk * 1.3), pos: -200 };
+                b.mouthWant = 0.9; spawnText(b.x, b.y - b.radius - 22, 'หางกวาด!', '#fca5a5', 22); AudioEngine.playTone('sawtooth', 120, 220, warn, 0.1);
+            }, tick: (b, dt, p) => { b.x = LEVI_HOME.x + Math.sin(p * 40) * 2; } });
+        });
+        return out.concat([wait(0.7)]);
+    }
+    function leviBite(e) {
+        const expose = e.p2 ? 3.4 : 4.2, R = e.p2 ? 130 : 100;
+        return [
+            { t: e.p2 ? 0.88 : 1.15, start: b => { b.ox = b.x; b.oy = b.y; b.lx = Math.max(140, Math.min(WORLD_W - 140, player.x)); b.ly = Math.max(240, Math.min(WORLD_H - 110, player.y)); b.mouthWant = 1; spawnText(b.x, b.y - b.radius - 22, 'ขย้ำจากเบื้องบน!', '#fda4af', 22); AudioEngine.playTone('sawtooth', 90, 180, 1.0, 0.12); },
+              tick: (b, dt, p) => {
+                  if (p < 0.72) { b.lx = Math.max(140, Math.min(WORLD_W - 140, player.x)); b.ly = Math.max(240, Math.min(WORLD_H - 110, player.y)); }
+                  b.tele = { type: 'circle', x: b.lx, y: b.ly, r: R, p };
+                  b.y = b.oy - 22 * Math.sin(Math.min(1, p) * Math.PI * 0.5); b.x = b.ox + Math.sin(p * 70) * 3 * p;
+              } },
+            { t: e.p2 ? 0.14 : 0.2, start: b => { b.sx = b.x; b.sy = b.y; b.tele = { type: 'circle', x: b.lx, y: b.ly, r: R, p: 1 }; },
+              tick: (b, dt, p) => { const q = p * p; b.x = b.sx + (b.lx - b.sx) * q; b.y = b.sy + (b.ly - b.sy) * q; } },
+            act(b => {
+                b.tele = null; b.x = b.lx; b.y = b.ly;
+                screenShake = 24; hitstopTimer = Math.max(hitstopTimer, 0.08);
+                shockwaves.push({ x: b.lx, y: b.ly, radius: 18, maxRadius: b.p2 ? 195 : 150, color: '#38bdf8', life: b.p2 ? 0.36 : 0.45, maxLife: b.p2 ? 0.36 : 0.45 });
+                shockwaves.push({ x: b.lx, y: b.ly, radius: 10, maxRadius: 90, color: '#ffffff', life: 0.3, maxLife: 0.3 });
+                spawnParticles(b.lx, b.ly, '#7dd3fc', 36, 280); spawnParticles(b.lx, b.ly, '#e0f2fe', 20, 200);
+                AudioEngine.playTone('sawtooth', 170, 35, 0.7, 0.28);
+                const dx = player.x - b.lx, dy = player.y - b.ly, d = Math.hypot(dx, dy) || 1;
+                if (d < R + player.radius * 0.5) damagePlayer(Math.round(b.atk * 1.5), dx / d, dy / d);
+                if (b.p2) for (let k = 0; k < 10; k++) tideShot(b.lx, b.ly, k * Math.PI / 5 + 0.2, 290, Math.round(b.atk * 0.45), 17);
+                spawnText(b.x, b.y - b.radius - 30, 'เกราะแตก! ตีเลย!', '#fde047', 24);
+            }),
+            { t: expose, start: b => { b.shielded = false; b.tired = expose; b.mouthWant = 1; }, tick: b => { b.vx = 0; b.vy = 0; b.x = b.lx; b.y = b.ly; }, end: b => { b.shielded = true; spawnText(b.x, b.y - b.radius - 24, 'เกราะน้ำกลับมา', '#7dd3fc', 16); } },
+            { t: 0.9, start: b => { b.shielded = true; b.sx = b.x; b.sy = b.y; b.mouthWant = 0.2; }, tick: (b, dt, p) => { const q = 1 - Math.pow(1 - p, 2); b.x = b.sx + (LEVI_HOME.x - b.sx) * q; b.y = b.sy + (LEVI_HOME.y - b.sy) * q; } }
+        ];
+    }
+    const pickDir = () => ['down', 'up', 'left', 'right'][Math.floor(Math.random() * 4)];
+    BOSS_MOVES.leviathan = [
+        { name: 'ดำน้ำโผล่ลำแสง!', make: e => { e.sinceBite = (e.sinceBite || 0) + 1; return leviSteps(leviSide(e, e.p2 ? (Math.random() < 0.5 ? [-1, 1] : [1, -1]) : [Math.random() < 0.5 ? -1 : 1])); } },
+        { name: 'หางกวาดสมุทร!', make: e => {
+            e.sinceBite = (e.sinceBite || 0) + 1;
+            const d1 = pickDir(), ax = d => (d === 'down' || d === 'up') ? 'y' : 'x';
+            let d2 = pickDir(); while (ax(d2) === ax(d1)) d2 = pickDir();
+            return leviSteps(leviTail(e, e.p2 ? [d1, d2] : [d1]));
+        } },
+        { name: 'ขย้ำจากเบื้องบน!', make: e => { e.sinceBite = 0; return leviSteps(leviBite(e)); } },
+        { name: 'หางฟาดสะท้านพิภพ!', make: e => { e.sinceBite = (e.sinceBite || 0) + 1; return leviSteps(leviSlam(e)); } },
+        { name: 'คลื่นซัดพายุ!', make: e => {
+            e.sinceBite = (e.sinceBite || 0) + 1;
+            return leviSteps(leviSide(e, [Math.random() < 0.5 ? -1 : 1]).concat(leviTail(e, [pickDir()])));
+        } }
+    ];
+
+    function drawLeviathan(e, t, flash) {
+        if (e.hide) return;
+        ctx.save();
+        if (e.rot) ctx.rotate(e.rot);
+        if (e.fade !== undefined && e.fade < 1) ctx.globalAlpha = Math.max(0, e.fade);
+        drawLeviathanBody(e, t, flash);
+        ctx.restore();
+    }
+    // ---- Leviathan horn / tusk helper: tapered, ridged, curved horn along a quadratic centreline (units of r) ----
+    function leviHorn(s, p0, p1, p2, w0, r, cBase, cTip, flash) {
+        const N = 10, A = [], B = [];
+        for (let k = 0; k <= N; k++) {
+            const u = k / N, v = 1 - u;
+            const x = v * v * p0[0] + 2 * v * u * p1[0] + u * u * p2[0], y = v * v * p0[1] + 2 * v * u * p1[1] + u * u * p2[1];
+            const dx = 2 * v * (p1[0] - p0[0]) + 2 * u * (p2[0] - p1[0]), dy = 2 * v * (p1[1] - p0[1]) + 2 * u * (p2[1] - p1[1]);
+            const l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, w = w0 * (1 - u * 0.97);
+            A.push([s * (x + nx * w) * r, (y + ny * w) * r]);
+            B.push([s * (x - nx * w) * r, (y - ny * w) * r]);
+        }
+        ctx.beginPath(); ctx.moveTo(A[0][0], A[0][1]);
+        for (let k = 1; k <= N; k++) ctx.lineTo(A[k][0], A[k][1]);
+        for (let k = N; k >= 0; k--) ctx.lineTo(B[k][0], B[k][1]);
+        ctx.closePath();
+        if (flash) ctx.fillStyle = '#ffffff';
+        else {
+            const g = ctx.createLinearGradient(s * p0[0] * r, p0[1] * r, s * p2[0] * r, p2[1] * r);
+            g.addColorStop(0, cBase); g.addColorStop(1, cTip); ctx.fillStyle = g;
+        }
+        ctx.fill(); ctx.strokeStyle = flash ? '#ffffff' : '#2a2110'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(50,38,16,0.55)'; ctx.lineWidth = 1.6; ctx.beginPath();
+        for (let k = 2; k < N; k += 2) { ctx.moveTo(A[k][0], A[k][1]); ctx.lineTo(B[k][0], B[k][1]); }
+        ctx.stroke();
+        return [s * p2[0] * r, p2[1] * r];
+    }
+
+    function drawLeviathanBody(e, t, flash) {
+        const r = e.radius, col = c => flash ? '#ffffff' : c, p2 = !!e.p2, exposed = !e.shielded;
+        const open = e.mouth === undefined ? 0.2 : e.mouth;
+        const neckLen = e.neckLen !== undefined ? e.neckLen : e.y + 130, seg = 36, n = Math.ceil(neckLen / seg);
+        const gRGB = p2 ? '251,63,94' : '34,211,238';          // bioluminescence colour
+        const pulse = 0.5 + 0.5 * Math.sin(t * 0.005);
+        const BONE0 = '#6b5d3a', BONE1 = '#f3ead2';
+
+        // ---- abyssal aura ----
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        glow(0, -r * 0.1, r * 2.6, gRGB, (p2 ? 0.2 : 0.11) * (0.7 + 0.3 * pulse));
+        ctx.restore();
+
+        // ---- neck: armoured coils, dorsal spikes, barbed side spines ----
+        const nk = [];
+        for (let i = n; i >= 1; i--) {
+            const y = -i * seg + 6, sway = Math.sin(t * 0.0016 + i * 0.55) * Math.min(14, i * 1.4) * (exposed ? 0.3 : 1);
+            const w = r * (0.98 + 0.05 * Math.sin(i * 0.9));
+            nk.push([i, y, sway, w]);
+            ctx.fillStyle = col('#071c2c'); ctx.strokeStyle = col('#030b12'); ctx.lineWidth = 1.5;
+            [-1, 1].forEach(s => {
+                const fl = 22 + 8 * Math.sin(t * 0.004 + i * 1.3);
+                ctx.beginPath(); ctx.moveTo(sway + s * w * 0.8, y - 14);
+                ctx.quadraticCurveTo(sway + s * (w + fl * 0.6), y - 12, sway + s * (w + fl), y + 12);
+                ctx.lineTo(sway + s * w * 0.8, y + 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+            });
+            const g = ctx.createLinearGradient(sway - w, 0, sway + w, 0);
+            g.addColorStop(0, col('#06161f')); g.addColorStop(0.5, col(i % 2 ? '#1f6f8e' : '#185a74')); g.addColorStop(1, col('#06161f'));
+            ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(sway, y, w, seg * 0.75, 0, 0, TAU); ctx.fill();
+            ctx.strokeStyle = col('#04101a'); ctx.lineWidth = 2.5; ctx.stroke();
+            // V-shaped scale plates
+            ctx.strokeStyle = 'rgba(0,0,0,0.38)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(sway - w * 0.82, y - seg * 0.12); ctx.lineTo(sway, y + seg * 0.36); ctx.lineTo(sway + w * 0.82, y - seg * 0.12); ctx.stroke();
+            ctx.strokeStyle = col('rgba(125,211,252,0.16)'); ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(sway - w * 0.82, y - seg * 0.2); ctx.lineTo(sway, y + seg * 0.28); ctx.lineTo(sway + w * 0.82, y - seg * 0.2); ctx.stroke();
+            // dorsal ridge + spike (bigger near the head)
+            ctx.fillStyle = col(p2 ? '#3b0a1a' : '#06202f'); ctx.beginPath(); ctx.ellipse(sway, y, w * 0.2, seg * 0.52, 0, 0, TAU); ctx.fill();
+            const h = 9 + 15 * Math.max(0, 1 - i / 7);
+            ctx.fillStyle = col('#d9cfae'); ctx.strokeStyle = col('#2b2414'); ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(sway - 8, y + 6); ctx.lineTo(sway + 1, y - 18 - h); ctx.lineTo(sway + 8, y + 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        // pulsing bioluminescent veins running up the neck
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        nk.forEach(q => {
+            const pl = 0.5 + 0.5 * Math.sin(t * 0.007 - q[0] * 0.8);
+            ctx.strokeStyle = `rgba(${gRGB},${0.12 + 0.5 * pl})`; ctx.lineWidth = 3;
+            [-1, 1].forEach(s => {
+                ctx.beginPath(); ctx.moveTo(q[2] + s * q[3] * 0.55, q[1] - seg * 0.36);
+                ctx.quadraticCurveTo(q[2] + s * q[3] * 0.72, q[1], q[2] + s * q[3] * 0.5, q[1] + seg * 0.4); ctx.stroke();
+            });
+        });
+        ctx.restore();
+
+        // ===================== HEAD =====================
+        ctx.save();
+        const br = 1 + 0.014 * Math.sin(t * 0.004); ctx.scale(br, br);
+
+        // ---- membrane frills: fan of barbed spines ----
+        const tips = [[1.3, -1.7], [1.85, -1.25], [2.25, -0.6], [2.3, 0.05], [1.95, 0.68]];
+        [-1, 1].forEach(s => {
+            const T = tips.map((p, j) => [s * r * (p[0] + 0.06 * Math.sin(t * 0.003 + j * 0.8)), r * (p[1] + 0.05 * Math.cos(t * 0.0027 + j))]);
+            const B0 = [s * r * 0.7, -r * 0.75], B1 = [s * r * 0.9, r * 0.45], C = [s * r * 0.8, -r * 0.2];
+            const mg = ctx.createLinearGradient(s * r * 0.7, 0, s * r * 2.3, 0);
+            mg.addColorStop(0, col(p2 ? 'rgba(190,24,60,0.95)' : 'rgba(14,116,144,0.95)'));
+            mg.addColorStop(1, col(p2 ? 'rgba(76,29,120,0.75)' : 'rgba(76,29,149,0.7)'));
+            ctx.fillStyle = mg; ctx.beginPath(); ctx.moveTo(B0[0], B0[1]);
+            for (let j = 0; j < T.length; j++) {
+                ctx.lineTo(T[j][0], T[j][1]);
+                const nx = j + 1 < T.length ? T[j + 1] : B1;
+                const mx = (T[j][0] + nx[0]) / 2, my = (T[j][1] + nx[1]) / 2;
+                ctx.quadraticCurveTo(mx + (C[0] - mx) * 0.38, my + (C[1] - my) * 0.38, nx[0], nx[1]);
+            }
+            ctx.closePath(); ctx.fill(); ctx.strokeStyle = col('#05121c'); ctx.lineWidth = 2.5; ctx.stroke();
+            // spines + glowing veins
+            T.forEach((tp, j) => {
+                const u = j / (T.length - 1), bx = B0[0] + (B1[0] - B0[0]) * u, by = B0[1] + (B1[1] - B0[1]) * u;
+                const dx = tp[0] - bx, dy = tp[1] - by, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+                ctx.fillStyle = col('#d9cfae'); ctx.strokeStyle = col('#2b2414'); ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.moveTo(bx - uy * 4, by + ux * 4); ctx.lineTo(tp[0] + ux * 16, tp[1] + uy * 16); ctx.lineTo(bx + uy * 4, by - ux * 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+            });
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 2;
+            T.forEach((tp, j) => {
+                const u = j / (T.length - 1), bx = B0[0] + (B1[0] - B0[0]) * u, by = B0[1] + (B1[1] - B0[1]) * u;
+                ctx.strokeStyle = `rgba(${gRGB},${0.2 + 0.35 * (0.5 + 0.5 * Math.sin(t * 0.006 - j))})`;
+                ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tp[0] * 0.92 + bx * 0.08, tp[1] * 0.92 + by * 0.08); ctx.stroke();
+            });
+            ctx.restore();
+        });
+
+        // ---- crown horns (behind the skull) ----
+        [-1, 1].forEach(s => {
+            const tip = leviHorn(s, [0.4, -0.7], [0.55, -1.75], [1.5, -2.4], 0.24, r, BONE0, BONE1, flash);
+            leviHorn(s, [0.8, -0.5], [1.3, -0.95], [1.3, -1.55], 0.15, r, BONE0, BONE1, flash);
+            if (p2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(tip[0], tip[1], r * 0.45, '251,63,94', 0.5 * (0.6 + 0.4 * pulse)); ctx.restore(); }
+        });
+
+        // ---- lower jaw (mandible) + maw + lower teeth ----
+        const jy = r * 0.5, jh = r * (0.1 + 0.34 * open), lowY = jy + jh * 1.6, chinY = lowY + r * 0.3;
+        ctx.fillStyle = col('#0d3550'); ctx.strokeStyle = col('#04101a'); ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-r * 0.8, jy - 2);
+        ctx.quadraticCurveTo(-r * 0.9, lowY + r * 0.1, -r * 0.36, chinY); ctx.lineTo(0, chinY + r * 0.16); ctx.lineTo(r * 0.36, chinY);
+        ctx.quadraticCurveTo(r * 0.9, lowY + r * 0.1, r * 0.8, jy - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(125,211,252,0.18)'; ctx.lineWidth = 1.5;
+        for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(k * r * 0.22, lowY + r * 0.06); ctx.lineTo(k * r * 0.16, chinY + r * 0.02); ctx.stroke(); }
+        const mcy = (jy + lowY) / 2, mry = (lowY - jy) / 2 + 4;
+        const mg2 = ctx.createRadialGradient(0, mcy + mry * 0.4, 0, 0, mcy, r * 0.66);
+        mg2.addColorStop(0, col(p2 ? '#fb923c' : '#fb7185')); mg2.addColorStop(0.4, col('#9f1239')); mg2.addColorStop(1, col('#12030a'));
+        ctx.fillStyle = mg2; ctx.beginPath(); ctx.ellipse(0, mcy, r * 0.66, mry, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = col('#04101a'); ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(0, mcy, r * 0.55, p2 ? '251,146,60' : '244,63,94', 0.15 + 0.4 * open); ctx.restore();
+        ctx.fillStyle = col('#f1ead6'); ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1;
+        for (let k = -3; k <= 3; k++) {
+            const x = k * r * 0.17, hh = (k % 2 ? 0.16 : 0.24) * r * (0.5 + open * 0.6);
+            ctx.beginPath(); ctx.moveTo(x - 4.5, lowY + 3); ctx.lineTo(x + 4.5, lowY + 3); ctx.lineTo(x, lowY - hh); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+
+        // ---- skull: angular, plated, with cheek spikes and a notched snout ----
+        const sg = ctx.createRadialGradient(-r * 0.3, -r * 0.5, r * 0.1, 0, 0, r * 1.2);
+        sg.addColorStop(0, col(p2 ? '#2c5a7c' : '#3180a8')); sg.addColorStop(0.55, col(p2 ? '#143550' : '#1b4a6e')); sg.addColorStop(1, col(p2 ? '#050f1a' : '#081d30'));
+        ctx.fillStyle = sg; ctx.beginPath();
+        ctx.moveTo(0, -r * 1.12);
+        ctx.bezierCurveTo(r * 0.55, -r * 1.14, r * 1.0, -r * 0.85, r * 1.04, -r * 0.4);
+        ctx.quadraticCurveTo(r * 1.1, -r * 0.05, r * 1.0, r * 0.2);
+        ctx.lineTo(r * 1.32, r * 0.38); ctx.lineTo(r * 0.9, r * 0.52);
+        ctx.quadraticCurveTo(r * 0.7, r * 0.58, r * 0.42, r * 0.56); ctx.lineTo(r * 0.2, r * 0.56); ctx.lineTo(0, r * 0.7);
+        ctx.lineTo(-r * 0.2, r * 0.56); ctx.lineTo(-r * 0.42, r * 0.56);
+        ctx.quadraticCurveTo(-r * 0.7, r * 0.58, -r * 0.9, r * 0.52); ctx.lineTo(-r * 1.32, r * 0.38); ctx.lineTo(-r * 1.0, r * 0.2);
+        ctx.quadraticCurveTo(-r * 1.1, -r * 0.05, -r * 1.04, -r * 0.4);
+        ctx.bezierCurveTo(-r * 1.0, -r * 0.85, -r * 0.55, -r * 1.14, 0, -r * 1.12);
+        ctx.closePath(); ctx.fill(); ctx.strokeStyle = col('#04101a'); ctx.lineWidth = 3.5; ctx.stroke();
+        // plate seams + scale arcs
+        ctx.strokeStyle = 'rgba(0,0,0,0.42)'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 0.34); ctx.lineTo(0, r * 0.3);
+        [-1, 1].forEach(s => { ctx.moveTo(s * r * 0.17, -r * 0.62); ctx.lineTo(s * r * 0.55, -r * 0.82); ctx.moveTo(s * r * 0.9, -r * 0.4); ctx.lineTo(s * r * 0.62, -r * 0.3); });
+        ctx.stroke();
+        for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.arc(k * r * 0.3, -r * 0.92, r * 0.13, 0.2, Math.PI - 0.2); ctx.stroke(); }
+        // crest spikes running up into the neck
+        ctx.fillStyle = col('#d9cfae'); ctx.strokeStyle = col('#2b2414'); ctx.lineWidth = 1.5;
+        [[-0.24, 0.34], [0, 0.55], [0.24, 0.34]].forEach(c => {
+            ctx.beginPath(); ctx.moveTo(c[0] * r - 9, -r * 0.98); ctx.lineTo(c[0] * r, -r * (0.98 + c[1])); ctx.lineTo(c[0] * r + 9, -r * 0.98); ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+        // bone cheek blades
+        [-1, 1].forEach(s => {
+            ctx.beginPath(); ctx.moveTo(s * r * 1.0, r * 0.22); ctx.lineTo(s * r * 1.44, r * 0.43); ctx.lineTo(s * r * 0.92, r * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+
+        // ---- eyes: narrow, slanted, slit pupils ----
+        const eye = exposed ? '#fde047' : (p2 ? '#fb7185' : '#22d3ee');
+        const eyeRGB = exposed ? '253,224,71' : (p2 ? '244,63,94' : '34,211,238');
+        [-1, 1].forEach(s => {
+            const ix = s * r * 0.14, iy = r * 0.06, ox = s * r * 0.74, oy = -r * 0.22;
+            const almond = () => { ctx.beginPath(); ctx.moveTo(ix, iy); ctx.quadraticCurveTo(s * r * 0.42, -r * 0.34, ox, oy); ctx.quadraticCurveTo(s * r * 0.5, r * 0.14, ix, iy); ctx.closePath(); };
+            almond(); ctx.fillStyle = col('#010609'); ctx.fill();
+            ctx.save(); almond(); ctx.clip();
+            const ig = ctx.createRadialGradient(s * r * 0.42, -r * 0.1, 0, s * r * 0.42, -r * 0.1, r * 0.34);
+            ig.addColorStop(0, col(exposed ? '#fffbeb' : '#ecfeff')); ig.addColorStop(0.4, col(eye)); ig.addColorStop(1, col(exposed ? '#a16207' : (p2 ? '#7f1d1d' : '#0e7490')));
+            ctx.fillStyle = ig; ctx.fillRect(-r, -r, r * 2, r * 2);
+            ctx.fillStyle = col('#010609'); ctx.beginPath(); ctx.ellipse(s * r * 0.43, -r * 0.1, r * 0.035, r * 0.2, s * 0.35, 0, TAU); ctx.fill();
+            ctx.restore();
+            almond(); ctx.strokeStyle = col('#020b12'); ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            glow(s * r * 0.43, -r * 0.1, r * 0.62, eyeRGB, 0.4 + 0.15 * pulse);
+            // glowing war-paint streak under the eye
+            ctx.strokeStyle = `rgba(${eyeRGB},${0.35 + 0.3 * pulse})`; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(s * r * 0.66, -r * 0.04); ctx.quadraticCurveTo(s * r * 0.86, r * 0.1, s * r * 0.84, r * 0.4); ctx.stroke();
+            ctx.restore();
+            // heavy brow plate — gives the furious slant
+            const bp = [[0.05, -0.14], [0.45, -0.42], [0.9, -0.56], [0.82, -0.24], [0.42, -0.15], [0.1, -0.01]];
+            const bg = ctx.createLinearGradient(0, -r * 0.6, 0, 0); bg.addColorStop(0, col('#1d6288')); bg.addColorStop(1, col('#091f33'));
+            ctx.fillStyle = bg; ctx.beginPath();
+            bp.forEach((p, k) => k ? ctx.lineTo(s * r * p[0], r * p[1]) : ctx.moveTo(s * r * p[0], r * p[1]));
+            ctx.closePath(); ctx.fill(); ctx.strokeStyle = col('#04101a'); ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.fillStyle = col('#d9cfae'); ctx.strokeStyle = col('#2b2414'); ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(s * r * 0.7, -r * 0.5); ctx.lineTo(s * r * 1.22, -r * 0.7); ctx.lineTo(s * r * 0.86, -r * 0.28); ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+        // battle scar across the left eye
+        ctx.strokeStyle = col(p2 ? 'rgba(254,205,211,0.7)' : 'rgba(186,230,253,0.55)'); ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-r * 0.66, -r * 0.62); ctx.lineTo(-r * 0.3, r * 0.2); ctx.stroke();
+        ctx.lineWidth = 2; ctx.beginPath();
+        [0.2, 0.45, 0.7].forEach(u => { const x = -r * (0.66 - 0.36 * u), y = r * (-0.62 + 0.82 * u); ctx.moveTo(x - 7, y - 4); ctx.lineTo(x + 7, y + 4); });
+        ctx.stroke(); ctx.lineCap = 'butt';
+
+        // nostrils + breath mist
+        ctx.fillStyle = col('#02080e');
+        [-1, 1].forEach(s => { ctx.beginPath(); ctx.ellipse(s * r * 0.14, r * 0.33, 3.2, 6, s * 0.35, 0, TAU); ctx.fill(); });
+        [-1, 1].forEach((s, si) => {
+            const p = (t * 0.0007 + si * 0.5) % 1;
+            ctx.fillStyle = `rgba(186,230,253,${0.22 * (1 - p)})`; ctx.beginPath(); ctx.arc(s * (r * 0.14 + p * 12), r * 0.4 + p * r * 0.25, 3 + p * 7, 0, TAU); ctx.fill();
+        });
+        // deep-sea light organs along the cheeks
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        [-1, 1].forEach(s => {
+            for (let k = 0; k < 5; k++) {
+                const a = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t * 0.006 - k * 0.8 + (s > 0 ? 0 : 1.2)));
+                ctx.fillStyle = `rgba(${gRGB},${a})`; ctx.beginPath(); ctx.arc(s * r * (0.9 - 0.012 * k), r * (-0.52 + 0.18 * k), 3.4, 0, TAU); ctx.fill();
+                ctx.fillStyle = `rgba(255,255,255,${a * 0.6})`; ctx.beginPath(); ctx.arc(s * r * (0.9 - 0.012 * k), r * (-0.52 + 0.18 * k), 1.3, 0, TAU); ctx.fill();
+            }
+        });
+        ctx.restore();
+
+        // ---- forehead: armoured plate (shielded) / glowing crack (exposed) ----
+        if (exposed) {
+            const pu = 0.6 + 0.4 * Math.sin(t * 0.012);
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(0, -r * 0.58, r * 0.9, '253,224,71', 0.5 * pu); ctx.restore();
+            ctx.fillStyle = col('#fde047'); ctx.beginPath(); ctx.moveTo(0, -r * 0.8); ctx.lineTo(r * 0.14, -r * 0.58); ctx.lineTo(0, -r * 0.36); ctx.lineTo(-r * 0.14, -r * 0.58); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = 'rgba(254,240,138,0.8)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, -r * 0.8); ctx.lineTo(-r * 0.3, -r * 1.0); ctx.moveTo(r * 0.14, -r * 0.58); ctx.lineTo(r * 0.5, -r * 0.5); ctx.moveTo(0, -r * 0.36); ctx.lineTo(-r * 0.1, -r * 0.1); ctx.stroke();
+        } else {
+            ctx.fillStyle = col('#0a2740'); ctx.strokeStyle = col('#04101a'); ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(0, -r * 0.84); ctx.lineTo(r * 0.17, -r * 0.58); ctx.lineTo(0, -r * 0.32); ctx.lineTo(-r * 0.17, -r * 0.58); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            ctx.strokeStyle = `rgba(${gRGB},${0.35 + 0.4 * pulse})`; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, -r * 0.72); ctx.lineTo(r * 0.09, -r * 0.58); ctx.lineTo(0, -r * 0.44); ctx.lineTo(-r * 0.09, -r * 0.58); ctx.closePath(); ctx.stroke();
+            glow(0, -r * 0.58, r * 0.3, gRGB, 0.25 + 0.2 * pulse);
+            ctx.restore();
+        }
+
+        // ---- upper fangs ----
+        ctx.fillStyle = col('#f1ead6'); ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1;
+        for (let k = -4; k <= 4; k++) {
+            const x = k * r * 0.155, big = Math.abs(k) === 4;
+            const hh = (big ? 0.55 : (k % 2 ? 0.2 : 0.3)) * r * (0.5 + open * 0.6);
+            ctx.beginPath(); ctx.moveTo(x - (big ? 6 : 4.5), jy - 2); ctx.lineTo(x + (big ? 6 : 4.5), jy - 2); ctx.lineTo(x + (big ? Math.sign(k) * 3 : 0), jy + hh); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        // ---- tusks curling up from the lower jaw, brow horns ----
+        [-1, 1].forEach(s => {
+            leviHorn(s, [0.64, lowY / r + 0.05], [1.02, lowY / r - 0.12], [0.94, jy / r - 0.5], 0.1, r, BONE0, BONE1, flash);
+        });
+
+        // ---- phase 2: molten fissures splitting the armour ----
+        if (p2) {
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
+            [-1, 1].forEach(s => {
+                const cr = [[[0.3, -1.0], [0.42, -0.82], [0.36, -0.7], [0.52, -0.55]], [[0.88, -0.1], [0.76, 0.05], [0.84, 0.2], [0.7, 0.36]]];
+                cr.forEach(c => {
+                    ctx.beginPath(); c.forEach((p, k) => k ? ctx.lineTo(s * r * p[0], r * p[1]) : ctx.moveTo(s * r * p[0], r * p[1]));
+                    ctx.strokeStyle = `rgba(251,63,94,${0.45 + 0.4 * pulse})`; ctx.lineWidth = 5; ctx.stroke();
+                    ctx.strokeStyle = 'rgba(254,205,211,0.9)'; ctx.lineWidth = 1.6; ctx.stroke();
+                });
+            });
+            ctx.restore();
+        }
+        // ---- seawater dripping from the maw ----
+        for (let k = 0; k < 3; k++) {
+            const p = (t * 0.0005 + k * 0.34) % 1;
+            ctx.fillStyle = `rgba(125,211,252,${0.7 * (1 - p)})`;
+            ctx.beginPath(); ctx.ellipse((k - 1) * r * 0.26, chinY + r * 0.1 + p * r * 0.9, 2.2, 3.6, 0, 0, TAU); ctx.fill();
+        }
+        ctx.restore(); // end head
+
+        // ---- shield bubble / exposed state ----
+        if (!exposed) {
+            const bp = 0.5 + 0.5 * Math.sin(t * 0.004);
+            const bg = ctx.createRadialGradient(0, 0, r * 0.9, 0, 0, r * 1.6);
+            bg.addColorStop(0, 'rgba(56,189,248,0)'); bg.addColorStop(0.72, `rgba(56,189,248,${0.08 + 0.06 * bp})`); bg.addColorStop(1, 'rgba(186,230,253,0.42)');
+            ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, r * 1.6, 0, TAU); ctx.fill();
+            ctx.strokeStyle = `rgba(186,230,253,${0.45 + 0.25 * bp})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, r * 1.6, 0, TAU); ctx.stroke();
+        }
+    }
+    function drawTailBand(cx, cy, len, th, rot, flip, t) {
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); if (flip) ctx.scale(-1, 1);
+        const x0 = -len / 2, x1 = len / 2, W = n => th * (1 - 0.5 * n);
+        ctx.beginPath(); ctx.moveTo(x0, -W(0) / 2);
+        for (let i = 1; i <= 24; i++) { const u = i / 24; ctx.lineTo(x0 + u * len, -W(u) / 2); }
+        ctx.quadraticCurveTo(x1 + th * 0.9, 0, x1, W(1) / 2);
+        for (let i = 24; i >= 0; i--) { const u = i / 24; ctx.lineTo(x0 + u * len, W(u) / 2); }
+        ctx.closePath();
+        const g = ctx.createLinearGradient(0, -th / 2, 0, th / 2);
+        g.addColorStop(0, '#0a2a3d'); g.addColorStop(0.45, '#1f7391'); g.addColorStop(0.55, '#1f7391'); g.addColorStop(1, '#071b28');
+        ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#04101a'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 2;
+        for (let x = x0 + 20; x < x1; x += 34) { const u = (x - x0) / len; ctx.beginPath(); ctx.arc(x, 0, W(u) * 0.5, -1.2, 1.2); ctx.stroke(); }
+        ctx.fillStyle = '#0a2233';
+        for (let x = x0 + 30; x < x1 - 20; x += 46) { const u = (x - x0) / len, w = W(u) / 2; ctx.beginPath(); ctx.moveTo(x - 9, -w); ctx.lineTo(x + 4, -w - 20 * (1 - u * 0.5)); ctx.lineTo(x + 14, -w); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        // tail fin
+        const fg = ctx.createLinearGradient(x1 - 20, 0, x1 + 90, 0); fg.addColorStop(0, '#0e7490'); fg.addColorStop(1, '#4c1d95');
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(x1 - 24, 0); ctx.quadraticCurveTo(x1 + 40, -th * 1.1, x1 + 110, -th * 0.9); ctx.quadraticCurveTo(x1 + 60, -th * 0.2, x1 + 90, 0); ctx.quadraticCurveTo(x1 + 60, th * 0.2, x1 + 110, th * 0.9); ctx.quadraticCurveTo(x1 + 40, th * 1.1, x1 - 24, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(186,230,253,0.5)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x0, th * 0.3); ctx.lineTo(x1, th * 0.12); ctx.stroke();
+        ctx.restore();
+    }
+    function drawLeviOverlay(t) {
+        if (!leviOn()) return;
+        if (nozzleFx) {
+            const f = 0.5 + 0.5 * Math.sin(t * 0.03);
+            NOZ_X.forEach((nx, si) => NOZ_YS.forEach((ny, ni) => {
+                const base = si === 0 ? 0 : Math.PI;
+                ctx.save();
+                if (!nozzleFx.on) {
+                    ctx.fillStyle = `rgba(56,189,248,${0.06 + 0.1 * f * nozzleFx.p})`;
+                    ctx.beginPath(); ctx.moveTo(nx, ny); ctx.arc(nx, ny, 900, base - 0.62, base + 0.62); ctx.closePath(); ctx.fill();
+                }
+                ctx.globalCompositeOperation = 'lighter'; glow(nx + (si ? -20 : 20), ny, 70, '56,189,248', nozzleFx.on ? 0.6 : 0.25 + 0.35 * nozzleFx.p * f);
+                ctx.restore();
+            }));
+        }
+        if (tailSweep) {
+            const s = tailSweep, L = s.axis === 'y' ? WORLD_W : WORLD_H, M = s.axis === 'y' ? WORLD_H : WORLD_W;
+            const f = 0.5 + 0.5 * Math.sin(t * 0.03);
+            if (s.t < s.warn) {
+                const k = s.t / s.warn;
+                ctx.save(); ctx.strokeStyle = `rgba(248,113,113,${0.45 + 0.4 * f})`; ctx.fillStyle = `rgba(239,68,68,${0.05 + 0.12 * k})`; ctx.lineWidth = 3; ctx.setLineDash([16, 12]);
+                const startPos = s.rev ? M : 0;
+                if (s.axis === 'y') { ctx.fillRect(0, 0, WORLD_W, WORLD_H); ctx.beginPath(); ctx.moveTo(0, startPos); ctx.lineTo(WORLD_W, startPos); ctx.stroke(); }
+                else { ctx.fillRect(0, 0, WORLD_W, WORLD_H); ctx.beginPath(); ctx.moveTo(startPos, 0); ctx.lineTo(startPos, WORLD_H); ctx.stroke(); }
+                ctx.setLineDash([]); ctx.fillStyle = `rgba(254,202,202,${0.5 + 0.4 * f})`; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                const arrow = { down: '▼', up: '▲', left: '◀', right: '▶' }[s.dir];
+                for (let i = 1; i <= 5; i++) { const a = i / 6; const ax = s.axis === 'y' ? WORLD_W * a : (s.rev ? WORLD_W - 60 : 60), ay = s.axis === 'y' ? (s.rev ? WORLD_H - 60 : 60) : WORLD_H * a; ctx.fillText(arrow, ax, ay); }
+                ctx.restore();
+            } else if (s.t < s.warn + s.dur + 0.1) {
+                const p = s.axis === 'y' ? [WORLD_W / 2, s.pos] : [s.pos, WORLD_H / 2];
+                drawTailBand(p[0], p[1], L + 160, s.th, s.axis === 'y' ? 0 : Math.PI / 2, s.flip, t);
+                ctx.save(); ctx.globalCompositeOperation = 'lighter';
+                const lead = s.rev ? -1 : 1;
+                for (let i = 0; i < 14; i++) { const q = (i + 0.5) / 14 * L; const wx = s.axis === 'y' ? q : s.pos + lead * s.th * 0.5, wy = s.axis === 'y' ? s.pos + lead * s.th * 0.5 : q; glow(wx, wy, 34, '186,230,253', 0.35); }
+                ctx.restore();
+            }
+        }
+        // --- ground shock waves ---
+        leviWaves.forEach(w => {
+            const k = 1 - w.r / w.max;
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            ctx.strokeStyle = `rgba(125,211,252,${0.25 + 0.6 * k})`; ctx.lineWidth = w.th; ctx.beginPath(); ctx.arc(w.x, w.y, Math.max(1, w.r), 0, TAU); ctx.stroke();
+            ctx.strokeStyle = `rgba(240,249,255,${0.3 + 0.6 * k})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(w.x, w.y, Math.max(1, w.r), 0, TAU); ctx.stroke();
+            ctx.restore();
+        });
+        // --- tail slams ---
+        leviSlams.forEach(sl => {
+            if (sl.beam) {
+                const u = sl.t / sl.life, a = u < 0.4 ? 1 : Math.max(0, 1 - (u - 0.4) / 0.6), w = 56 * (0.55 + 0.45 * a);
+                ctx.save(); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+                ctx.beginPath(); ctx.moveTo(sl.tx, sl.ty); ctx.lineTo(sl.x, sl.y);
+                ctx.strokeStyle = `rgba(56,189,248,${0.4 * a})`; ctx.lineWidth = w * 1.9; ctx.stroke();
+                ctx.strokeStyle = `rgba(125,211,252,${0.85 * a})`; ctx.lineWidth = w; ctx.stroke();
+                ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = w * 0.38; ctx.stroke();
+                glow(sl.x, sl.y, 130 * (0.6 + 0.4 * a), '186,230,253', 0.7 * a); glow(sl.tx, sl.ty, 60, '186,230,253', 0.5 * a);
+                // scorched ground ring so the impact stays visible after the beam fades
+                const k = 1 - u;
+                ctx.fillStyle = `rgba(56,189,248,${0.22 * k})`; ctx.beginPath(); ctx.arc(sl.x, sl.y, sl.r, 0, TAU); ctx.fill();
+                ctx.strokeStyle = `rgba(224,242,254,${0.8 * k})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(sl.x, sl.y, sl.r, 0, TAU); ctx.stroke();
+                ctx.restore(); return;
+            }
+            const u = sl.t / sl.life, drop = u < 0.2 ? 1 - Math.pow(1 - u / 0.2, 3) : 1, lift = u > 0.55 ? (u - 0.55) / 0.45 : 0, ext = Math.max(0, drop - lift);
+            if (ext <= 0.02) return;
+            const bx = sl.tx, by = sl.ty, tx = bx + (sl.x - bx) * ext, ty = by + (sl.y - by) * ext;
+            const len = Math.max(40, Math.hypot(tx - bx, ty - by)), ang = Math.atan2(ty - by, tx - bx);
+            ctx.save(); ctx.globalAlpha = Math.min(1, ext * 1.6);
+            drawTailBand((bx + tx) / 2 - Math.cos(ang) * 55, (by + ty) / 2 - Math.sin(ang) * 55, len, 78, ang, false, t);
+            ctx.restore();
+            if (u < 0.5) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(sl.x, sl.y, 120 * (1 - u * 1.5), '186,230,253', 0.5 * (1 - u * 2)); ctx.restore(); }
+        });
+        // --- side-head 5-prong beam ---
+        if (leviBeam) {
+            const b = leviBeam, f = 0.5 + 0.5 * Math.sin(t * 0.03);
+            if (b.tele) {
+                ctx.save();
+                b.angs.forEach(a => {
+                    const ang = a + b.sweep;
+                    ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + Math.cos(ang) * 1500, b.y + Math.sin(ang) * 1500);
+                    ctx.strokeStyle = b.locked ? `rgba(254,202,202,${0.55 + 0.3 * f})` : `rgba(248,113,113,${0.25 + 0.2 * b.p})`; ctx.lineWidth = b.locked ? 4 : 2; ctx.setLineDash(b.locked ? [] : [14, 10]); ctx.stroke();
+                });
+                ctx.setLineDash([]);
+                ctx.fillStyle = `rgba(239,68,68,${0.05 + 0.07 * b.p})`; ctx.beginPath(); ctx.moveTo(b.x, b.y);
+                [b.angs[0], b.angs[4]].forEach(a => ctx.lineTo(b.x + Math.cos(a) * 1500, b.y + Math.sin(a) * 1500)); ctx.closePath(); ctx.fill();
+                if (b.charge !== undefined) { ctx.globalCompositeOperation = 'lighter'; glow(b.x, b.y, 30 + 80 * b.charge, '186,230,253', 0.3 + 0.5 * b.charge); }
+                ctx.restore();
+            } else if (b.on) {
+                ctx.save(); ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+                glow(b.x, b.y, 110, '186,230,253', 0.7);
+                b.angs.forEach(a => {
+                    const ang = a + b.sweep, ex = b.x + Math.cos(ang) * 1500, ey = b.y + Math.sin(ang) * 1500;
+                    ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(ex, ey);
+                    ctx.strokeStyle = 'rgba(56,189,248,0.35)'; ctx.lineWidth = b.w * 1.9; ctx.stroke();
+                    ctx.strokeStyle = 'rgba(125,211,252,0.8)'; ctx.lineWidth = b.w; ctx.stroke();
+                    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = b.w * 0.4; ctx.stroke();
+                });
+                ctx.restore();
+            }
+        }
+        tideShots.forEach(sh => {
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(sh.x, sh.y, sh.r * 3, '56,189,248', 0.5); ctx.restore();
+            const g = ctx.createRadialGradient(sh.x - sh.r * 0.3, sh.y - sh.r * 0.3, 1, sh.x, sh.y, sh.r);
+            g.addColorStop(0, '#f0f9ff'); g.addColorStop(0.5, '#38bdf8'); g.addColorStop(1, '#0369a1');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sh.x, sh.y, sh.r, 0, TAU); ctx.fill(); ctx.strokeStyle = '#bae6fd'; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+    }
+    function drawLeviFloor(t) {
+        if (!leviOn()) return;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 26; i++) {
+            const x = (i * 211.7 + Math.sin(t * 0.0004 + i) * 60) % WORLD_W, y = 130 + (i * 97.3 + Math.cos(t * 0.0005 + i * 1.7) * 40) % (WORLD_H - 190);
+            ctx.strokeStyle = `rgba(125,211,252,${0.04 + 0.04 * Math.sin(t * 0.002 + i)})`; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(x, y, 46 + 14 * Math.sin(t * 0.001 + i), 14, 0, 0, TAU); ctx.stroke();
+        }
+        for (let k = 0; k < 4; k++) { const q = ((t * 0.0004 + k / 4) % 1); ctx.strokeStyle = `rgba(125,211,252,${0.25 * (1 - q)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(WORLD_W / 2, 55, 90 + q * 260, 24 + q * 60, 0, 0, TAU); ctx.stroke(); }
+        NOZ_X.forEach((nx, si) => NOZ_YS.forEach((ny, i) => glow(nx + (si ? -26 : 26), ny, 48, '56,189,248', 0.14 + 0.06 * Math.sin(t * 0.004 + i))));
+        ctx.restore();
+    }
+    function buildLeviLayer() {
+        const c = document.createElement('canvas');
+        c.width = WORLD_W; c.height = WORLD_H;
+        const g = c.getContext('2d');
+        const rnd = seeded(60606);
+        g.fillStyle = '#04080e'; g.fillRect(0, 0, WORLD_W, WORLD_H);
+        for (let i = 0; i < 700; i++) {
+            const x = rnd() * WORLD_W, y = rnd() * WORLD_H, w = 12 + rnd() * 26, h = 9 + rnd() * 9;
+            g.fillStyle = rnd() > 0.5 ? 'rgba(40,70,90,0.18)' : 'rgba(0,0,0,0.3)'; g.fillRect(x, y, w, h);
+            g.strokeStyle = 'rgba(0,0,0,0.5)'; g.strokeRect(x, y, w, h);
+        }
+        // flooded floor
+        g.fillStyle = '#0a1c28'; g.fillRect(50, 50, WORLD_W - 100, WORLD_H - 100);
+        g.save(); g.beginPath(); g.rect(56, 56, WORLD_W - 112, WORLD_H - 112); g.clip();
+        const T = 64;
+        for (let x = 0; x < WORLD_W; x += T) for (let y = 0; y < WORLD_H; y += T) {
+            const l = 13 + rnd() * 7 + (((x + y) / T) % 2 ? 2 : 0);
+            g.fillStyle = `hsl(${196 + rnd() * 10},${28 + rnd() * 8}%,${l}%)`; g.fillRect(x, y, T, T);
+            g.fillStyle = 'rgba(160,220,240,0.05)'; g.fillRect(x, y, T, 2); g.fillRect(x, y, 2, T);
+            g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(x, y + T - 2, T, 2); g.fillRect(x + T - 2, y, 2, T);
+        }
+        for (let i = 0; i < 60; i++) {
+            let x = rnd() * WORLD_W, y = rnd() * WORLD_H; g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x, y);
+            for (let k = 0; k < 4; k++) { x += (rnd() - 0.5) * 36; y += (rnd() - 0.5) * 36; g.lineTo(x, y); } g.stroke();
+        }
+        for (let i = 0; i < 34; i++) {
+            const x = 100 + rnd() * (WORLD_W - 200), y = 160 + rnd() * (WORLD_H - 240), r = 26 + rnd() * 60;
+            const pg = g.createRadialGradient(x, y, 0, x, y, r); pg.addColorStop(0, 'rgba(34,130,170,0.4)'); pg.addColorStop(0.8, 'rgba(14,90,130,0.3)'); pg.addColorStop(1, 'rgba(14,90,130,0)');
+            g.fillStyle = pg; g.beginPath(); g.ellipse(x, y, r * 1.3, r * 0.7, rnd() * 0.5, 0, TAU); g.fill();
+        }
+        // rune circle
+        g.save(); g.translate(WORLD_W / 2, WORLD_H / 2 + 60);
+        g.strokeStyle = 'rgba(56,189,248,0.45)'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 170, 0, TAU); g.stroke();
+        g.lineWidth = 1.5; g.beginPath(); g.arc(0, 0, 148, 0, TAU); g.stroke();
+        for (let k = 0; k < 8; k++) { const a = k * TAU / 8; g.beginPath(); g.moveTo(Math.cos(a) * 148, Math.sin(a) * 148); g.quadraticCurveTo(Math.cos(a + 0.4) * 100, Math.sin(a + 0.4) * 100, 0, 0); g.stroke(); }
+        for (let k = 0; k < 16; k++) { const a = k * TAU / 16; g.fillStyle = 'rgba(125,211,252,0.6)'; g.beginPath(); g.arc(Math.cos(a) * 158, Math.sin(a) * 158, 3, 0, TAU); g.fill(); }
+        g.restore();
+        // abyss pit where the beast rises
+        const pg = g.createRadialGradient(WORLD_W / 2, 30, 20, WORLD_W / 2, 30, 360);
+        pg.addColorStop(0, '#000308'); pg.addColorStop(0.6, '#04202f'); pg.addColorStop(1, 'rgba(4,40,60,0)');
+        g.fillStyle = pg; g.beginPath(); g.ellipse(WORLD_W / 2, 40, 380, 130, 0, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(186,230,253,0.35)'; g.lineWidth = 3; g.beginPath(); g.ellipse(WORLD_W / 2, 40, 330, 108, 0, 0.1, Math.PI - 0.1); g.stroke();
+        [100, 70, 44, 22].forEach(w => { g.strokeStyle = 'rgba(0,0,0,0.2)'; g.lineWidth = w; g.strokeRect(56, 56, WORLD_W - 112, WORLD_H - 112); });
+        g.restore();
+        g.strokeStyle = '#2b3a4a'; g.lineWidth = 8; g.strokeRect(52, 52, WORLD_W - 104, WORLD_H - 104);
+        g.strokeStyle = '#0a121b'; g.lineWidth = 4; g.strokeRect(46, 46, WORLD_W - 92, WORLD_H - 92);
+        // dragon-head fountain statues on both walls
+        NOZ_X.forEach((nx, si) => NOZ_YS.forEach(ny => {
+            const dir = si === 0 ? 1 : -1;
+            g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(nx - 30 + 4, ny - 28 + 5, 60, 56);
+            const sg = g.createLinearGradient(nx - 30, ny, nx + 30, ny); sg.addColorStop(si === 0 ? 0 : 1, '#2a3a48'); sg.addColorStop(si === 0 ? 1 : 0, '#5d7388');
+            g.fillStyle = sg; g.beginPath(); g.roundRect(nx - 30, ny - 28, 60, 56, 8); g.fill(); g.strokeStyle = '#05080c'; g.lineWidth = 3; g.stroke();
+            g.fillStyle = '#02070b'; g.beginPath(); g.ellipse(nx + dir * 14, ny, 11, 14, 0, 0, TAU); g.fill();
+            g.fillStyle = '#e5e7eb'; for (let k = -1; k <= 1; k += 2) { g.beginPath(); g.moveTo(nx + dir * 8, ny + k * 12); g.lineTo(nx + dir * 20, ny + k * 12); g.lineTo(nx + dir * 14, ny + k * 5); g.closePath(); g.fill(); }
+            g.fillStyle = '#22d3ee'; g.beginPath(); g.arc(nx - dir * 12, ny - 14, 3.2, 0, TAU); g.fill(); g.beginPath(); g.arc(nx - dir * 12, ny + 14, 3.2, 0, TAU); g.fill();
+        }));
+        return c;
+    }
+
     // ===================== Boss death animation + walk-over loot =====================
     let dyingBosses = [], lootDrops = [];
     const BOSS_DEATH_DUR = 2.8;
@@ -2262,8 +3200,7 @@
     // Secret boss (floor 6, rematch-only via the dimensional gate)
     const leviOn = () => wavePhase !== 'lobby' && floor === 6;
     const leviOpen = () => !!(player && (player.leviUnlocked || ngPlus > 0));
-    let leviFx = [], leviPillars = [], leviToastPending = false;
-    const LEVI = { shield: 0.25, stunPillar: 5.0, stunMiss: 1.3, stunTail: 2.2, stunDive: 2.0 };
+    let leviToastPending = false;
     let darkRage = false;
     function throneR(a) { // octagonal throne hall
         const c = Math.abs(Math.cos(a)) / 560, s = Math.abs(Math.sin(a)) / 372;
@@ -2271,12 +3208,12 @@
     }
     const arenaR = a => throneOn() ? throneR(a) : lavaOn() ? lavaR(a) : cryptOn() ? cryptR(a) : nestOn() ? nestR(a) : caveR(a);
     function toArena(x, y, m = 0) {
-        if (!caveOn() && !cryptOn() && !nestOn() && !lavaOn() && !throneOn() && !leviOn()) return { x, y };
+        if (!caveOn() && !cryptOn() && !nestOn() && !lavaOn() && !throneOn()) return { x, y };
         const dx = x - CAVE.cx, dy = y - CAVE.cy, d = Math.hypot(dx, dy) || 1, R = arenaR(Math.atan2(dy, dx)) - m;
         return d <= R ? { x, y } : { x: CAVE.cx + dx / d * R, y: CAVE.cy + dy / d * R };
     }
     function inArena(x, y, m = 0) {
-        if (!caveOn() && !cryptOn() && !nestOn() && !lavaOn() && !throneOn() && !leviOn()) return true;
+        if (!caveOn() && !cryptOn() && !nestOn() && !lavaOn() && !throneOn()) return true;
         const dx = x - CAVE.cx, dy = y - CAVE.cy;
         return Math.hypot(dx, dy) <= arenaR(Math.atan2(dy, dx)) - m;
     }
@@ -3196,370 +4133,17 @@
         const u = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l));
         return Math.hypot(px - x1 - dx * u, py - y1 - dy * u);
     }
-    function leviResetPillars() {
-        leviFx = [];
-        leviPillars = [[-300, -150], [300, -150], [-340, 150], [340, 150]].map(([dx, dy]) => ({ x: CAVE.cx + dx, y: CAVE.cy + dy, r: 30, down: 0 }));
-    }
     // --- move 1: water spray from the map sides, fanning across the arena ---
-    function leviSprayWave(b, side, idx) {
-        const n = b.p2 ? 9 : 7, tele = b.p2 ? 0.55 : 0.7;
-        const ox = CAVE.cx + side * 585, oy = CAVE.cy + (Math.random() - 0.5) * 160;
-        const base = side > 0 ? Math.PI : 0, spread = 1.15, step = spread * 2 / (n - 1);
-        for (let k = 0; k < n; k++) {
-            const a = base - spread + k * step + (idx % 2 ? step * 0.5 : 0);
-            leviFx.push({ type: 'lane', t: 0, tele, dur: 0.36, x1: ox, y1: oy, x2: ox + Math.cos(a) * 1300, y2: oy + Math.sin(a) * 1300, w: 96, dmg: Math.round(b.atk * 0.9), hit: false });
-        }
-        spawnText(ox - side * 60, oy - 30, 'น้ำพุ่ง!', '#7dd3fc', 18);
-    }
-    function leviDrops(b) {
-        const n = b.p2 ? 16 : 11;
-        for (let k = 0; k < n; k++) {
-            let x, y;
-            if (k < 3) { x = player.x + (Math.random() - 0.5) * 60; y = player.y + (Math.random() - 0.5) * 60; }
-            else { const a = Math.random() * TAU, R = caveR(a) * Math.sqrt(Math.random()) * 0.88; x = CAVE.cx + Math.cos(a) * R; y = CAVE.cy + Math.sin(a) * R; }
-            leviFx.push({ type: 'drop', t: 0, tele: 0.6 + k * 0.08, dur: 0.5, x, y, r: 80, dmg: Math.round(b.atk * 0.8) });
-        }
-    }
-    function leviSpray(e) {
-        const out = [{ t: 0.4, start: b => spawnText(b.x, b.y - b.radius - 28, 'อ้าปาก...', '#bae6fd', 16) }];
-        const waves = e.p2 ? 4 : 3;
-        let side = Math.random() < 0.5 ? -1 : 1;
-        for (let w = 0; w < waves; w++) { const s = side, i = w; out.push(act(b => leviSprayWave(b, s, i)), wait(e.p2 ? 0.85 : 1.0)); side = -side; }
-        out.push(act(b => leviDrops(b)), wait(e.p2 ? 1.8 : 1.6), wait(0.3));
-        return out;
-    }
     // --- move 2: tail sweep across the whole arena (dash through it, or run around the end) ---
-    function leviTail(e) {
-        const tele = e.p2 ? 0.62 : 0.8, dur = e.p2 ? 0.45 : 0.55;
-        const push = (b, a0, a1, tl) => leviFx.push({ type: 'tail', t: 0, tele: tl, dur, cx: b.x, cy: b.y, a0, a1, ang: a0, r0: b.radius * 0.7, len: 900, w: 120, dmg: Math.round(b.atk * 1.25), hit: false });
-        const steps = [
-            { t: 0.3, tick: () => { screenShake = Math.max(screenShake, 3); } },
-            act(b => {
-                const ap = Math.atan2(player.y - b.y, player.x - b.x), dir = Math.random() < 0.5 ? -1 : 1;
-                b.tA0 = ap - dir * 1.6; b.tA1 = ap + dir * 1.6;
-                push(b, b.tA0, b.tA1, tele);
-                spawnText(b.x, b.y - b.radius - 30, 'หางมา!', '#7dd3fc', 20);
-            }),
-            wait(tele + dur + 0.05)
-        ];
-        if (e.p2) steps.push(act(b => push(b, b.tA1, b.tA0, 0.4)), wait(0.4 + dur + 0.05));
-        steps.push({ t: LEVI.stunTail, start: b => { b.tired = LEVI.stunTail; spawnText(b.x, b.y - b.radius - 30, 'หางติดพื้น! หัวต่ำแล้ว!', '#fde047', 17); } });
-        return steps;
-    }
     // --- move 3: ram. Stand so a pillar is between you and the boss to make it crash ---
-    function leviRam(e) {
-        const COUNT = 5;
-        const firstWind = e.p2 ? 0.55 : 0.7, nextWind = e.p2 ? 0.3 : 0.38;
-        const steps = [{ t: 0, start: b => { b.ramHit = null; b.ramStop = false; b.ramQte = false; } }];
-        for (let n = 0; n < COUNT; n++) {
-            const wind = {
-                t: n ? nextWind : firstWind,
-                start: b => {
-                    if (b.ramStop) { wind.t = 0; return; }
-                    if (n) spawnText(b.x, b.y - b.radius - 30, `พุ่ง ${n + 1}/${COUNT}`, '#bae6fd', 17);
-                },
-                tick: (b, dt, p) => {
-                    if (b.ramStop) return;
-                    if (p < 0.6) b.ramA = Math.atan2(player.y - b.y, player.x - b.x);
-                    b.angle = b.ramA; b.scaleX = 1 - 0.12 * p; b.scaleY = 1 + 0.1 * p;
-                    b.leviTele = { type: 'ram', ang: b.ramA, p, locked: p >= 0.6 };
-                }
-            };
-            const rush = {
-                t: 1.1,
-                start: b => {
-                    if (b.ramStop) { rush.t = 0; return; }
-                    b.ramDmg = false; b.leviTele = null; AudioEngine.dash(); spawnParticles(b.x, b.y, '#7dd3fc', 16, 200);
-                },
-                tick: (b, dt) => {
-                    if (b.ramStop) return;
-                    const sp = b.p2 ? 1400 : 1250;
-                    b.x += Math.cos(b.ramA) * sp * dt; b.y += Math.sin(b.ramA) * sp * dt;
-                    b.scaleX = 1.25; b.scaleY = 0.82; b.angle = b.ramA;
-                    if (Math.random() < 0.9) spawnParticles(b.x, b.y, '#bae6fd', 3, 130);
-                    if (!b.ramDmg && player.invulnTimer <= 0 && Math.hypot(player.x - b.x, player.y - b.y) < b.radius * 1.55 + player.radius * 0.6) {
-                        b.ramDmg = true;
-                        if (player.parryTimer > 0) { parrySuccess(b); return; }
-                        if (player.shieldTimer <= 0 && startQte(b)) { b.ramStop = true; b.ramRush = rush; return; }
-                    }
-                    for (const pl of leviPillars) {
-                        if (pl.down > 0) continue;
-                        if (Math.hypot(b.x - pl.x, b.y - pl.y) < b.radius + pl.r) {
-                            b.ramHit = pl; b.ramStop = true; pl.down = 9; rush.t = 0;
-                            spawnParticles(pl.x, pl.y, '#94a3b8', 30, 260);
-                            shockwaves.push({ x: pl.x, y: pl.y, radius: 20, maxRadius: 180, color: '#bae6fd', life: 0.5, maxLife: 0.5 });
-                            return;
-                        }
-                    }
-                    if (!inArena(b.x, b.y, b.radius + 8)) rush.t = 0;
-                }
-            };
-            steps.push(wind, rush);
-        }
-        const stun = {
-            t: LEVI.stunMiss,
-            start: b => {
-                const hit = !!b.ramHit, held = !hit && !!b.ramQte;
-                stun.t = hit ? LEVI.stunPillar : held ? LEVI.stunPillar * 0.7 : LEVI.stunMiss; b.tired = stun.t; b.leviTele = null;
-                if (hit) { screenShake = 16; AudioEngine.hurt(); spawnText(b.x, b.y - b.radius - 34, 'ชนเสา! มึนงง! ตีเลย!', '#fde047', 20); }
-                else if (held) spawnText(b.x, b.y - b.radius - 34, 'ถูกดันออก! มึนงง! ตีเลย!', '#fde047', 20);
-                else spawnText(b.x, b.y - b.radius - 30, 'พลาด... หอบ', '#fde047', 16);
-            }
-        };
-        steps.push(stun);
-        return steps;
-    }
     // --- move 4 (phase 2): dive and erupt under the player ---
-    function leviDive(e) {
-        return [
-            act(b => { b.hidden = true; b.invuln = true; spawnParticles(b.x, b.y, '#7dd3fc', 28, 220); spawnText(b.x, b.y - b.radius - 25, 'ดำน้ำ!', '#7dd3fc', 20); }),
-            {
-                t: 1.05, start: b => { b.dvX = player.x; b.dvY = player.y; },
-                tick: (b, dt, p) => {
-                    if (p < 0.65) { const k = Math.min(1, dt * 7); b.dvX += (player.x - b.dvX) * k; b.dvY += (player.y - b.dvY) * k; }
-                    b.leviTele = { type: 'dive', x: b.dvX, y: b.dvY, r: 170, p };
-                }
-            },
-            act(b => {
-                const q = toArena(clampX(b.dvX), clampY(b.dvY), b.radius); b.x = q.x; b.y = q.y;
-                b.hidden = false; b.invuln = false; b.leviTele = null; b.scaleX = 1.4; b.scaleY = 0.7;
-                leviFx.push({ type: 'drop', t: 0, tele: 0, dur: 0.5, x: b.x, y: b.y, r: 170, dmg: Math.round(b.atk * 1.3) });
-                screenShake = 14;
-            }),
-            wait(0.3),
-            { t: LEVI.stunDive, start: b => { b.tired = LEVI.stunDive; spawnText(b.x, b.y - b.radius - 30, 'โผล่พ้นน้ำ! ตีเลย!', '#fde047', 17); } }
-        ];
-    }
     // --- Leviathan tail: a real tapered tail that cocks back, whips across and cracks at the end ---
-    function leviTailBend(f) {
-        const live = f.t - f.tele;
-        if (live < 0) return 0.25 + 0.65 * Math.min(1, f.t / f.tele);
-        const q = Math.min(1, live / f.dur);
-        return 0.9 + 0.3 * Math.sin(q * Math.PI) - 1.7 * Math.pow(Math.max(0, (q - 0.8) / 0.2), 2);
-    }
-    function leviTailPts(f, ang, bend) {
-        const dir = Math.sign(f.a1 - f.a0) || 1, n = 22, step = (f.len - f.r0) / n;
-        let x = f.cx + Math.cos(ang) * f.r0, y = f.cy + Math.sin(ang) * f.r0;
-        const pts = [{ x, y, h: ang }];
-        for (let i = 1; i <= n; i++) {
-            const u = i / n, h = ang - dir * bend * 1.1 * Math.pow(u, 1.5) + Math.sin(u * 7 + f.t * 9) * 0.05 * u;
-            x += Math.cos(h) * step; y += Math.sin(h) * step;
-            pts.push({ x, y, h });
-        }
-        return pts;
-    }
-    function drawLeviTail(pts, f, alpha, ghost) {
-        const n = pts.length, L = [], R = [];
-        pts.forEach((p, i) => {
-            const w = f.w * (1 - 0.62 * i / (n - 1)) * 0.5, nx = -Math.sin(p.h), ny = Math.cos(p.h);
-            p.w = w; p.nx = nx; p.ny = ny;
-            L.push([p.x + nx * w, p.y + ny * w]); R.push([p.x - nx * w, p.y - ny * w]);
-        });
-        const body = (k) => {
-            ctx.beginPath();
-            pts.forEach((p, i) => { const x = p.x + p.nx * p.w * k, y = p.y + p.ny * p.w * k; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-            for (let i = n - 1; i >= 0; i--) { const p = pts[i]; ctx.lineTo(p.x - p.nx * p.w * k, p.y - p.ny * p.w * k); }
-            ctx.closePath();
-        };
-        ctx.save(); ctx.globalAlpha = alpha; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        if (ghost) { body(1); ctx.fillStyle = '#bae6fd'; ctx.fill(); ctx.restore(); return; }
-        // spines on the outer edge
-        for (let i = 2; i < n - 2; i += 2) {
-            const p = pts[i], q = pts[i + 1], u = i / (n - 1), h = f.w * 0.5 * (1 - 0.5 * u) * 0.75;
-            const tip = [(R[i][0] + R[i + 1][0]) / 2 - p.nx * h + Math.cos(p.h) * h * 0.5, (R[i][1] + R[i + 1][1]) / 2 - p.ny * h + Math.sin(p.h) * h * 0.5];
-            poly([R[i], tip, R[i + 1]], '#38bdf8', '#082f49', 1.5);
-        }
-        // fluke
-        {
-            const q = pts[n - 1], k = f.w * 0.75;
-            ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.h);
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.quadraticCurveTo(k * 0.5, -k * 0.6, k * 1.15, -k * 0.85);
-            ctx.quadraticCurveTo(k * 0.7, -k * 0.15, k * 0.9, 0);
-            ctx.quadraticCurveTo(k * 0.7, k * 0.15, k * 1.15, k * 0.85);
-            ctx.quadraticCurveTo(k * 0.5, k * 0.6, 0, 0);
-            ctx.fillStyle = 'rgba(56,189,248,0.9)'; ctx.fill();
-            ctx.strokeStyle = '#082f49'; ctx.lineWidth = 2.5; ctx.stroke();
-            ctx.strokeStyle = 'rgba(8,47,73,0.7)'; ctx.lineWidth = 1.4;
-            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(k * 1.0, -k * 0.7); ctx.moveTo(0, 0); ctx.lineTo(k * 0.85, 0); ctx.moveTo(0, 0); ctx.lineTo(k * 1.0, k * 0.7); ctx.stroke();
-            ctx.restore();
-        }
-        const g = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[n - 1].x, pts[n - 1].y);
-        g.addColorStop(0, '#0d9488'); g.addColorStop(0.6, '#0e7490'); g.addColorStop(1, '#0c4a6e');
-        body(1); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 3; ctx.stroke();
-        body(0.38); ctx.fillStyle = 'rgba(204,251,241,0.38)'; ctx.fill();
-        ctx.strokeStyle = 'rgba(4,47,46,0.45)'; ctx.lineWidth = 1.5;
-        for (let i = 1; i < n - 1; i += 2) {
-            const p = pts[i];
-            ctx.beginPath(); ctx.moveTo(p.x + p.nx * p.w * 0.38, p.y + p.ny * p.w * 0.38); ctx.lineTo(p.x - p.nx * p.w * 0.38, p.y - p.ny * p.w * 0.38); ctx.stroke();
-        }
-        ctx.fillStyle = 'rgba(153,246,228,0.35)';
-        for (let i = 2; i < n - 2; i += 3) { const p = pts[i]; [-0.76, 0.76].forEach(s => { ctx.beginPath(); ctx.arc(p.x + p.nx * p.w * s, p.y + p.ny * p.w * s, Math.max(1.6, p.w * 0.09), 0, TAU); ctx.fill(); }); }
-        ctx.restore();
-    }
-    function updateLevi(dt) {
-        if (!leviOn()) { if (leviFx.length) leviFx = []; return; }
-        const boss = enemies.find(x => x.bossKey === 'leviathan');
-        if (boss && boss.shieldTextCd > 0) boss.shieldTextCd -= dt;
-        for (const p of leviPillars) {
-            if (p.down > 0) { p.down -= dt; continue; }
-            const dx = player.x - p.x, dy = player.y - p.y, d = Math.hypot(dx, dy) || 1, m = p.r + player.radius;
-            if (d < m) { player.x = p.x + dx / d * m; player.y = p.y + dy / d * m; }
-        }
-        for (let i = leviFx.length - 1; i >= 0; i--) {
-            const f = leviFx[i];
-            f.t += dt;
-            if (f.type === 'tail' && boss) { f.cx = boss.x; f.cy = boss.y; }
-            const live = f.t - f.tele;
-            if (live < 0) continue;
-            if (f.type === 'lane') {
-                if (!f.fired) { f.fired = true; screenShake = Math.max(screenShake, 4); spawnParticles(f.x1, f.y1, '#7dd3fc', 8, 200); }
-                if (!f.hit && live < f.dur && player.invulnTimer <= 0 && segDist(player.x, player.y, f.x1, f.y1, f.x2, f.y2) < f.w / 2 + player.radius * 0.6) { f.hit = true; damagePlayer(f.dmg); }
-            } else if (f.type === 'drop') {
-                if (!f.fired) {
-                    f.fired = true; screenShake = Math.max(screenShake, 7);
-                    spawnParticles(f.x, f.y, '#7dd3fc', 20, 190);
-                    shockwaves.push({ x: f.x, y: f.y, radius: 12, maxRadius: f.r * 1.15, color: '#7dd3fc', life: 0.35, maxLife: 0.35 });
-                    if (Math.hypot(player.x - f.x, player.y - f.y) < f.r + player.radius * 0.6) damagePlayer(f.dmg);
-                }
-            } else if (f.type === 'tail') {
-                const q = Math.min(1, live / f.dur), prev = f.ang, dir = Math.sign(f.a1 - f.a0) || 1;
-                f.ang = f.a0 + (f.a1 - f.a0) * Math.pow(q, 1.35);
-                const bend = leviTailBend(f), dA = f.ang - prev, nst = Math.max(1, Math.ceil(Math.abs(dA) / 0.05));
-                if (!f.hit && live <= f.dur && player.invulnTimer <= 0) {
-                    for (let k = 1; k <= nst && !f.hit; k++) {
-                        const pts = leviTailPts(f, prev + dA * k / nst, bend);
-                        for (let j = 0; j < pts.length - 1 && !f.hit; j++) {
-                            const hw = f.w * (1 - 0.62 * j / (pts.length - 1)) / 2 + player.radius * 0.6;
-                            if (segDist(player.x, player.y, pts[j].x, pts[j].y, pts[j + 1].x, pts[j + 1].y) < hw) {
-                                f.hit = true; damagePlayer(f.dmg, -Math.sin(pts[j].h) * dir, Math.cos(pts[j].h) * dir);
-                            }
-                        }
-                    }
-                }
-                const tp = leviTailPts(f, f.ang, bend), tip = tp[tp.length - 1];
-                if (live <= f.dur && Math.random() < 0.8) { const pp = tp[6 + Math.floor(Math.random() * (tp.length - 6))]; spawnParticles(pp.x, pp.y, '#bae6fd', 2, 110); }
-                if (!f.cracked && q >= 0.9) {
-                    f.cracked = true; screenShake = Math.max(screenShake, 9); AudioEngine.swing();
-                    shockwaves.push({ x: tip.x, y: tip.y, radius: 14, maxRadius: 160, color: '#e0f2fe', life: 0.4, maxLife: 0.4 });
-                    spawnParticles(tip.x, tip.y, '#e0f2fe', 24, 280);
-                }
-            }
-            if (live >= f.dur + (f.type === 'tail' ? 0.25 : 0)) leviFx.splice(i, 1);
-        }
-    }
-    function drawLevi(t) {
-        if (!leviOn()) return;
-        for (const p of leviPillars) {
-            ctx.save();
-            if (p.down > 0) {
-                if (p.down < 1.5 && Math.floor(t / 120) % 2) ctx.globalAlpha = 0.4;
-                for (let k = 0; k < 4; k++) circle(p.x + Math.cos(k * 1.7) * 14, p.y + Math.sin(k * 2.3) * 10, 6 + k, '#475569');
-            } else {
-                ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(p.x + 4, p.y + 6, p.r, p.r * 0.75, 0, 0, TAU); ctx.fill();
-                orb(p.x, p.y, p.r, '#94a3b8', '#475569', '#0f172a');
-                ctx.strokeStyle = 'rgba(125,211,252,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.6, 0, TAU); ctx.stroke();
-            }
-            ctx.restore();
-        }
-        for (const f of leviFx) {
-            const live = f.t - f.tele;
-            ctx.save();
-            if (f.type === 'lane') {
-                const dx = f.x2 - f.x1, dy = f.y2 - f.y1, len = Math.hypot(dx, dy);
-                ctx.translate(f.x1, f.y1); ctx.rotate(Math.atan2(dy, dx));
-                if (live < 0) {
-                    const p = f.t / f.tele;
-                    ctx.fillStyle = `rgba(239,68,68,${0.08 + 0.14 * p})`; ctx.fillRect(0, -f.w / 2, len, f.w);
-                    ctx.strokeStyle = 'rgba(248,113,113,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([14, 10]); ctx.strokeRect(0, -f.w / 2, len, f.w);
-                } else {
-                    const al = Math.max(0, 1 - live / f.dur);
-                    ctx.fillStyle = `rgba(125,211,252,${0.8 * al})`; ctx.fillRect(0, -f.w / 2, len, f.w);
-                    ctx.fillStyle = `rgba(240,249,255,${0.9 * al})`; ctx.fillRect(0, -f.w / 5, len, f.w * 0.4);
-                }
-            } else if (f.type === 'drop') {
-                if (live < 0) {
-                    const p = f.t / f.tele;
-                    ctx.fillStyle = 'rgba(239,68,68,0.15)'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
-                    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = 'rgba(56,189,248,0.35)'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * p, 0, TAU); ctx.fill();
-                } else {
-                    const al = Math.max(0, 1 - live / f.dur);
-                    ctx.strokeStyle = `rgba(186,230,253,${al})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.6 + 0.6 * live / f.dur), 0, TAU); ctx.stroke();
-                }
-            } else if (f.type === 'tail') {
-                const lo = Math.min(f.a0, f.a1), hi = Math.max(f.a0, f.a1);
-                if (live < 0) {
-                    const p = f.t / f.tele;
-                    ctx.fillStyle = `rgba(239,68,68,${0.07 + 0.09 * p})`; ctx.strokeStyle = 'rgba(248,113,113,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([14, 10]);
-                    ctx.beginPath(); ctx.moveTo(f.cx, f.cy); ctx.arc(f.cx, f.cy, f.len, lo, hi); ctx.closePath(); ctx.fill(); ctx.stroke();
-                    ctx.setLineDash([]); ctx.strokeStyle = 'rgba(254,202,202,0.95)'; ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.moveTo(f.cx, f.cy); ctx.lineTo(f.cx + Math.cos(f.a1) * f.len, f.cy + Math.sin(f.a1) * f.len); ctx.stroke();
-                }
-                const ang = live < 0 ? f.a0 : f.ang, bend = leviTailBend(f), dir = Math.sign(f.a1 - f.a0) || 1;
-                if (live >= 0 && live <= f.dur) for (let k = 4; k >= 1; k--) drawLeviTail(leviTailPts(f, ang - dir * k * 0.14, bend + k * 0.12), f, 0.16 * (5 - k) / 4, true);
-                drawLeviTail(leviTailPts(f, ang, bend), f, live < 0 ? 0.6 : (live > f.dur ? Math.max(0, 1 - (live - f.dur) / 0.25) : 1), false);
-            }
-            ctx.restore();
-        }
-        const b = enemies.find(x => x.bossKey === 'leviathan');
-        if (!b) return;
-        const q = b.leviTele;
-        if (q && b.move) {
-            ctx.save();
-            if (q.type === 'ram') {
-                ctx.translate(b.x, b.y); ctx.rotate(q.ang);
-                const w = b.radius * 2.5;
-                ctx.fillStyle = q.locked ? 'rgba(239,68,68,0.28)' : `rgba(239,68,68,${0.08 + 0.12 * q.p})`; ctx.fillRect(0, -w / 2, 1100, w);
-                ctx.strokeStyle = q.locked ? '#fecaca' : 'rgba(248,113,113,0.75)'; ctx.lineWidth = 2; ctx.setLineDash(q.locked ? [] : [12, 9]); ctx.strokeRect(0, -w / 2, 1100, w);
-            } else if (q.type === 'dive') {
-                ctx.fillStyle = 'rgba(239,68,68,0.16)'; ctx.strokeStyle = q.p > 0.65 ? '#fecaca' : '#ef4444'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = 'rgba(56,189,248,0.35)'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * q.p, 0, TAU); ctx.fill();
-            }
-            ctx.restore();
-        }
-        if (!b.hidden && !b.invuln) {
-            ctx.save();
-            if (b.tired > 0) {
-                ctx.strokeStyle = `rgba(250,204,21,${0.6 + 0.3 * Math.sin(t * 0.012)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, b.radius + 10, 0, TAU); ctx.stroke();
-            } else {
-                ctx.strokeStyle = 'rgba(125,211,252,0.55)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -t * 0.03;
-                ctx.beginPath(); ctx.arc(b.x, b.y, b.radius + 14, 0, TAU); ctx.stroke();
-            }
-            ctx.restore();
-        }
-    }
-    function buildLeviLayer() {
-        const c = document.createElement('canvas'); c.width = WORLD_W; c.height = WORLD_H;
-        const g = c.getContext('2d'), rnd = seeded(60606), CX = CAVE.cx, CY = CAVE.cy;
-        const path = (sc = 1) => { g.beginPath(); for (let k = 0; k <= 240; k++) { const a = k / 240 * TAU, R = caveR(a) * sc, x = CX + Math.cos(a) * R, y = CY + Math.sin(a) * R; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
-        g.fillStyle = '#020a10'; g.fillRect(0, 0, WORLD_W, WORLD_H);
-        for (let i = 0; i < 160; i++) { g.fillStyle = `hsl(195,30%,${3 + rnd() * 6}%)`; g.beginPath(); g.ellipse(rnd() * WORLD_W, rnd() * WORLD_H, 20 + rnd() * 60, 12 + rnd() * 40, rnd() * 3, 0, TAU); g.fill(); }
-        g.save(); path(); g.clip();
-        const wg = g.createRadialGradient(CX, CY, 40, CX, CY, 620);
-        wg.addColorStop(0, '#0e7490'); wg.addColorStop(0.55, '#0c4a6e'); wg.addColorStop(1, '#082f49');
-        g.fillStyle = wg; g.fillRect(0, 0, WORLD_W, WORLD_H);
-        for (let i = 0; i < 70; i++) {
-            const x = CX + (rnd() - 0.5) * 1100, y = CY + (rnd() - 0.5) * 720, r = 18 + rnd() * 80;
-            g.strokeStyle = `rgba(125,211,252,${0.04 + rnd() * 0.1})`; g.lineWidth = 1.5 + rnd() * 1.5; g.beginPath(); g.ellipse(x, y, r, r * 0.55, 0, 0, TAU); g.stroke();
-        }
-        [90, 60, 34].forEach(w => { path(); g.lineWidth = w; g.strokeStyle = 'rgba(0,0,0,0.22)'; g.stroke(); });
-        g.restore();
-        path(); g.lineWidth = 3; g.strokeStyle = 'rgba(125,211,252,0.35)'; g.stroke();
-        for (let i = 0; i < 80; i++) {
-            const a = rnd() * TAU, R = caveR(a) + 6 + rnd() * 26, x = CX + Math.cos(a) * R, y = CY + Math.sin(a) * R, r = 9 + rnd() * 20;
-            const rg = g.createRadialGradient(x - r * 0.3, y - r * 0.4, 1, x, y, r); rg.addColorStop(0, '#4b6a7a'); rg.addColorStop(1, '#0a1a22');
-            g.fillStyle = rg; g.beginPath(); g.ellipse(x, y, r, r * 0.8, rnd() * 3, 0, TAU); g.fill(); g.strokeStyle = '#020608'; g.lineWidth = 2; g.stroke();
-        }
-        return c;
-    }
 
     // ===================== Player death: body explodes, then the choice window =====================
     const DEATH_WIND = 0.55, DEATH_MODAL = 1.9;
     let deathFx = null;
     function startDeathFx() {
+        leviBeam = null; leviSlams = []; leviWaves = []; tideShots = []; tailSweep = null;
         particles = [];
         deathFx = { t: 0, boomed: false, modal: false, x: player.x, y: player.y, shards: [], embers: [], smoke: [] };
         AudioEngine.playTone('sine', 160, 360, DEATH_WIND, 0.16);
@@ -4059,7 +4643,7 @@
         hideBossCountdown();
         ['statsModal', 'shopModal', 'gearShopModal', 'treeModal', 'forgeModal', 'gateModal', 'dwarfModal', 'anvilModal', 'leviModal', 'gameOverModal', 'victoryModal'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.add('hidden'); });
         document.getElementById('toastArea').innerHTML = '';
-        enemies = []; projectiles = []; aoeTelegraphs = []; poisonPools = []; fireZones = []; lavaSurge = null; slowZones = []; shockwaves = [];
+        enemies = []; projectiles = []; aoeTelegraphs = []; poisonPools = []; fireZones = []; lavaSurge = null; tideShots = []; tailSweep = null; nozzleFx = null; leviBeam = null; leviSlams = []; leviWaves = []; slowZones = []; shockwaves = [];
         particles = []; slashEffects = []; floatingTexts = []; playerMeteors = [];
         portal = null; lobbyPortal = null; lobbyCamp = null; lobbyShop = null; lobbyCraft = null; lobbyDwarf = null; lobbyGate = null; lobbyLevi = null;
         rematch = null; keys = {}; mouse.down = false;
@@ -4226,7 +4810,7 @@
         let hitAny = false;
         for (let i = enemies.length - 1; i >= 0; i--) {
             const e = enemies[i];
-            if (e.isBoss && e.jumping && e.jumpPhase === 'hover') continue;
+            if (e.isBoss && (e.hide || (e.jumping && e.jumpPhase === 'hover'))) continue;
             const dist = Math.hypot(e.x - player.x, e.y - player.y);
             if (dist <= range + e.radius) {
                 const angToEnemy = Math.atan2(e.y - player.y, e.x - player.x);
@@ -4258,18 +4842,20 @@
 
     function damageEnemy(e, dmg, hitAngle, isCrit = false, isHeavy = false, isDot = false) {
         if (e.invuln) return;
+        if (e.shielded) {
+            const now = performance.now();
+            if ((e.shieldMsg || 0) <= now) { e.shieldMsg = now + 700; spawnText(e.x, e.y - e.radius - 12, 'เกราะน้ำ! ล่อให้มันขย้ำก่อน', '#7dd3fc', 15); AudioEngine.playTone('square', 900, 700, 0.05, 0.05); }
+            spawnParticles(e.x + (Math.random() - 0.5) * e.radius, e.y + (Math.random() - 0.5) * e.radius, '#7dd3fc', 3, 90);
+            return;
+        }
         if (!isDot) {
             if (wp('greatsword', 30) && e.hp < e.maxHp * 0.35) dmg = Math.round(dmg * 1.5);
             if (wp('bow', 30) && Math.hypot(e.x - player.x, e.y - player.y) > 280) dmg = Math.round(dmg * 1.35);
         }
         if (e.isBoss && e.tired > 0) dmg = Math.round(dmg * SOULS.tiredBonus);
-        if (e.bossKey === 'leviathan' && !(e.tired > 0)) {
-            dmg = Math.max(1, Math.round(dmg * LEVI.shield));
-            if (!(e.shieldTextCd > 0)) { spawnText(e.x, e.y - e.radius - 18, '🛡️ เกล็ดน้ำป้องกัน', '#7dd3fc', 14); e.shieldTextCd = 1.6; }
-        }
         if (isDot) {
             e.hp -= dmg;
-            if (e.isBoss && !e.p2 && e.hp <= e.maxHp * SOULS.phase2At) { e.hp = Math.ceil(e.maxHp * SOULS.phase2At); e.p2Pending = true; e.invuln = true; }
+            if (e.isBoss && !e.minionBoss && !e.p2 && e.hp <= e.maxHp * SOULS.phase2At) { e.hp = Math.ceil(e.maxHp * SOULS.phase2At); e.p2Pending = true; e.invuln = true; }
             spawnText(e.x + (Math.random() - 0.5) * 14, e.y - e.radius - 4, `${dmg}`, '#fb923c', 13);
             if (e.hp <= 0) killEnemy(e); else if (e.isBoss) updateHud();
             return;
@@ -4277,7 +4863,7 @@
         if (e.riposte) { e.riposte = false; dmg = Math.round(dmg * 2.5); isCrit = true; }
         if (wearing('c_venom_bow')) player.hp = Math.min(player.maxHp, player.hp + Math.min(dmg, Math.max(0, e.hp)) * 0.05);
         e.hp -= dmg;
-        if (e.isBoss && !e.p2 && e.hp <= e.maxHp * SOULS.phase2At) {
+        if (e.isBoss && !e.minionBoss && !e.p2 && e.hp <= e.maxHp * SOULS.phase2At) {
             e.hp = Math.ceil(e.maxHp * SOULS.phase2At);
             e.p2Pending = true; e.invuln = true;
         }
@@ -4317,6 +4903,12 @@
     }
 
     function killEnemy(e) {
+        if (e.minionBoss) {
+            const i = enemies.indexOf(e); if (i !== -1) enemies.splice(i, 1);
+            spawnParticles(e.x, e.y, '#e2e8f0', 30, 220); shockwaves.push({ x: e.x, y: e.y, radius: 14, maxRadius: 130, color: '#e2e8f0', life: 0.4, maxLife: 0.4 });
+            player.gold += e.gold; grantExp(e.exp); AudioEngine.coin(); screenShake = Math.max(screenShake, 8); updateHud(); return;
+        }
+        if (e.bossKey === 'dark_lord' && !e.isTrue && enemies.includes(e)) { lordCollapse(e); return; }
         const idx = enemies.indexOf(e);
         if (idx !== -1) enemies.splice(idx, 1);
 
@@ -4327,9 +4919,10 @@
         spawnText(e.x, e.y, `+${e.gold}🪙 +${e.exp}EXP`, '#fbbf24', 13, -30);
 
         if (e.isBoss) {
+            enemies = enemies.filter(m => !m.minionBoss);
             wavePhase = 'cleared';
-            leviFx = [];
-            projectiles = []; aoeTelegraphs = []; poisonPools = []; fireZones = []; lavaSurge = null; slowZones = [];
+            tideShots = []; tailSweep = null; nozzleFx = null; leviBeam = null; leviSlams = []; leviWaves = [];
+            projectiles = []; aoeTelegraphs = []; poisonPools = []; fireZones = []; lavaSurge = null; tideShots = []; tailSweep = null; nozzleFx = null; leviBeam = null; leviSlams = []; leviWaves = []; slowZones = [];
             screenShake = 14;
             AudioEngine.levelUp();
             const bossMat = onBossKilled();
@@ -4604,8 +5197,7 @@
                 if (soulsBoss(e, dt)) {
                     // ท่า Souls กำลังทำงาน
                 } else if (e.bossKey === 'leviathan') {
-                    e.hidden = false; e.leviTele = null;
-                    if (dist > 300) { const sp = e.speed * 0.6; e.x += dx / dist * sp * dt; e.y += dy / dist * sp * dt; }
+                    // อยู่กับที่ — ควบคุมโดย leviTick
                 } else if (e.bossKey === 'king_slime') {
                     if (e.jumping) {
                         e.jumpTimer -= dt;
@@ -4941,7 +5533,7 @@
             e.y = Math.max(wall + e.radius, Math.min(WORLD_H - wall - e.radius, e.y));
             { const q = toArena(e.x, e.y, e.radius + 6); e.x = q.x; e.y = q.y; }
 
-            if (!(e.isBoss && (e.jumping || e.invuln || e.tired > 0)) && dist < e.radius + player.radius - 2) {
+            if (!(e.isBoss && (e.jumping || e.invuln || e.tired > 0 || e.hide)) && dist < e.radius + player.radius - 2) {
                 damagePlayer(e.atk, dx / dist, dy / dist);
             }
         }
@@ -4975,7 +5567,7 @@
                 let hit = false;
                 for (let j = enemies.length - 1; j >= 0; j--) {
                     const e = enemies[j];
-                    if (e.isBoss && e.jumping && e.jumpPhase === 'hover') continue;
+                    if (e.isBoss && (e.hide || (e.jumping && e.jumpPhase === 'hover'))) continue;
                     if (Math.hypot(p.x - e.x, p.y - e.y) < p.radius + e.radius) {
                         if (p.hitIds && p.hitIds.includes(e)) continue;
                         hit = true;
@@ -5040,6 +5632,7 @@
         updateLava(dt);
         updateLevi(dt);
         updateDeathLoot(dt);
+        updateLordFx(dt);
 
         for (let i = shockwaves.length - 1; i >= 0; i--) {
             const sw = shockwaves[i];
@@ -5263,170 +5856,6 @@
     }
 
     // ===================== Leviathan model (sea serpent) =====================
-    function drawLeviathanBody(e, t, col, r, a) {
-        const open = e.qteBite || e.tired > 0 ? 1 : (e.leviTele && e.leviTele.type === 'ram' ? 0.45 + 0.55 * e.leviTele.p : 0.3 + 0.1 * Math.sin(t * 0.004));
-        const sway = Math.sin(t * 0.003);
-        ctx.save();
-        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-        // --- foam rings on the water ---
-        for (let i = 0; i < 3; i++) {
-            const p = (t * 0.0012 + i / 3) % 1;
-            ctx.strokeStyle = `rgba(224,242,254,${0.55 * (1 - p)})`; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.ellipse(0, r * 0.8, r * (1.0 + p * 0.55), r * (0.34 + p * 0.18), 0, 0, TAU); ctx.stroke();
-        }
-        // --- serpent body curling up behind the head ---
-        const N = 28, P = [];
-        for (let i = 0; i <= N; i++) {
-            const u = i / N;
-            P.push({ x: Math.sin(u * 3.6 + t * 0.0022) * r * 0.85 * u, y: -r * (0.4 + u * 2.7), w: r * (0.72 * (1 - u) + 0.09) });
-        }
-        P.forEach((p, i) => {
-            const p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(N, i + 1)];
-            let tx = p1.x - p0.x, ty = p1.y - p0.y; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m;
-            p.tx = tx; p.ty = ty; p.nx = -ty; p.ny = tx;
-        });
-        // dorsal sail along the left edge
-        for (let i = 1; i <= N - 3; i += 2) {
-            const p = P[i], q = P[i + 2], u = i / N;
-            const h = (r * 0.55 * (1 - u * 0.65) + 7) * (i % 4 === 1 ? 1 : 0.78);
-            const b0 = [p.x - p.nx * p.w, p.y - p.ny * p.w], b1 = [q.x - q.nx * q.w, q.y - q.ny * q.w];
-            const tip = [(b0[0] + b1[0]) / 2 - p.nx * h + p.tx * h * 0.55, (b0[1] + b1[1]) / 2 - p.ny * h + p.ty * h * 0.55];
-            poly([b0, tip, b1], col('#38bdf8'), '#082f49', 1.5);
-        }
-        // tail fluke
-        {
-            const q = P[N];
-            ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.atan2(q.ty, q.tx) + Math.sin(t * 0.005) * 0.12);
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.quadraticCurveTo(r * 0.5, -r * 0.6, r * 1.05, -r * 0.8);
-            ctx.quadraticCurveTo(r * 0.66, -r * 0.15, r * 0.82, 0);
-            ctx.quadraticCurveTo(r * 0.66, r * 0.15, r * 1.05, r * 0.8);
-            ctx.quadraticCurveTo(r * 0.5, r * 0.6, 0, 0);
-            ctx.fillStyle = col('rgba(56,189,248,0.85)'); ctx.fill();
-            ctx.strokeStyle = '#082f49'; ctx.lineWidth = 2; ctx.stroke();
-            ctx.strokeStyle = 'rgba(8,47,73,0.7)'; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * 0.95, -r * 0.62); ctx.moveTo(0, 0); ctx.lineTo(r * 0.8, 0); ctx.moveTo(0, 0); ctx.lineTo(r * 0.95, r * 0.62); ctx.stroke();
-            ctx.restore();
-        }
-        // body silhouette
-        const bg = ctx.createLinearGradient(0, -r * 3.2, 0, -r * 0.3);
-        bg.addColorStop(0, '#0c4a6e'); bg.addColorStop(0.5, '#0e7490'); bg.addColorStop(1, '#0d9488');
-        ctx.beginPath();
-        P.forEach((p, i) => { const x = p.x + p.nx * p.w, y = p.y + p.ny * p.w; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-        for (let i = N; i >= 0; i--) { const p = P[i]; ctx.lineTo(p.x - p.nx * p.w, p.y - p.ny * p.w); }
-        ctx.closePath();
-        ctx.fillStyle = col(bg); ctx.fill();
-        ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 2.5; ctx.stroke();
-        // belly plates
-        ctx.beginPath();
-        P.forEach((p, i) => { const x = p.x + p.nx * p.w * 0.4, y = p.y + p.ny * p.w * 0.4; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
-        for (let i = N; i >= 0; i--) { const p = P[i]; ctx.lineTo(p.x - p.nx * p.w * 0.4, p.y - p.ny * p.w * 0.4); }
-        ctx.closePath();
-        ctx.fillStyle = col('rgba(204,251,241,0.4)'); ctx.fill();
-        ctx.strokeStyle = 'rgba(4,47,46,0.4)'; ctx.lineWidth = 1.4;
-        for (let i = 1; i < N; i += 2) {
-            const p = P[i];
-            ctx.beginPath(); ctx.moveTo(p.x + p.nx * p.w * 0.4, p.y + p.ny * p.w * 0.4); ctx.lineTo(p.x - p.nx * p.w * 0.4, p.y - p.ny * p.w * 0.4); ctx.stroke();
-        }
-        ctx.fillStyle = 'rgba(153,246,228,0.35)';
-        for (let i = 2; i < N - 2; i += 3) {
-            const p = P[i];
-            [-0.78, 0.78].forEach(s => { ctx.beginPath(); ctx.arc(p.x + p.nx * p.w * s, p.y + p.ny * p.w * s, Math.max(1.4, p.w * 0.09), 0, TAU); ctx.fill(); });
-        }
-        // --- webbed side fins ---
-        for (const side of [-1, 1]) {
-            ctx.save();
-            ctx.translate(side * r * 0.8, r * 0.05); ctx.scale(side, 1); ctx.rotate(Math.sin(t * 0.004 + (side > 0 ? 1 : 0)) * 0.16);
-            const tips = [[1.5, -0.8], [1.8, -0.3], [1.75, 0.25], [1.4, 0.72]];
-            const fg = ctx.createLinearGradient(0, 0, r * 1.8, 0);
-            fg.addColorStop(0, 'rgba(14,116,144,0.95)'); fg.addColorStop(1, 'rgba(125,211,252,0.55)');
-            ctx.beginPath(); ctx.moveTo(0, -r * 0.2);
-            tips.forEach(([x, y], k) => {
-                const pr = k ? tips[k - 1] : [0.2, -0.2];
-                ctx.quadraticCurveTo(((pr[0] + x) / 2 - 0.25) * r, ((pr[1] + y) / 2 + 0.05) * r, x * r, y * r);
-            });
-            ctx.lineTo(0, r * 0.4); ctx.closePath();
-            ctx.fillStyle = col(fg); ctx.fill();
-            ctx.strokeStyle = '#082f49'; ctx.lineWidth = 2; ctx.stroke();
-            ctx.strokeStyle = 'rgba(8,47,73,0.75)'; ctx.lineWidth = 1.6;
-            ctx.beginPath(); tips.forEach(([x, y]) => { ctx.moveTo(0, 0); ctx.lineTo(x * r, y * r); }); ctx.stroke();
-            ctx.restore();
-        }
-        // --- head crest ---
-        poly([[-r * 0.45, -r * 0.8], [-r * 0.78, -r * 1.5], [-r * 0.14, -r * 0.95]], col('#38bdf8'), '#082f49', 2);
-        poly([[r * 0.45, -r * 0.8], [r * 0.78, -r * 1.5], [r * 0.14, -r * 0.95]], col('#38bdf8'), '#082f49', 2);
-        poly([[-r * 0.2, -r * 0.95], [0, -r * 1.78], [r * 0.2, -r * 0.95]], col('#7dd3fc'), '#082f49', 2);
-        // --- head ---
-        const hg = ctx.createRadialGradient(-r * 0.3, -r * 0.5, r * 0.1, 0, 0, r * 1.25);
-        hg.addColorStop(0, '#99f6e4'); hg.addColorStop(0.45, '#14b8a6'); hg.addColorStop(1, '#042f2e');
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 1.02);
-        ctx.bezierCurveTo(r * 0.95, -r * 1.0, r * 1.22, -r * 0.1, r * 0.98, r * 0.5);
-        ctx.bezierCurveTo(r * 0.8, r * 0.95, r * 0.3, r * 1.08, 0, r * 1.08);
-        ctx.bezierCurveTo(-r * 0.3, r * 1.08, -r * 0.8, r * 0.95, -r * 0.98, r * 0.5);
-        ctx.bezierCurveTo(-r * 1.22, -r * 0.1, -r * 0.95, -r * 1.0, 0, -r * 1.02);
-        ctx.closePath();
-        ctx.fillStyle = col(hg); ctx.fill();
-        ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.62, r * 0.3, r * 0.14, -0.5, 0, TAU); ctx.fill();
-        // gill slits
-        ctx.strokeStyle = 'rgba(4,47,46,0.65)'; ctx.lineWidth = 2;
-        for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
-            const y = -r * 0.02 + k * r * 0.15;
-            ctx.beginPath(); ctx.moveTo(s * r * (0.72 - k * 0.03), y); ctx.quadraticCurveTo(s * r * 0.86, y + r * 0.02, s * r * (0.94 - k * 0.04), y + r * 0.1); ctx.stroke();
-        }
-        // angry brows
-        ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 4.5;
-        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * r * 0.08, -r * 0.3); ctx.lineTo(s * r * 0.64, -r * 0.5); ctx.stroke(); }
-        // --- mouth ---
-        const y0 = r * 0.34, y1 = r * (0.56 + 0.42 * open), mw = r * 0.74;
-        ctx.beginPath();
-        ctx.moveTo(-mw, y0); ctx.quadraticCurveTo(0, y0 - r * 0.14, mw, y0);
-        ctx.quadraticCurveTo(r * 0.62, y1, 0, y1 + r * 0.12); ctx.quadraticCurveTo(-r * 0.62, y1, -mw, y0);
-        ctx.closePath();
-        const mg = ctx.createLinearGradient(0, y0, 0, y1);
-        mg.addColorStop(0, '#1c0710'); mg.addColorStop(1, '#4c0519');
-        ctx.fillStyle = col(mg); ctx.fill();
-        ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = col('#be123c');
-        ctx.beginPath(); ctx.ellipse(0, y1 - r * 0.06, r * 0.34, r * 0.12 + r * 0.05 * open, 0, 0, TAU); ctx.fill();
-        for (let k = 0; k < 8; k++) {
-            const f = (k - 3.5) / 3.5, x = f * mw * 0.88, big = Math.abs(f) > 0.7, hh = r * (big ? 0.3 : 0.17);
-            const yb = y0 - r * 0.07 * (1 - f * f) + r * 0.02, w = r * 0.07;
-            poly([[x - w, yb], [x, yb + hh], [x + w, yb]], col('#f8fafc'), '#082f49', 1);
-            const yl = y1 + r * 0.07 * (1 - f * f) - r * 0.01, hl = r * (big ? 0.22 : 0.13);
-            poly([[x - w * 0.9, yl], [x, yl - hl], [x + w * 0.9, yl]], col('#e2e8f0'), '#082f49', 1);
-        }
-        // nostrils + eyes
-        ctx.fillStyle = '#042f2e';
-        [-1, 1].forEach(s => { ctx.beginPath(); ctx.ellipse(s * r * 0.13, r * 0.14, r * 0.04, r * 0.06, 0, 0, TAU); ctx.fill(); });
-        eyes(r, a, '#fef08a', '253,224,71');
-        {
-            const ox = Math.cos(a) * r * 0.2, oy = Math.sin(a) * r * 0.13, er = Math.max(2.3, r * 0.12);
-            ctx.fillStyle = '#1c1917';
-            [-0.32, 0.32].forEach(s => { ctx.beginPath(); ctx.ellipse(s * r + ox, -r * 0.15 + oy, er * 0.3, er * 0.95, 0, 0, TAU); ctx.fill(); });
-        }
-        // --- glowing barbels ---
-        for (const s of [-1, 1]) {
-            const w = sway * r * 0.18 * s, ex = s * (r * 1.45 + w * 0.5), ey = r * 1.55;
-            ctx.beginPath(); ctx.moveTo(s * r * 0.55, r * 0.85);
-            ctx.bezierCurveTo(s * (r * 0.95 + w), r * 1.15, s * r * 1.3, r * 1.1 + w, ex, ey);
-            ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 6; ctx.stroke();
-            ctx.strokeStyle = col('#2dd4bf'); ctx.lineWidth = 3; ctx.stroke();
-            circle(ex, ey, 4.2, col('#a5f3fc'));
-            ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(ex, ey, 20, '103,232,249', 0.55 + 0.2 * Math.sin(t * 0.008 + s)); ctx.restore();
-        }
-        // water dripping off the jaw
-        for (let k = 0; k < 4; k++) {
-            const p = (t * 0.0007 + k / 4) % 1;
-            ctx.globalAlpha = 1 - p;
-            circle((k - 1.5) * r * 0.34, y1 + r * 0.25 + p * r * 0.9, 2.3, '#bae6fd');
-        }
-        ctx.globalAlpha = 1;
-        ctx.restore();
-    }
 
     function drawMonsterBody(e, t, flash) {
         const r = e.radius, a = e.angle || 0;
@@ -5468,17 +5897,19 @@
             orb(0, 0, r, col('#ffffff'), col('#d4d4d8'), col('#52525b'));
             circle(-r * 0.33, -r * 0.15, r * 0.25, '#09090b');
             circle(r * 0.33, -r * 0.15, r * 0.25, '#09090b');
-            eyes(r, a, k === 'skeleton' ? '#22d3ee' : '#f43f5e', k === 'skeleton' ? '34,211,238' : '244,63,94');
+            eyes(r, a, k === 'skeleton' && !e.lordSkel ? '#22d3ee' : '#f43f5e', k === 'skeleton' && !e.lordSkel ? '34,211,238' : '244,63,94');
             poly([[0, r * 0.12], [-r * 0.13, r * 0.36], [r * 0.13, r * 0.36]], '#18181b');
             ctx.strokeStyle = '#27272a'; ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.moveTo(-r * 0.45, r * 0.6); ctx.lineTo(r * 0.45, r * 0.6);
             for (let q = -2; q <= 2; q++) { ctx.moveTo(q * r * 0.18, r * 0.48); ctx.lineTo(q * r * 0.18, r * 0.73); }
             ctx.stroke();
-            if (k === 'skeleton_warlord') {
+            if (k === 'skeleton_warlord' || e.lordSkel) {
                 poly([[-r * 0.65, -r * 0.7], [-r * 1.35, -r * 1.55], [-r * 0.2, -r * 0.95]], '#fef3c7', '#78350f');
                 poly([[r * 0.65, -r * 0.7], [r * 1.35, -r * 1.55], [r * 0.2, -r * 0.95]], '#fef3c7', '#78350f');
             }
+        } else if (k === 'dark_lord' && e.isTrue && !e.armorOn) {
+            drawTrueLord(e, t, flash);
         } else if (k === 'dark_knight' || k === 'dark_lord') {
             const lord = k === 'dark_lord';
             const sway = Math.sin(t * 0.004) * r * 0.18;
@@ -5531,17 +5962,7 @@
                 poly([[r * 0.3, r * 0.75], [r * 0.15, r * 1.2], [r * 0.02, r * 0.8]], '#f8fafc');
             }
         } else if (k === 'leviathan') {
-            if (e.hidden) {
-                ctx.save(); ctx.globalAlpha = 0.4;
-                for (let i = 0; i < 3; i++) { ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r * (0.5 + ((t * 0.002 + i / 3) % 1)), 0, TAU); ctx.stroke(); }
-                ctx.restore();
-            } else {
-                drawLeviathanBody(e, t, col, r, a);
-                ctx.save(); ctx.globalCompositeOperation = 'lighter';
-                const ex = e.tired > 0;
-                glow(0, -r * 0.5, r * (ex ? 0.8 : 0.5), ex ? '250,204,21' : '56,189,248', ex ? 0.75 : 0.3);
-                ctx.restore();
-            }
+            drawLeviathan(e, t, flash);
         } else if (k === 'magma_golem') {
             orb(-r * 1.05, r * 0.35, r * 0.4, col('#a8a29e'), col('#57534e'), col('#1c1917'));
             orb(r * 1.05, r * 0.35, r * 0.4, col('#a8a29e'), col('#57534e'), col('#1c1917'));
@@ -5726,7 +6147,7 @@
         if (lightCanvas.width !== w || lightCanvas.height !== h) { lightCanvas.width = w; lightCanvas.height = h; }
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, w, h);
-        lctx.fillStyle = wavePhase === 'lobby' ? 'rgba(1,4,3,0.48)' : (caveOn() ? 'rgba(1,7,5,0.58)' : cryptOn() ? 'rgba(2,3,11,0.6)' : nestOn() ? 'rgba(6,2,12,0.62)' : lavaOn() ? 'rgba(14,3,1,0.5)' : throneOn() ? 'rgba(8,2,12,0.6)' : leviOn() ? 'rgba(1,9,16,0.5)' : 'rgba(2,1,6,0.62)');
+        lctx.fillStyle = wavePhase === 'lobby' ? 'rgba(1,4,3,0.48)' : (caveOn() ? 'rgba(1,7,5,0.58)' : cryptOn() ? 'rgba(2,3,11,0.6)' : nestOn() ? 'rgba(6,2,12,0.62)' : lavaOn() ? 'rgba(14,3,1,0.5)' : throneOn() ? (lordFx && lordFx.abyss ? 'rgba(20,1,4,0.52)' : 'rgba(8,2,12,0.6)') : leviOn() ? 'rgba(1,9,16,0.5)' : 'rgba(2,1,6,0.62)');
         lctx.fillRect(0, 0, w, h);
         lctx.globalCompositeOperation = 'destination-out';
         const light = (x, y, r, a = 1) => {
@@ -5762,6 +6183,12 @@
         aoeTelegraphs.forEach(a => light(a.x, a.y, a.radius * 2, 0.75));
         slowZones.forEach(z => { if (z.fly <= 0) light(z.x, z.y, z.radius * 2, 0.55); });
         poisonPools.forEach(p => light(p.x, p.y, p.radius * 2.2, 0.5));
+        if (leviOn()) {
+            NOZ_X.forEach((nx, si) => NOZ_YS.forEach(ny => light(nx + (si ? -30 : 30), ny, 130, 0.55)));
+            light(WORLD_W / 2, 60, 330, 0.55);
+            tideShots.forEach(sh => light(sh.x, sh.y, 80, 0.7));
+            if (tailSweep && tailSweep.t >= tailSweep.warn && tailSweep.pos !== undefined) { const ts = tailSweep; for (let i = 0; i < 9; i++) { const q = (i + 0.5) / 9 * (ts.axis === 'y' ? WORLD_W : WORLD_H); light(ts.axis === 'y' ? q : ts.pos, ts.axis === 'y' ? ts.pos : q, 130, 0.8); } }
+        }
         dyingBosses.forEach(d => light(d.e.x, d.e.y, d.e.radius * 5 + 120 * (d.t / BOSS_DEATH_DUR), 0.9));
         lootDrops.forEach(l => light(l.x, l.y, 90, 0.8));
         if (lavaOn()) {
@@ -6073,13 +6500,14 @@
 
         ctx.drawImage(getFloorLayer(), 0, 0);
         drawLavaFloor(t);
+        if (lordFx && lordFx.abyss && throneOn()) drawAbyssFloor(t);
 
         cryptRage = cryptOn() && enemies.some(en => en.isBoss && en.p2);
         nestRage = nestOn() && enemies.some(en => en.isBoss && en.p2);
         if (cryptOn()) drawCryptSeal(t);
         if (nestOn()) drawNestWeb(t);
         darkRage = throneOn() && enemies.some(en => en.isBoss && en.p2);
-        if (throneOn()) drawThroneRune(t);
+        if (throneOn() && !(lordFx && lordFx.abyss)) drawThroneRune(t);
         torches.forEach(tc => {
             if (tc.kind === 'mush') { drawMushroom(tc.x, tc.y, t, tc.s); return; }
             if (tc.kind === 'brazier') { drawBrazier(tc.x, tc.y, t); return; }
@@ -6115,6 +6543,7 @@
         if (lobbyPortal) drawPortal(lobbyPortal, t, '16,185,129', '#34d399', '#a7f3d0');
 
         enemies.forEach(e => {
+            if (e.isBoss && e.hide) return;
             if (e.isBoss && e.bossKey === 'king_slime' && e.jumping && e.jumpPhase === 'hover') return;
             ctx.save();
             ctx.translate(e.x, e.y);
@@ -6146,6 +6575,7 @@
         });
 
         drawDyingBosses(t);
+        drawLordFx(t);
         drawLoot(t);
         if (deathFx) drawDeathPlayer(t); else drawPlayer(t);
 
@@ -6182,7 +6612,8 @@
             }
         });
 
-        drawLevi(t);
+        drawLeviFloor(t);
+        drawLeviOverlay(t);
         drawBossTells(t);
         drawSystems(t);
 
@@ -6345,7 +6776,7 @@
             document.getElementById('hudFloor').textContent = 'หน้าทางเข้าดันเจี้ยน';
         } else {
             document.getElementById('hudZoneLabel').textContent = 'ดันเจี้ยน';
-            document.getElementById('hudFloor').textContent = floor === 6 ? '🌊 ถ้ำเลวีอาธาน (บอสลับ)' : `ชั้นที่ ${floor}`;
+            document.getElementById('hudFloor').textContent = floor === 6 ? '🌊 วิหารเลวีอาธาน (บอสลับ)' : `ชั้นที่ ${floor}`;
         }
 
         const boss = enemies.find(e => e.isBoss);
