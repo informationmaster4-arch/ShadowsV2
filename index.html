@@ -113,10 +113,10 @@
                 <div><span class="text-amber-400 font-semibold">Spacebar:</span> พุ่งหลบ (อมตะ)</div>
                 <div><span class="text-amber-400 font-semibold">H / Q:</span> ดื่มยาฟื้นพลัง</div>
                 <div><span class="text-amber-400 font-semibold">C:</span> หน้าต่างสเตตัส</div>
-                <div><span class="text-amber-400 font-semibold">E / B / V:</span> แคมป์ / ร้านค้า</div>
+                <div><span class="text-amber-400 font-semibold">E / B / V:</span> แคมป์ / ร้านค้า / คุยกับ NPC</div>
                 <div><span class="text-amber-400 font-semibold">F:</span> Parry</div>
-                <div><span class="text-amber-400 font-semibold">1 2 3:</span> สกิล</div>
-                <div><span class="text-amber-400 font-semibold">T:</span> Skill Tree</div>
+                <div><span class="text-amber-400 font-semibold">T:</span> ทักษะอาวุธ (Passive)</div>
+                <div><span class="text-amber-400 font-semibold">ตีบวกกับบอร์ริน (คนแคระ):</span> Lv.10 / 30 / 50 ปลดล็อกสกิล</div>
                 <div><span class="text-amber-400 font-semibold">E ที่โต๊ะ Craft:</span> ทำของ</div>
                 <div><span class="text-amber-400 font-semibold">เดินเข้าประตูมิติ:</span> ท้าบอสซ้ำ</div>
             </div>
@@ -171,7 +171,7 @@
                     </div>
                 </div>
 
-                <!-- Dash Cooldown Indicator -->
+                <!-- Dash Stamina Indicator -->
                 <div class="mt-2 flex items-center justify-between text-[10px]">
                     <span class="text-zinc-400">พุ่งหลบ (Space)</span>
                     <div class="bar-bg h-1.5 w-24 rounded-full">
@@ -306,21 +306,23 @@
                         <div class="row"><span>ความเร็วเดิน</span><b id="statSpd">203</b></div>
                         <div class="row"><span>Stamina สูงสุด</span><b id="cwStam">100</b></div>
                         <div class="row"><span>โอกาสคริติคอล</span><b id="cwCrit">10%</b></div>
-                        <div class="row"><span>คูลดาวน์พุ่งหลบ</span><b id="cwDash">1.3 วิ</b></div>
+                        <div class="row"><span>พุ่งหลบ</span><b id="cwDash">1.3 วิ</b></div>
                         <div class="row"><span>เหรียญทอง</span><b id="cwGold">0</b></div>
                     </div>
                     <div class="cw-sub">🎒 กระเป๋า <span style="color:#71717a;font-weight:400">(คลิกเลือก • ดับเบิลคลิกหรือลากเพื่อสวมใส่)</span></div>
                     <div id="charInventoryList"></div>
+                    <div class="cw-sub">🧰 วัตถุดิบ <span style="color:#71717a;font-weight:400">(ได้จากการเก็บของที่บอสดรอป)</span></div>
+                    <div id="cwMats" style="display:flex;flex-wrap:wrap;gap:6px;font-size:12px;padding:6px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1)"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Camp Modal (Potion & Upgrade only) -->
+    <!-- Camp Modal (Potion only) -->
     <div id="shopModal" class="hidden absolute inset-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
         <div class="hud-panel rounded-2xl p-5 w-full max-w-md border border-emerald-500/40 max-h-[85vh] flex flex-col">
             <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-3">
-                <h2 class="text-xl font-bold text-emerald-400">⛺ แคมป์พักแรม (ยา & ตีบวก)</h2>
+                <h2 class="text-xl font-bold text-emerald-400">⛺ แคมป์พักแรม (ยาฟื้นพลัง)</h2>
                 <button id="closeShop" class="text-zinc-400 hover:text-white text-xl cursor-pointer">&times;</button>
             </div>
 
@@ -341,26 +343,9 @@
                     </button>
                 </div>
 
-                <!-- Weapon Upgrade -->
-                <div class="flex items-center justify-between bg-white/5 p-3 rounded-xl">
-                    <div>
-                        <div class="font-bold text-amber-300">⚒️ ตีบวกอาวุธ <span id="shopWepLv" class="text-white text-xs">(Lv.0)</span></div>
-                        <div class="text-[11px] text-zinc-400">เพิ่มพลังโจมตีถาวร +6</div>
-                    </div>
-                    <button id="buyWeapon" class="btn-fantasy px-4 py-2 rounded-lg text-xs font-bold text-amber-300 cursor-pointer">
-                        อัปเกรด (50🪙)
-                    </button>
-                </div>
-
-                <!-- Armor Upgrade -->
-                <div class="flex items-center justify-between bg-white/5 p-3 rounded-xl">
-                    <div>
-                        <div class="font-bold text-sky-300">🛡️ ตีบวกเกราะ <span id="shopArmLv" class="text-white text-xs">(Lv.0)</span></div>
-                        <div class="text-[11px] text-zinc-400">ลดความเสียหายที่ได้รับ +2 และ HP +15</div>
-                    </div>
-                    <button id="buyArmor" class="btn-fantasy px-4 py-2 rounded-lg text-xs font-bold text-amber-300 cursor-pointer">
-                        อัปเกรด (50🪙)
-                    </button>
+                <!-- Upgrade moved to Borrin the dwarf blacksmith -->
+                <div class="bg-white/5 p-3 rounded-xl text-[12px] text-zinc-300 leading-relaxed">
+                    🔨 อยากตีบวกอาวุธ/เกราะ? ไปคุยกับ <b class="text-amber-300">บอร์ริน ช่างตีเหล็กคนแคระ</b> ที่ข้างแคมป์ (กด E)
                 </div>
             </div>
         </div>
@@ -450,7 +435,8 @@
         2: 'ขุนพลโครงกระดูก',
         3: 'แมงมุมพิษเงามืด',
         4: 'โกเลมหินลาวา',
-        5: 'จอมมารอัศวินทมิฬ'
+        5: 'จอมมารอัศวินทมิฬ',
+        6: 'เลวีอาธานเจ้าสมุทร'
     };
 
     let gameState = 'menu'; // 'menu', 'playing', 'gameover'
@@ -475,7 +461,9 @@
     let lobbyCamp = null;
     let lobbyShop = null;
     let lobbyCraft = null;
+    let lobbyDwarf = null;
     let lobbyGate = null;
+    let lobbyLevi = null;
     let camera = { x: WORLD_W / 2, y: WORLD_H / 2 };
     let keys = {};
     let mouse = { x: 0, y: 0, worldX: 0, worldY: 0, down: false };
@@ -566,6 +554,8 @@
             agi: 1,
             vit: 1,
             weaponLv: 0,
+            weaponLevels: {},
+            wpv: 24,
             armorLv: 0,
             equippedWeapon: 'sword',
             equippedHelmet: null,
@@ -624,7 +614,7 @@
 
     function getPlayerAtk() {
         const eq = getEquippedBonus();
-        return 12 + (player.lv - 1) * 3 + player.str * 3 + player.weaponLv * 6 + eq.atk;
+        return 12 + (player.lv - 1) * 3 + player.str * 3 + wLv() * 3 + eq.atk;
     }
     function getPlayerDef() {
         const eq = getEquippedBonus();
@@ -677,6 +667,8 @@
         if (caveOn()) { caveMushrooms(); return; }
         if (cryptOn()) { cryptBraziers(); return; }
         if (nestOn()) { nestSacs(); return; }
+        if (throneOn()) { throneBraziers(); return; }
+        if (leviOn()) { leviResetPillars(); return; }
         if (lavaOn()) return;
         const pad = 42;
         for (let x = 220; x < WORLD_W - 150; x += 260) {
@@ -696,7 +688,7 @@
         const overlay = document.getElementById('bossCountdownOverlay');
         const nameEl = document.getElementById('bossCountdownName');
         const numEl = document.getElementById('bossCountdownNumber');
-        if (nameEl) nameEl.textContent = BOSS_NAMES[Math.min(5, floor)] || BOSS_NAMES[5];
+        if (nameEl) nameEl.textContent = BOSS_NAMES[Math.min(6, floor)] || BOSS_NAMES[5];
         if (numEl) numEl.textContent = '4';
         if (overlay) overlay.classList.remove('hidden');
         updateHud();
@@ -709,6 +701,7 @@
 
     function startLobby() {
         hideBossCountdown();
+        flushLoot();
         if (rematch) { floor = savedFloor; rematch = null; }
         playerMeteors = [];
         wavePhase = 'lobby';
@@ -751,13 +744,16 @@
         };
 
         lobbyCraft = { x: WORLD_W / 2, y: WORLD_H / 2 + 235, radius: 48 };
+        lobbyDwarf = { x: WORLD_W / 2 - 300, y: WORLD_H / 2 + 170, radius: 52 };
         lobbyGate = { x: WORLD_W / 2 + 370, y: WORLD_H / 2 + 175, radius: 40, pulse: 0, inside: false };
-        showToast('⛺ แคมป์ (ซ้าย) ยา/ตีบวก | 🏪 ร้านค้า (ขวา) อาวุธ/เกราะ | ⚒️ โต๊ะ Craft (ล่าง) | 🌀 ประตูมิติ (ขวาล่าง) ท้าบอสซ้ำ', 'text-emerald-300');
+        lobbyLevi = { x: WORLD_W / 2 + 385, y: WORLD_H / 2 - 55, radius: 56, pulse: 0, inside: false };
+        showToast('⛺ แคมป์ (ซ้าย) ยา | 🔨 บอร์รินคนแคระ (ซ้ายล่าง) ตีบวก | 🏪 ร้านค้า (ขวา) อาวุธ/เกราะ | ⚒️ โต๊ะ Craft (ล่าง) | 🌀 ประตูมิติ (ขวาล่าง) ท้าบอสซ้ำ | 🌊 ประตูเลวีอาธาน (ขวาบน)', 'text-emerald-300');
         updateHud();
     }
 
     function startFloor(newFloor) {
         hideBossCountdown();
+        flushLoot();
         floor = newFloor;
         enemies = [];
         projectiles = [];
@@ -770,7 +766,9 @@
         lobbyCamp = null;
         lobbyShop = null;
         lobbyCraft = null;
+        lobbyDwarf = null;
         lobbyGate = null;
+        lobbyLevi = null;
         wavePhase = 'monsters';
 
         player.x = WORLD_W / 2;
@@ -781,6 +779,8 @@
         generateTorches();
         if (floor === 2) showToast('💀 ชั้น 2: สุสานขุนพลกระดูก', 'text-sky-300');
         if (floor === 3) showToast('🕷️ ชั้น 3: รังแมงมุมพิษเงามืด', 'text-fuchsia-300');
+        if (floor === 5) showToast('👑 ชั้น 5: ห้องบัลลังก์จอมมารทมิฬ', 'text-fuchsia-300');
+        if (floor === 6) showToast('🌊 บอสลับ: ถ้ำเลวีอาธาน', 'text-cyan-300');
 
         const count = Math.min(14, 4 + floor * 2);
         for (let i = 0; i < count; i++) {
@@ -793,6 +793,7 @@
             const roll = Math.random();
             let type = 'slime';
             if (floor === 3) type = roll > 0.45 ? 'spiderling' : 'fang_spider';
+            else if (floor === 5) type = roll > 0.62 ? 'dark_knight' : 'skeleton';
             else if (floor >= 4 && roll > 0.72) type = 'dark_knight';
             else if (floor === 2) type = roll > 0.45 ? 'skeleton' : roll > 0.17 ? 'goblin' : 'slime';
             else if (floor >= 2 && roll > 0.48) type = 'skeleton';
@@ -864,13 +865,14 @@
         const ngScale = 1 + ngPlus * 0.75;
         const scale = (1 + (floor - 1) * 0.35) * ngScale;
         const bossConfigs = {
+            6: { bossKey: 'leviathan', name: 'เลวีอาธานเจ้าสมุทร', color: '#14b8a6', radius: 58, hp: 900, atk: 34, speed: 72, exp: 900, gold: 600 },
             1: { bossKey: 'king_slime', name: 'ราชาสไลม์ยักษ์', color: '#22c55e', radius: 42, hp: 380, atk: 14, speed: 68, exp: 140, gold: 80 },
             2: { bossKey: 'skeleton_warlord', name: 'ขุนพลโครงกระดูก', color: '#cbd5e1', radius: 34, hp: 520, atk: 18, speed: 92, exp: 200, gold: 120 },
             3: { bossKey: 'venom_spider', name: 'แมงมุมพิษเงามืด', color: '#7e22ce', radius: 36, hp: 660, atk: 20, speed: 105, exp: 260, gold: 160 },
             4: { bossKey: 'magma_golem', name: 'โกเลมหินลาวา', color: '#ea580c', radius: 46, hp: 850, atk: 26, speed: 62, exp: 340, gold: 220 },
             5: { bossKey: 'dark_lord', name: 'จอมมารอัศวินทมิฬ', color: '#3b0764', radius: 38, hp: 1100, atk: 30, speed: 98, exp: 500, gold: 350 }
         };
-        const cfg = bossConfigs[Math.min(5, floor)] || bossConfigs[5];
+        const cfg = bossConfigs[Math.min(6, floor)] || bossConfigs[5];
         const b = {
             type: 'boss',
             bossKey: cfg.bossKey,
@@ -904,6 +906,10 @@
         };
         enemies.push(b);
         showToast(`⚠️ บอสปรากฏตัว: ${b.name}!`, 'text-rose-400');
+        if (b.bossKey === 'dark_lord') {
+            shockwaves.push({ x: THRONE.x, y: THRONE.y, radius: 20, maxRadius: 300, color: '#c026d3', life: 0.6, maxLife: 0.6 });
+            for (let i = 0; i < 6; i++) spawnParticles(THRONE.x + (Math.random() - 0.5) * 200, THRONE.y + (Math.random() - 0.5) * 120, '#e879f9', 6, 170);
+        }
         if (b.bossKey === 'venom_spider') for (let i = 0; i < 6; i++) spawnParticles(NEST.x + (Math.random() - 0.5) * 160, NEST.y + (Math.random() - 0.5) * 100, '#bef264', 6, 150);
         screenShake = 10;
         updateHud();
@@ -1022,17 +1028,35 @@
     const wait = t => ({ t });
     const tired = t => ({ t, start: e => { e.tired = t; spawnText(e.x, e.y - e.radius - 30, 'หอบ... สวนเลย!', '#fde047', 17); } });
 
-    function meleeSteps(windup, range, arc, mult, lunge) {
-        return [{
+    // rush > 0 : ก่อนฟันบอสจะพุ่งเข้าหาผู้เล่น (ระยะพุ่งสูงสุด = rush px)
+    const rushLen = (e, range, rush) => Math.max(0, Math.min(rush, Math.hypot(player.x - e.x, player.y - e.y) - range * 0.4 - player.radius));
+    function meleeSteps(windup, range, arc, mult, lunge, rush = 0) {
+        const steps = [{
             t: windup,
             start: e => { e.attackState = 'windup_cleave'; e.attackAngle = Math.atan2(player.y - e.y, player.x - e.x); },
             tick: (e, dt, p) => {
                 if (p < 0.72) e.attackAngle = Math.atan2(player.y - e.y, player.x - e.x);
                 e.angle = e.attackAngle;
                 e.attackTimer = 0.55 * (1 - p);
-                e.tele = { type: 'arc', r: range, arc, ang: e.attackAngle, p };
+                e.tele = { type: 'arc', r: range, arc, ang: e.attackAngle, p, rush: rush ? rushLen(e, range, rush) : 0 };
             }
-        }, {
+        }];
+        if (rush > 0) steps.push({
+            t: 0.2,
+            start: e => {
+                e.rushLen = rushLen(e, range, rush); e.rx = e.x; e.ry = e.y; e.rushDone = 0;
+                AudioEngine.dash(); spawnParticles(e.x, e.y, '#cbd5e1', 10, 120);
+            },
+            tick: (e, dt, p) => {
+                const q = 1 - (1 - p) * (1 - p), d = e.rushLen * q;
+                e.x = e.rx + Math.cos(e.attackAngle) * d; e.y = e.ry + Math.sin(e.attackAngle) * d;
+                e.angle = e.attackAngle; e.scaleX = 1.28; e.scaleY = 0.82;
+                e.tele = { type: 'arc', r: range, arc, ang: e.attackAngle, p: 1, rush: e.rushLen - d };
+                if (Math.random() < 0.6) spawnParticles(e.x, e.y, '#94a3b8', 1, 60);
+            }
+        });
+        if (rush > 0) lunge *= 0.4;
+        return [...steps, {
             t: 0.3,
             start: e => {
                 e.attackState = 'idle'; e.tele = null; e.slashAnim = 0.42;
@@ -1083,10 +1107,70 @@
         ],
         skeleton_warlord: [
             { name: 'ระบำดาบมรณะ!', make: e => [
-                ...meleeSteps(0.58, 135, 2.5, 1.1, 420), ...meleeSteps(0.4, 140, 2.7, 1.15, 460),
-                ...meleeSteps(1.08, 175, 3.4, 1.65, 520),
-                ...(e.p2 ? meleeSteps(0.65, 190, Math.PI * 2, 1.5, 0) : []), tired(1.35)
+                ...meleeSteps(0.58, 135, 2.5, 1.1, 420, 340), ...meleeSteps(0.4, 140, 2.7, 1.15, 460, 340),
+                ...meleeSteps(1.08, 175, 3.4, 1.65, 520, 420),
+                ...(e.p2 ? meleeSteps(0.65, 190, Math.PI * 2, 1.5, 0, 320) : []), tired(1.35)
             ]},
+            { name: 'ธนูดักทาง!', make: e => {
+                const out = [{
+                    t: 0.4,
+                    start: b => { b.attackState = 'aim_bow'; },
+                    tick: (b, dt, p) => {
+                        const a = Math.atan2(player.y - b.y, player.x - b.x), d = Math.hypot(player.x - b.x, player.y - b.y);
+                        b.angle = a; b.aimAngle = a; b.attackTimer = 0.72;
+                        if (d < 340) { b.x -= Math.cos(a) * 280 * (1 - p) * dt; b.y -= Math.sin(a) * 280 * (1 - p) * dt; }
+                    }
+                }];
+                const offs = e.p2 ? [-0.38, -0.19, 0, 0.19, 0.38] : [-0.2, 0, 0.2];
+                for (let v = 0; v < (e.p2 ? 2 : 1); v++) {
+                    out.push({
+                        t: 0.95,
+                        start: b => { b.attackState = 'aim_bow'; b.tpx = player.x; b.tpy = player.y; b.pvx = 0; b.pvy = 0; b.lockA = null; },
+                        tick: (b, dt, p) => {
+                            const k = Math.max(dt, 0.001);
+                            b.pvx = b.pvx * 0.85 + (player.x - b.tpx) / k * 0.15; b.pvy = b.pvy * 0.85 + (player.y - b.tpy) / k * 0.15;
+                            b.tpx = player.x; b.tpy = player.y;
+                            if (p < 0.7) {
+                                let vx = b.pvx, vy = b.pvy; const sp = Math.hypot(vx, vy);
+                                if (sp > 300) { vx *= 300 / sp; vy *= 300 / sp; }
+                                const T = Math.min(1.1, Math.hypot(player.x - b.x, player.y - b.y) / 440);
+                                const q = toArena(clampX(player.x + vx * T), clampY(player.y + vy * T), 10);
+                                b.lockX = q.x; b.lockY = q.y;
+                                b.lockA = Math.atan2(q.y - b.y, q.x - b.x);
+                            }
+                            b.aimAngle = b.lockA; b.angle = b.lockA; b.attackTimer = 0.72 * (1 - p);
+                            b.tele = { type: 'lanes', lanes: offs.map(o => b.lockA + o), len: 820, p, tx: b.lockX, ty: b.lockY, locked: p >= 0.7 };
+                        }
+                    }, {
+                        // ยิงรัวต่อเนื่อง: ปล่อยลูกศรทุก ๆ 0.1 วิ แนวยิงค่อย ๆ เลี้ยวตามจุดดักทางของผู้เล่น
+                        t: e.p2 ? 0.85 : 0.75,
+                        start: b => { b.attackState = 'idle'; b.tele = null; b.fireAcc = 0; b.fireN = 0; },
+                        tick: (b, dt, p) => {
+                            let vx = b.pvx, vy = b.pvy; const sp = Math.hypot(vx, vy);
+                            if (sp > 300) { vx *= 300 / sp; vy *= 300 / sp; }
+                            b.pvx = b.pvx * 0.9 + (player.x - b.tpx) / Math.max(dt, 0.001) * 0.1; b.pvy = b.pvy * 0.9 + (player.y - b.tpy) / Math.max(dt, 0.001) * 0.1;
+                            b.tpx = player.x; b.tpy = player.y;
+                            const T = Math.min(1.1, Math.hypot(player.x - b.x, player.y - b.y) / 450);
+                            const want = Math.atan2(clampY(player.y + vy * T) - b.y, clampX(player.x + vx * T) - b.x);
+                            b.lockA += Math.max(-0.9 * dt, Math.min(0.9 * dt, angDiff(want - b.lockA)));
+                            b.aimAngle = b.lockA; b.angle = b.lockA; b.attackTimer = 0.72;
+                            b.fireAcc += dt;
+                            while (b.fireAcc >= 0.1) {
+                                b.fireAcc -= 0.1; b.fireN++;
+                                b.shootAnim = 0.3;
+                                if (b.fireN % 2 === 1) AudioEngine.swing();
+                                offs.forEach((o, li) => {
+                                    if (e.p2 && (li + b.fireN) % 2) return;
+                                    const ang = b.lockA + o;
+                                    projectiles.push({ x: b.x + Math.cos(ang) * 26, y: b.y + Math.sin(ang) * 26, vx: Math.cos(ang) * 450, vy: Math.sin(ang) * 450, radius: 7, dmg: Math.round(b.atk * 0.6), color: '#f8fafc', kind: 'arrow', angle: ang, life: 2.5 });
+                                });
+                            }
+                        },
+                        end: b => { b.attackState = 'idle'; }
+                    }, wait(0.3));
+                }
+                return [...out, tired(1.15)];
+            }},
             { name: 'ห่าธนู!', make: e => {
                 const out = [], n = e.p2 ? 12 : 7;
                 for (let i = 0; i < n; i++) out.push(act(b => blast(player.x, player.y, 66, 0.82, b.atk * 1.05, 'shadow_rune')), wait(e.p2 ? 0.26 : 0.36));
@@ -1130,6 +1214,12 @@
                 }), wait(e.p2 ? 0.3 : 0.45));
                 return [...out, tired(1.3)];
             }}
+        ],
+        leviathan: [
+            { name: 'พ่นน้ำ!', make: e => leviSpray(e) },
+            { name: 'หางตวัด!', make: e => leviTail(e) },
+            { name: 'พุ่งกัด!', make: e => leviRam(e) },
+            { name: 'ดำน้ำ!', make: e => leviDive(e) }
         ],
         dark_lord: [
             { name: 'ก้าวเงาสังหาร!', make: e => {
@@ -1199,7 +1289,7 @@
         if (e.p2 && free) e.patternTimer -= dt * 0.45;
         e.soulCd -= dt;
         if (e.soulCd <= 0 && free) {
-            const list = BOSS_MOVES[e.bossKey];
+            const list = (e.bossKey === 'leviathan' && !e.p2) ? BOSS_MOVES.leviathan.slice(0, 3) : BOSS_MOVES[e.bossKey];
             let k = Math.floor(Math.random() * list.length);
             if (k === e.lastMove && Math.random() < 0.65) k = (k + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
             e.lastMove = k;
@@ -1224,15 +1314,36 @@
             }
             if (e.tired > 0) label('💫', e.x + Math.sin(t * 0.005) * 12, e.y - e.radius - 30, '#fde047', 24);
             const q = e.tele;
-            if (q) {
+            if (q && q.type === 'lanes') {
+                q.lanes.forEach(a => {
+                    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(a);
+                    ctx.fillStyle = q.locked ? 'rgba(239,68,68,0.26)' : `rgba(239,68,68,${0.08 + 0.12 * q.p})`;
+                    ctx.fillRect(26, -6, q.len, 12);
+                    ctx.strokeStyle = q.locked ? '#fecaca' : 'rgba(248,113,113,0.7)'; ctx.lineWidth = 1.8;
+                    ctx.setLineDash(q.locked ? [] : [12, 9]);
+                    ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(26 + q.len, 0); ctx.stroke();
+                    ctx.restore();
+                });
+                ctx.setLineDash([]);
+                ctx.strokeStyle = q.locked ? '#fecaca' : '#f87171'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(q.tx, q.ty, 14 + (q.locked ? 0 : 6 * (1 - q.p)), 0, TAU); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(q.tx - 8, q.ty - 8); ctx.lineTo(q.tx + 8, q.ty + 8); ctx.moveTo(q.tx + 8, q.ty - 8); ctx.lineTo(q.tx - 8, q.ty + 8); ctx.stroke();
+            } else if (q) {
+                const ox = e.x + (q.rush ? Math.cos(q.ang) * q.rush : 0), oy = e.y + (q.rush ? Math.sin(q.ang) * q.rush : 0);
+                if (q.rush > 4) {
+                    ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(q.ang);
+                    ctx.fillStyle = 'rgba(239,68,68,0.12)'; ctx.fillRect(0, -e.radius * 0.7, q.rush, e.radius * 1.4);
+                    ctx.strokeStyle = 'rgba(248,113,113,0.6)'; ctx.lineWidth = 1.5; ctx.setLineDash([10, 8]); ctx.strokeRect(0, -e.radius * 0.7, q.rush, e.radius * 1.4);
+                    ctx.restore(); ctx.setLineDash([]);
+                }
                 ctx.fillStyle = 'rgba(239,68,68,0.17)'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
                 ctx.beginPath();
-                if (q.type === 'arc') { ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, q.r, q.ang - q.arc / 2, q.ang + q.arc / 2); ctx.closePath(); }
+                if (q.type === 'arc') { ctx.moveTo(ox, oy); ctx.arc(ox, oy, q.r, q.ang - q.arc / 2, q.ang + q.arc / 2); ctx.closePath(); }
                 else ctx.arc(q.x, q.y, q.r, 0, TAU);
                 ctx.fill(); ctx.stroke();
                 ctx.fillStyle = 'rgba(239,68,68,0.34)';
                 ctx.beginPath();
-                if (q.type === 'arc') { ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, q.r * q.p, q.ang - q.arc / 2, q.ang + q.arc / 2); ctx.closePath(); }
+                if (q.type === 'arc') { ctx.moveTo(ox, oy); ctx.arc(ox, oy, q.r * q.p, q.ang - q.arc / 2, q.ang + q.arc / 2); ctx.closePath(); }
                 else ctx.arc(q.x, q.y, q.r * q.p, 0, TAU);
                 ctx.fill();
             }
@@ -1247,8 +1358,10 @@
         2: { id: 'bone_shard', name: 'กระดูกขุนพล', icon: '🦴' },
         3: { id: 'venom_fang', name: 'เขี้ยวพิษเงา', icon: '🕷️' },
         4: { id: 'magma_heart', name: 'หัวใจลาวา', icon: '🌋' },
-        5: { id: 'shadow_essence', name: 'แก่นจอมมาร', icon: '🔮' }
+        5: { id: 'shadow_essence', name: 'แก่นจอมมาร', icon: '🔮' },
+        6: { id: 'leviathan_scale', name: 'เกล็ดเลวีอาธาน', icon: '🐉' }
     };
+    const MAT_SELL = { slime_core: 40, bone_shard: 70, venom_fang: 110, magma_heart: 160, shadow_essence: 240, leviathan_scale: 320 };
     const RECIPES = [
         { id: 'c_slime_boots', gold: 150, need: { slime_core: 3 } },
         { id: 'c_bone_blade', gold: 300, need: { bone_shard: 3, slime_core: 2 } },
@@ -1260,12 +1373,12 @@
     EQUIPMENT_CATALOG.weapons.push(
         { id: 'c_bone_blade', craft: true, base: 'greatsword', name: 'ดาบกระดูกขุนพล', desc: 'ดาบใหญ่ ATK +34, ใช้ Stamina ตอนตีน้อยลง 30%', cost: 0, atkBonus: 34, icon: '🦴' },
         { id: 'c_venom_bow', craft: true, base: 'bow', name: 'ธนูเขี้ยวพิษ', desc: 'ธนู ATK +32, ดูดเลือด 5% ของดาเมจ', cost: 0, atkBonus: 32, icon: '🏹' },
-        { id: 'c_night_staff', craft: true, base: 'staff', name: 'ไม้เท้าราตรี', desc: 'ไม้เท้า ATK +48, ดาเมจสกิล +35%', cost: 0, atkBonus: 48, icon: '🔮' }
+        { id: 'c_night_staff', craft: true, base: 'staff', name: 'ไม้เท้าราตรี', desc: 'ไม้เท้า ATK +48, ดาเมจเวททุกชนิด +35% (รวมอุกกาบาต)', cost: 0, atkBonus: 48, icon: '🔮' }
     );
     EQUIPMENT_CATALOG.armor.push(
         { id: 'c_slime_boots', craft: true, slot: 'boots', name: 'รองเท้าเมือกราชา', desc: 'ความเร็ว +50, HP +60, ไม่ติดสถานะช้า', cost: 0, hp: 60, def: 3, spd: 50, icon: '🟢' },
         { id: 'c_magma_armor', craft: true, slot: 'armor', name: 'เกราะหัวใจลาวา', desc: 'HP +220, DEF +15, Stamina ฟื้นเร็วขึ้น 40%', cost: 0, hp: 220, def: 15, spd: 0, icon: '🌋' },
-        { id: 'c_lord_crown', craft: true, slot: 'helmet', name: 'มงกุฎจอมมาร', desc: 'HP +130, DEF +8, คูลดาวน์สกิล -20%', cost: 0, hp: 130, def: 8, spd: 20, icon: '👑' }
+        { id: 'c_lord_crown', craft: true, slot: 'helmet', name: 'มงกุฎจอมมาร', desc: 'HP +130, DEF +8, Stamina ฟื้นเร็ว +25%, Parry คูลดาวน์สั้นลง', cost: 0, hp: 130, def: 8, spd: 20, icon: '👑' }
     );
     const wearing = id => [player.equippedWeapon, player.equippedHelmet, player.equippedArmor, player.equippedBoots].includes(id);
     const weaponBase = () => {
@@ -1273,18 +1386,34 @@
         return w ? (w.base || w.id) : player.equippedWeapon;
     };
 
+    let migrationToast = null;
+    function migratePlayerV24() {
+        if (player.wpv) return;
+        player.wpv = 24;
+        if (!player.weaponLevels) player.weaponLevels = {};
+        let refund = 0;
+        if (player.tree) refund += Object.values(player.tree).reduce((a, b) => a + b, 0);
+        if (player.skillPoints > 0) refund += player.skillPoints;
+        if (!player.tree && player.skillPoints == null) refund += Math.max(0, player.lv - 1);
+        if (refund > 0) player.statPoints = (player.statPoints || 0) + refund;
+        const b = weaponBase();
+        if (player.weaponLv > 0 && b && WEAPON_CLASSES[b])
+            player.weaponLevels[b] = Math.min(WEAPON_MAX_LV, (player.weaponLevels[b] || 0) + player.weaponLv);
+        player.weaponLv = 0;
+        delete player.tree; delete player.skillPoints;
+        migrationToast = '🔄 อัปเดตระบบใหม่: สกิลแบบกดใช้ถูกแทนที่ด้วย Passive ของอาวุธ' + (refund > 0 ? ` • คืนแต้ม ${refund} เป็นแต้มสเตตัส` : '');
+    }
     function ensureProgress() {
-        if (!player.tree) { player.tree = {}; player.skillPoints = player.lv; }
-        if (player.skillPoints == null) player.skillPoints = 0;
+        migratePlayerV24();
+        if (migrationToast) { showToast(migrationToast, 'text-sky-300'); migrationToast = null; }
         if (!player.mats) player.mats = {};
         if (!player.maxFloor) player.maxFloor = ngPlus > 0 ? 5 : floor;
         player.maxFloor = Math.max(player.maxFloor, rematch ? 1 : floor);
         if (!player.cds) player.cds = {};
         if (!(player.stamina >= 0)) player.stamina = maxStamina();
-        ['staminaDelay', 'parryTimer', 'parryCd', 'shieldTimer'].forEach(k => { if (!(player[k] > 0)) player[k] = 0; });
+        ['staminaDelay', 'parryTimer', 'parryCd', 'shieldTimer', 'riposteBuff'].forEach(k => { if (!(player[k] > 0)) player[k] = 0; });
     }
-    const tl = id => (player.tree && player.tree[id]) || 0;
-    const maxStamina = () => 100 + tl('endurance') * 15;
+    const maxStamina = () => 100 + (player.lv - 1) * 3;
     function spendStamina(n) {
         if (player.stamina < 1) {
             if (!player.noStamMsg || performance.now() - player.noStamMsg > 900) {
@@ -1305,14 +1434,19 @@
 
     function performParry() {
         if (gameState !== 'playing' || gamePaused() || player.parryCd > 0 || !spendStamina(15)) return;
-        player.parryTimer = 0.22 + tl('parry') * 0.03;
-        player.parryCd = 0.75;
+        player.parryTimer = 0.3;
+        player.parryCd = wearing('c_lord_crown') ? 0.55 : 0.75;
         AudioEngine.playTone('triangle', 600, 900, 0.09, 0.07);
     }
     function parrySuccess(src) {
         player.parryTimer = 0; player.parryCd = 0.2;
         player.invulnTimer = 0.7;
         player.stamina = Math.min(maxStamina(), player.stamina + 30);
+        if (wp('sword', 30)) {
+            player.riposteBuff = 4;
+            player.stamina = Math.min(maxStamina(), player.stamina + 20);
+            spawnText(player.x, player.y - 70, '⚔️ ฟันสวนกลับพร้อม!', '#fb923c', 16);
+        }
         hitstopTimer = 0.12; screenShake = 12;
         AudioEngine.playTone('square', 1500, 500, 0.25, 0.12);
         spawnText(player.x, player.y - 45, 'PARRY!', '#fde047', 28);
@@ -1326,48 +1460,49 @@
         }
     }
 
-    const SKILLS = [
-        { id: 'whirl', key: '1', icon: '🌪️', name: 'พายุดาบ', cd: 6, desc: l => `หมุนฟันรอบตัว ดาเมจ ${Math.round((1.8 + l * 0.4) * 100)}%` },
-        { id: 'shield', key: '2', icon: '🛡️', name: 'โล่เงา', cd: 14, desc: l => `กันดาเมจทั้งหมด ${(1.6 + l * 0.35).toFixed(1)} วินาที` },
-        { id: 'meteor', key: '3', icon: '☄️', name: 'อุกกาบาต', cd: 10, desc: l => `ถล่มจุดที่เล็ง ดาเมจ ${Math.round((2.5 + l * 0.6) * 100)}%` }
-    ];
-    const TREE = [
-        { title: '⚔️ สายนักรบ', nodes: [
-            { id: 'whirl', icon: '🌪️', name: 'พายุดาบ (ปุ่ม 1)', desc: 'หมุนฟันศัตรูรอบตัว ทุกเลเวลดาเมจ +40%' },
-            { id: 'endurance', icon: '💪', name: 'ความทรหด', desc: 'Max Stamina +15 ต่อเลเวล', req: 'whirl' } ] },
-        { title: '🛡️ สายผู้พิทักษ์', nodes: [
-            { id: 'shield', icon: '🛡️', name: 'โล่เงา (ปุ่ม 2)', desc: 'เป็นอมตะชั่วคราว ทุกเลเวลนานขึ้น 0.35 วิ' },
-            { id: 'parry', icon: '🤺', name: 'เชี่ยวชาญ Parry', desc: 'จังหวะ Parry กว้างขึ้น 0.03 วิ ต่อเลเวล', req: 'shield' } ] },
-        { title: '🔥 สายจอมเวท', nodes: [
-            { id: 'meteor', icon: '☄️', name: 'อุกกาบาต (ปุ่ม 3)', desc: 'ระเบิดวงกว้างตรงจุดที่เล็ง ทุกเลเวลดาเมจ +60%' },
-            { id: 'focus', icon: '🧠', name: 'สมาธิ', desc: 'คูลดาวน์ทุกสกิล -6% ต่อเลเวล', req: 'meteor' } ] }
-    ];
-
-    function useSkill(id) {
-        if (gameState !== 'playing' || gamePaused()) return;
-        const sk = SKILLS.find(s => s.id === id), l = tl(id);
-        if (!l) { showToast('ยังไม่ได้ปลดล็อกสกิลนี้ (กด T เปิด Skill Tree)', 'text-zinc-300'); return; }
-        if (player.cds[id] > 0) return;
-        player.cds[id] = sk.cd * (1 - tl('focus') * 0.06) * (wearing('c_lord_crown') ? 0.8 : 1);
-        const power = getPlayerAtk() * (wearing('c_night_staff') ? 1.35 : 1);
-        spawnText(player.x, player.y - 48, `${sk.icon} ${sk.name}!`, '#7dd3fc', 19);
-        if (id === 'whirl') {
-            AudioEngine.swing(); screenShake = 9;
-            slashEffects.push({ x: player.x, y: player.y, angle: 0, radius: 150, arc: Math.PI * 2, life: 0.45, maxLife: 0.45, colors: ['#fff', '#38bdf8'], isHeavy: true, type: 'arc' });
-            [...enemies].forEach(e => {
-                if (e.isBoss && e.jumping && e.jumpPhase === 'hover') return;
-                if (enemies.includes(e) && Math.hypot(e.x - player.x, e.y - player.y) < 165 + e.radius)
-                    damageEnemy(e, Math.round(power * (1.8 + l * 0.4)), Math.atan2(e.y - player.y, e.x - player.x), false, true);
-            });
-        } else if (id === 'shield') {
-            player.shieldTimer = 1.6 + l * 0.35;
-            AudioEngine.potion();
-        } else {
-            let tx = mouse.worldX, ty = mouse.worldY;
-            const d = Math.hypot(tx - player.x, ty - player.y);
-            if (d > 480) { tx = player.x + (tx - player.x) * 480 / d; ty = player.y + (ty - player.y) * 480 / d; }
-            playerMeteors.push({ x: tx, y: ty, t: 0.65, dmg: Math.round(power * (2.5 + l * 0.6)) });
-        }
+    // ===================== Weapon Skills (Passive) =====================
+    // ระดับอาวุธเก็บแยกตามประเภท (weaponBase) อาวุธคราฟต์ใช้เลเวลร่วมกับประเภทเดียวกัน
+    const WEAPON_MAX_LV = 50;
+    const WEAPON_CLASSES = {
+        sword: { name: 'ดาบ', icon: '🗡️', passives: [
+            { lv: 10, name: 'จังหวะสังหาร', desc: 'คอมโบจังหวะที่ 3 ดาเมจ +30%' },
+            { lv: 30, name: 'ฟันสวนกลับ', desc: 'Parry สำเร็จ → การโจมตีครั้งถัดไปภายใน 4 วิ ดาเมจ x2 และฟื้น Stamina +20' },
+            { lv: 50, name: 'คลื่นดาบ', desc: 'ทุก 5 ครั้งที่ฟันโดน ปล่อยคลื่นดาบรอบตัว ดาเมจ 220%' } ] },
+        greatsword: { name: 'ดาบใหญ่', icon: '⚔️', passives: [
+            { lv: 10, name: 'ร่างเหล็ก', desc: 'ขณะฟันและช่วงหลังฟัน ลดดาเมจที่ได้รับ 35%' },
+            { lv: 30, name: 'ผู้พิพากษา', desc: 'ดาเมจ +50% ต่อศัตรูที่เลือดต่ำกว่า 35%' },
+            { lv: 50, name: 'คลื่นกระแทก', desc: 'ทุกครั้งที่ฟันโดน เกิดคลื่นกระแทกรอบตัว ดาเมจ 80%' } ] },
+        bow: { name: 'ธนู', icon: '🏹', passives: [
+            { lv: 10, name: 'ลูกศรทะลวง', desc: 'ลูกธนูทะลุศัตรูได้ 1 ตัว' },
+            { lv: 30, name: 'สายตานักล่า', desc: 'ยิงเป้าหมายที่อยู่ไกลเกิน 280 หน่วย ดาเมจ +35%' },
+            { lv: 50, name: 'ห่าฝนธนู', desc: 'ทุกนัดที่ 5 ยิงเพิ่มอีก 2 ดอก (ดาเมจ 80%)' } ] },
+        staff: { name: 'ไม้เท้า', icon: '🪄', passives: [
+            { lv: 10, name: 'เปลวไหม้', desc: 'ลูกไฟทำให้ศัตรูติดไหม้ 3 วิ (ดาเมจ 25% ทุก 0.5 วิ)' },
+            { lv: 30, name: 'เวทขยาย', desc: 'ระเบิดลูกไฟกว้างขึ้น +40%' },
+            { lv: 50, name: 'อุกกาบาตเรียกฟ้า', desc: 'ทุกครั้งที่ร่ายครบ 6 ครั้ง อุกกาบาตตกที่จุดเล็ง ดาเมจ 250%' } ] }
+    };
+    function wLv(base) {
+        if (base === undefined) base = weaponBase();
+        return (base && player.weaponLevels && player.weaponLevels[base]) || 0;
+    }
+    function wp(base, lv) { return weaponBase() === base && wLv(base) >= lv; }
+    function weaponCost(lv) { return 40 + lv * 10 + Math.floor(lv * lv * 0.15); }
+    function weaponUpgradeHint() {
+        const c = WEAPON_CLASSES[weaponBase()];
+        if (!c) return 'สวมอาวุธก่อนจึงจะตีบวกได้';
+        const lv = wLv(), nxt = c.passives.find(p => p.lv > lv);
+        return 'ATK +3 ต่อเลเวล • ' + (nxt ? `สกิลถัดไปที่ Lv.${nxt.lv}: ${nxt.name}` : 'ปลดล็อกสกิลครบแล้ว');
+    }
+    function weaponShockwave(radius, mult, color, label) {
+        slashEffects.push({ x: player.x, y: player.y, angle: 0, radius, arc: Math.PI * 2, life: 0.4, maxLife: 0.4, colors: ['#fff', color], isHeavy: true, type: 'arc' });
+        shockwaves.push({ x: player.x, y: player.y, radius: 20, maxRadius: radius, color, life: 0.35, maxLife: 0.35 });
+        if (label) spawnText(player.x, player.y - 48, label, color, 18);
+        const dmg = Math.round(getPlayerAtk() * mult);
+        [...enemies].forEach(e => {
+            if (e.isBoss && e.jumping && e.jumpPhase === 'hover') return;
+            if (enemies.includes(e) && Math.hypot(e.x - player.x, e.y - player.y) < radius + e.radius)
+                damageEnemy(e, dmg, Math.atan2(e.y - player.y, e.x - player.x), false, true);
+        });
     }
 
     function updateSystems(dt) {
@@ -1377,10 +1512,29 @@
             if (gd < gr) { if (!lobbyGate.inside) { lobbyGate.inside = true; toggleSys('gateModal'); } }
             else if (gd > gr + 30) lobbyGate.inside = false;
         }
+        if (wavePhase === 'lobby' && lobbyLevi) {
+            lobbyLevi.pulse += dt * 4;
+            const ld = Math.hypot(player.x - lobbyLevi.x, player.y - lobbyLevi.y), lr = lobbyLevi.radius + player.radius;
+            if (ld < lr) {
+                if (!lobbyLevi.inside) {
+                    lobbyLevi.inside = true;
+                    if (leviOpen()) toggleSys('leviModal');
+                    else showToast('🔒 ประตูถูกผนึกไว้... ปราบจอมมารอัศวินทมิฬที่ชั้น 5 เพื่อปลดผนึก', 'text-rose-300');
+                }
+            } else if (ld > lr + 30) lobbyLevi.inside = false;
+        }
         if (player.staminaDelay > 0) player.staminaDelay -= dt;
-        else player.stamina = Math.min(maxStamina(), player.stamina + 40 * (wearing('c_magma_armor') ? 1.4 : 1) * dt);
-        ['parryTimer', 'parryCd', 'shieldTimer'].forEach(k => { if (player[k] > 0) player[k] = Math.max(0, player[k] - dt); });
-        for (const k in player.cds) if (player.cds[k] > 0) player.cds[k] = Math.max(0, player.cds[k] - dt);
+        else player.stamina = Math.min(maxStamina(), player.stamina + 40 * (wearing('c_magma_armor') ? 1.4 : 1) * (wearing('c_lord_crown') ? 1.25 : 1) * dt);
+        ['parryTimer', 'parryCd', 'shieldTimer', 'riposteBuff'].forEach(k => { if (player[k] > 0) player[k] = Math.max(0, player[k] - dt); });
+        [...enemies].forEach(e => {
+            if (!(e.burnT > 0)) return;
+            e.burnT -= dt; e.burnTick = (e.burnTick || 0) - dt;
+            if (e.burnTick <= 0 && enemies.includes(e)) {
+                e.burnTick = 0.5;
+                spawnParticles(e.x, e.y, '#fb923c', 4, 70);
+                damageEnemy(e, Math.max(1, Math.round(getPlayerAtk() * 0.25)), 0, false, false, true);
+            }
+        });
         for (let i = playerMeteors.length - 1; i >= 0; i--) {
             const m = playerMeteors[i];
             m.t -= dt;
@@ -1444,9 +1598,8 @@
       @media (orientation:landscape){body.touch #skillBar{right:auto;left:50%;bottom:46px;transform:translateX(-50%)}}
       @media (orientation:portrait){body.touch #sysBtns{flex-wrap:wrap;justify-content:center;left:auto;right:8px;transform:none;bottom:320px;max-width:230px}}
     </style>
-    <div id="skillBar" class="hidden">${SKILLS.map(s => `<div class="skSlot" data-skill="${s.id}"><b>${s.key}</b>${s.icon}<i></i></div>`).join('')}</div>
     <div id="sysBtns" class="hidden">
-      <button class="btn-fantasy" id="btnTree">🌳 Skill Tree [T] <span id="spBadge"></span></button>
+      <button class="btn-fantasy" id="btnTree">🗡️ ทักษะอาวุธ [T]</button>
       <button class="btn-fantasy" id="btnMusic"></button>
       <button class="btn-fantasy" id="btnTouch"></button>
     </div>
@@ -1457,9 +1610,12 @@
       <div class="tb" data-act="parry" style="right:106px;bottom:160px;width:66px;height:66px;font-size:27px">🤺</div>
       <div class="tb" data-act="interact" style="right:28px;bottom:184px;width:54px;height:54px;font-size:16px">E</div>
     </div>
-    <div id="treeModal" class="sysModal hidden"><div class="sysBox"><div class="sysHead"><span>🌳 Skill Tree</span><button data-close>✕</button></div><div id="treeBody"></div></div></div>
+    <div id="treeModal" class="sysModal hidden"><div class="sysBox"><div class="sysHead"><span>🗡️ ทักษะอาวุธ (Passive)</span><button data-close>✕</button></div><div id="treeBody"></div></div></div>
     <div id="forgeModal" class="sysModal hidden"><div class="sysBox"><div class="sysHead"><span>⚒️ โต๊ะ Craft</span><button data-close>✕</button></div><div id="forgeBody"></div></div></div>
-    <div id="gateModal" class="sysModal hidden"><div class="sysBox"><div class="sysHead"><span>🌀 ประตูมิติ • ท้าบอสซ้ำ</span><button data-close>✕</button></div><div id="gateBody"></div></div></div>`;
+    <div id="gateModal" class="sysModal hidden"><div class="sysBox"><div class="sysHead"><span>🌀 ประตูมิติ • ท้าบอสซ้ำ</span><button data-close>✕</button></div><div id="gateBody"></div></div></div>
+    <div id="dwarfModal" class="sysModal hidden"><div class="sysBox" style="max-width:560px"><div class="sysHead"><span>🔨 บอร์ริน • ช่างตีเหล็กคนแคระ</span><button data-close>✕</button></div><div id="dwarfBody"></div></div></div>
+    <div id="anvilModal" class="sysModal hidden"><div class="sysBox" style="max-width:560px"><div class="sysHead"><span>⚒️ ทั่งตีบวก</span><button data-close>✕</button></div><div id="anvilBody"></div></div></div>
+    <div id="leviModal" class="sysModal hidden"><div class="sysBox" style="max-width:520px"><div class="sysHead"><span>🌊 ประตูเลวีอาธาน • บอสลับ</span><button data-close>✕</button></div><div id="leviBody"></div></div></div>`;
     document.body.appendChild(ui);
     const $id = id => document.getElementById(id);
     const stamRow = document.createElement('div');
@@ -1467,17 +1623,108 @@
     stamRow.innerHTML = '<div class="flex justify-between text-[10px] mb-0.5"><span style="color:#fde047">Stamina</span><span id="hudStamText"></span></div><div class="bar-bg h-2 rounded-full w-full"><div id="hudStamBar" style="height:100%;background:linear-gradient(90deg,#65a30d,#facc15)"></div></div>';
     $id('hudExpBar').parentElement.parentElement.after(stamRow);
 
-    const gamePaused = () => !$id('treeModal').classList.contains('hidden') || !$id('forgeModal').classList.contains('hidden') || !$id('gateModal').classList.contains('hidden');
+    // ===================== Leviathan bite QTE (mash to hold the jaws off) =====================
+    let qte = null;
+    const qteEl = document.createElement('div');
+    qteEl.id = 'qteOverlay';
+    qteEl.style.cssText = 'position:fixed;inset:0;z-index:30;pointer-events:none;display:none;background:radial-gradient(ellipse at center,rgba(127,29,29,0) 30%,rgba(127,29,29,0.6) 100%);font-family:inherit';
+    qteEl.innerHTML = `<style>@keyframes qtePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes qteShake{0%{transform:translate(0,0)}25%{transform:translate(-4px,3px)}50%{transform:translate(4px,-3px)}75%{transform:translate(-3px,-4px)}100%{transform:translate(0,0)}}</style>
+        <div style="position:absolute;left:50%;top:14%;transform:translateX(-50%);text-align:center;width:92vw">
+            <div id="qteTitle" style="font-size:clamp(34px,7vw,74px);font-weight:900;color:#fecaca;text-shadow:0 0 26px #ef4444,0 4px 0 #450a0a;letter-spacing:2px;animation:qtePulse .35s infinite">กดรัวๆ!!</div>
+            <div id="qteSub" style="color:#fde68a;font-size:clamp(14px,2.4vw,22px);font-weight:700;margin-top:4px;text-shadow:0 2px 6px #000">เลวีอาธานงับอยู่! ดันขากรรไกรออกไป!</div>
+        </div>
+        <div style="position:absolute;left:50%;bottom:20%;transform:translateX(-50%);width:min(580px,88vw);text-align:center">
+            <div style="height:30px;border-radius:16px;background:rgba(0,0,0,.7);border:3px solid #fecaca;overflow:hidden;box-shadow:0 0 22px rgba(239,68,68,.6)"><div id="qteBar" style="height:100%;width:33%;background:#ef4444"></div></div>
+            <div id="qteHint" style="margin-top:10px;color:#fff;font-weight:800;font-size:clamp(14px,2.2vw,20px);text-shadow:0 2px 6px #000;animation:qtePulse .5s infinite">กดปุ่มใดก็ได้รัวๆ / คลิกรัว / แตะหน้าจอรัว</div>
+            <div id="qteTime" style="margin-top:4px;color:#fecaca;font-size:14px;font-weight:700"></div>
+        </div>`;
+    document.body.appendChild(qteEl);
+    const qteBar = qteEl.querySelector('#qteBar'), qteSub = qteEl.querySelector('#qteSub'), qteTime = qteEl.querySelector('#qteTime');
+    function startQte(boss) {
+        if (qte || gameState !== 'playing') return false;
+        qte = { t: 0, prog: 33, boss, rate: boss.p2 ? 41 : 33, gain: 8.5, limit: 5, grace: 0.3 };
+        boss.qteBite = true; boss.leviTele = null;
+        qteEl.style.display = 'block';
+        screenShake = 16;
+        AudioEngine.playTone('sawtooth', 140, 50, 0.5, 0.22);
+        spawnText(player.x, player.y - 52, 'ถูกงับ!', '#fecaca', 28);
+        return true;
+    }
+    function endQte() {
+        if (qte && qte.boss) qte.boss.qteBite = false;
+        qte = null; qteEl.style.display = 'none';
+    }
+    function qteMash() {
+        if (!qte) return;
+        qte.prog += qte.gain;
+        if (qte.prog >= 100) qte.win = true;
+        AudioEngine.playTone('square', 420 + qte.prog * 5, 260, 0.06, 0.07);
+        qteEl.firstElementChild.nextElementSibling.style.animation = 'none';
+        void qteEl.offsetWidth;
+        qteEl.firstElementChild.nextElementSibling.style.animation = 'qteShake .12s';
+    }
+    function killPlayerNow(msg) {
+        if (!player || gameState !== 'playing') return;
+        player.hp = 0;
+        spawnText(player.x, player.y - 40, msg, '#f43f5e', 26);
+        spawnParticles(player.x, player.y, '#f43f5e', 30, 260);
+        hideBossCountdown();
+        gameState = 'gameover';
+        document.getElementById('goFloor').textContent = floor;
+        document.getElementById('goLv').textContent = player.lv;
+        startDeathFx();
+        saveGame();
+        updateHud();
+    }
+    function updateQte(dt) {
+        if (!qte) return;
+        if (gameState !== 'playing' || !player) { endQte(); return; }
+        const b = qte.boss;
+        qte.t += dt;
+        if (qte.t > qte.grace && !qte.win) qte.prog -= qte.rate * dt;
+        screenShake = Math.max(screenShake, 5);
+        if (enemies.includes(b)) { b.scaleX = 1.2 + 0.06 * Math.sin(qte.t * 50); b.scaleY = 0.88; }
+        const pct = Math.max(0, Math.min(100, qte.prog));
+        qteBar.style.width = pct + '%';
+        qteBar.style.background = `hsl(${pct * 1.25},85%,50%)`;
+        qteSub.textContent = pct < 30 ? 'จะโดนกัดแล้ว! รีบกด!!' : 'เลวีอาธานงับอยู่! ดันขากรรไกรออกไป!';
+        qteTime.textContent = 'เหลือเวลา ' + Math.max(0, qte.limit - qte.t).toFixed(1) + ' วิ';
+        if (qte.win || qte.prog >= 100) {
+            endQte();
+            b.ramQte = true; b.ramStop = true;
+            if (b.ramRush) b.ramRush.t = 0;
+            const a = b.ramA || 0, q = toArena(clampX(b.x - Math.cos(a) * 170), clampY(b.y - Math.sin(a) * 170), b.radius);
+            b.x = q.x; b.y = q.y;
+            player.invulnTimer = 1.2; hitstopTimer = 0.15; screenShake = 14;
+            shockwaves.push({ x: player.x, y: player.y, radius: 20, maxRadius: 260, color: '#fde047', life: 0.5, maxLife: 0.5 });
+            spawnParticles(player.x, player.y, '#fde047', 30, 300);
+            spawnText(player.x, player.y - 52, 'ดันออกไปได้!', '#fde047', 28);
+            AudioEngine.playTone('square', 500, 1500, 0.3, 0.14);
+        } else if (qte.prog <= 0 || qte.t >= qte.limit) {
+            endQte();
+            killPlayerNow('ถูกเลวีอาธานงับ!');
+        }
+    }
+    window.addEventListener('keydown', e => {
+        if (!qte) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (!e.repeat) qteMash();
+    }, true);
+    window.addEventListener('pointerdown', () => { if (qte) qteMash(); }, true);
+
+    const gamePaused = () => qte !== null || !$id('treeModal').classList.contains('hidden') || !$id('forgeModal').classList.contains('hidden') || !$id('gateModal').classList.contains('hidden') || !$id('dwarfModal').classList.contains('hidden') || !$id('anvilModal').classList.contains('hidden') || !$id('leviModal').classList.contains('hidden');
 
     function renderTree() {
-        $id('treeBody').innerHTML = `<div style="text-align:center;font-size:13px">แต้มสกิล: <b style="color:#fbbf24;font-size:20px">${player.skillPoints}</b><small style="display:block;color:#a1a1aa">ได้ 1 แต้มทุกเลเวลอัป • สกิลขั้นล่างต้องอัปสกิลแม่ถึง Lv.2 ก่อน</small></div>` +
-          TREE.map(b => `<h4>${b.title}</h4>` + b.nodes.map(n => {
-            const l = tl(n.id), lock = n.req && tl(n.req) < 2;
-            return `<div class="sysCard" style="${n.req ? 'margin-left:26px;' : ''}${lock ? 'opacity:.45' : ''}"><span style="font-size:26px">${lock ? '🔒' : n.icon}</span>
-              <div class="g"><b>${n.name}</b> <span style="color:#fbbf24">${'●'.repeat(l)}${'○'.repeat(5 - l)}</span><small>${n.desc}</small></div>
-              <button class="btn-fantasy" data-node="${n.id}" ${(lock || l >= 5 || player.skillPoints < 1) ? 'disabled' : ''}>${l >= 5 ? 'MAX' : l ? 'อัป (1)' : 'ปลดล็อก (1)'}</button></div>`;
-          }).join('')).join('') +
-          `<div style="text-align:center;margin-top:10px"><button class="btn-fantasy sysBtn" data-reset>↺ รีเซ็ตแต้มทั้งหมด (ฟรี)</button></div>`;
+        const cur = weaponBase();
+        $id('treeBody').innerHTML = `<div style="text-align:center;font-size:12px;color:#a1a1aa;line-height:1.6">สกิลทั้งหมดเป็น Passive ทำงานอัตโนมัติเมื่อสวมอาวุธประเภทนั้น<br>ตีบวกอาวุธกับบอร์รินช่างตีเหล็กที่ Lobby (E) เพื่อเพิ่มเลเวล • ปลดล็อกที่ Lv.10 / 30 / 50<br>เลเวลผูกกับประเภทอาวุธ อาวุธคราฟต์ใช้เลเวลร่วมกับประเภทเดียวกัน</div>` +
+          Object.entries(WEAPON_CLASSES).map(([base, c]) => {
+            const lv = wLv(base);
+            return `<h4>${c.icon} ${c.name} <span style="color:#fbbf24">Lv.${lv}/${WEAPON_MAX_LV}</span>${base === cur ? ' <span style="color:#4ade80;font-size:11px">(กำลังใช้)</span>' : ''}</h4>` +
+              c.passives.map(p => {
+                const ok = lv >= p.lv;
+                return `<div class="sysCard" style="${ok ? '' : 'opacity:.5'}"><span style="font-size:22px">${ok ? '✨' : '🔒'}</span><div class="g"><b>${p.name}</b> <span style="color:#fbbf24;font-size:11px">Lv.${p.lv}</span><small>${p.desc}</small></div></div>`;
+              }).join('');
+          }).join('');
     }
     function renderForge() {
         const items = [...EQUIPMENT_CATALOG.weapons, ...EQUIPMENT_CATALOG.armor];
@@ -1500,31 +1747,265 @@
             const open = f <= player.maxFloor;
             return `<div class="sysCard"><span style="font-size:24px">${MATERIALS[f].icon}</span><div class="g"><b>${BOSS_NAMES[f]}</b><small>ดรอป: ${MATERIALS[f].name}${open ? '' : ' • ต้องไปให้ถึงชั้น ' + f + ' ก่อน'}</small></div>
               <button class="btn-fantasy" data-hunt="${f}" ${open && inLobby ? '' : 'disabled'}>${open ? 'ท้าสู้' : '🔒'}</button></div>`;
-          }).join('');
+          }).join('') + `<div style="margin-top:10px;font-size:12px;color:#a1a1aa">${leviOpen() ? '🌊 บอสลับ <b style="color:#67e8f9">เลวีอาธาน</b> อยู่ที่ประตูสีฟ้า (ขวาบนของ Lobby)' : '🔒 มีประตูผนึกลึกลับอีกบานที่ขวาบนของ Lobby... ปราบบอสชั้น 5 เพื่อปลดผนึก'}</div>`;
+    }
+    function renderLevi() {
+        const inLobby = wavePhase === 'lobby', m = MATERIALS[6];
+        $id('leviBody').innerHTML = `<div class="sysCard"><span style="font-size:40px">🌊</span><div class="g"><b style="font-size:16px;color:#67e8f9">${BOSS_NAMES[6]}</b><small>บอสลับสุดท้าย • ดรอป: ${m.icon} ${m.name} x3</small></div></div>
+          <div class="sysCard" style="border:1px solid rgba(248,113,113,.35)"><span style="font-size:26px">⚠️</span><div class="g"><small style="color:#fca5a5;font-size:12px;line-height:1.7">เมื่อมันพุ่งมางับ ต้องกดปุ่มรัวๆ (คลิกรัว / แตะรัว) เพื่อดันขากรรไกรออก ไม่งั้นจะถูกกลืนทันที เตรียมยาและอุปกรณ์ให้พร้อมก่อนลงไป</small></div></div>
+          <div style="display:flex;gap:8px;margin-top:10px"><button class="btn-fantasy" style="flex:1;padding:10px;border-radius:10px;font-weight:700;color:#67e8f9;cursor:pointer" data-hunt="6" ${inLobby ? '' : 'disabled'}>🌊 ท้าสู้เลวีอาธาน</button><button class="btn-fantasy" style="flex:1;padding:10px;border-radius:10px;color:#d4d4d8;cursor:pointer" data-close>ยังก่อน</button></div>`;
     }
     function toggleSys(id) {
         if (!player || gameState !== 'playing') return;
         const el = $id(id), open = el.classList.contains('hidden');
-        ['treeModal', 'forgeModal', 'gateModal', 'statsModal', 'shopModal', 'gearShopModal'].forEach(m => $id(m).classList.add('hidden'));
-        if (open) { ensureProgress(); (id === 'treeModal' ? renderTree : id === 'gateModal' ? renderGate : renderForge)(); el.classList.remove('hidden'); keys = {}; mouse.down = false; }
+        ['treeModal', 'forgeModal', 'gateModal', 'dwarfModal', 'anvilModal', 'leviModal', 'statsModal', 'shopModal', 'gearShopModal'].forEach(m => $id(m).classList.add('hidden'));
+        if (open) {
+            ensureProgress();
+            ({ treeModal: renderTree, gateModal: renderGate, forgeModal: renderForge, dwarfModal: dwarfOpen, anvilModal: renderAnvil, leviModal: renderLevi })[id]();
+            el.classList.remove('hidden'); keys = {}; mouse.down = false;
+        }
     }
     $id('btnTree').onclick = () => toggleSys('treeModal');
+
+    // ===================== Dwarf blacksmith NPC (บอร์ริน) : dialogue + drag & drop upgrade =====================
+    {
+        const st = document.createElement('style');
+        st.textContent = `
+      .dwWrap{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+      .dwFace{width:78px;flex-shrink:0;text-align:center;font-size:54px;line-height:1;padding:10px 4px 6px;border-radius:14px;background:radial-gradient(circle at 50% 35%,#7c2d12,#1c0a04);border:1px solid #8a6d3b}
+      .dwFace small{display:block;font-size:11px;color:#fdba74;margin-top:4px}
+      .dwBubble{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(251,191,36,.25);border-radius:14px;padding:10px 12px}
+      .dwName{font-weight:700;color:#fdba74;font-size:13px}.dwName span{color:#a1a1aa;font-weight:400;font-size:11px;margin-left:6px}
+      .dwText{margin-top:6px;font-size:14px;line-height:1.7;color:#f4f4f5;min-height:96px;cursor:pointer}
+      .dwChoices{display:flex;flex-direction:column;gap:6px}
+      .dwChoices button{padding:9px 12px;border-radius:10px;font-size:13px;text-align:left;color:#fde68a;cursor:pointer}
+      .anvSlot{margin:10px 0;border:2px dashed #8a6d3b;border-radius:16px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 50% 100%,rgba(251,146,60,.18),rgba(0,0,0,.35));text-align:center;transition:transform .15s,border-color .15s}
+      .anvSlot.over{border-color:#fde047;background:radial-gradient(circle at 50% 60%,rgba(253,224,71,.28),rgba(0,0,0,.35));transform:scale(1.02)}
+      .anvSlot.flash{animation:anvFlash .7s}
+      @keyframes anvFlash{0%{box-shadow:0 0 0 rgba(253,224,71,0)}30%{box-shadow:0 0 40px 10px rgba(253,224,71,.85);transform:scale(1.04)}100%{box-shadow:0 0 0 rgba(253,224,71,0)}}
+      .anvIcon{font-size:56px;line-height:1}.anvName{font-weight:700;color:#fde68a;margin-top:4px}
+      .anvLv{font-size:18px;font-weight:700;color:#fff;margin-top:2px}.anvLv span{color:#a1a1aa}.anvLv b{color:#4ade80}
+      .anvHint{color:#a1a1aa;font-size:13px;line-height:1.7}.anvHint small{font-size:11px}
+      .anvInfo{font-size:12px;color:#d4d4d8;line-height:1.7;text-align:center;margin-bottom:8px}
+      .anvGo{width:100%;padding:11px;border-radius:12px;font-weight:700;font-size:15px;color:#fde68a;cursor:pointer}
+      .anvGo:disabled{opacity:.45;cursor:not-allowed}
+      .anvRow{display:flex;gap:8px;margin-top:8px}.anvRow button{flex:1;padding:8px;border-radius:10px;font-size:12px;color:#d4d4d8;cursor:pointer}
+      .anvGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+      .anvItem{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;text-align:center;padding:8px 4px 6px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+      .anvItem:hover{border-color:#fbbf24}.anvItem.sel{border-color:#4ade80;background:rgba(74,222,128,.1)}.anvItem.drag{opacity:.35}
+      .anvItem .ic{font-size:30px;display:block;line-height:1.1;pointer-events:none}
+      .anvItem b{position:absolute;top:3px;right:5px;font-size:11px;color:#4ade80;pointer-events:none}
+      .anvItem i{position:absolute;top:3px;left:5px;font-size:9px;color:#7dd3fc;font-style:normal;pointer-events:none}
+      .anvItem small{display:block;font-size:10px;color:#a1a1aa;margin-top:2px;pointer-events:none;line-height:1.2}
+      .anvGhost{position:fixed;z-index:9999;pointer-events:none;font-size:46px;transform:translate(-50%,-50%) scale(1.1);filter:drop-shadow(0 6px 8px rgba(0,0,0,.7))}
+        `;
+        document.head.appendChild(st);
+    }
+
+    let dwarfTimer = null, dwarfSt = { pages: null, i: 0, greet: '' }, anvilItem = null, anvilFlash = 0;
+
+    // ---- เนื้อเรื่อง/บทสนทนาของบอร์รินอยู่ที่นี่ แก้ข้อความได้ตามต้องการ ----
+    const DWARF_GREETINGS = [
+        'ฮึ่ม! มีเรื่องอะไรให้ช่างแก่คนนี้ช่วยล่ะ นักรบเงา?',
+        'เสียงเหล็กกระทบกันฟังไม่เบื่อเลยนะ... เอาล่ะ จะคุยหรือจะตีบวก?',
+        'กลับมาจากข้างล่างทั้งตัวเลยเหรอ? ดี ดี! ว่าไง มีอะไรให้ข้าช่วย?'
+    ];
+    const DWARF_BOSS_LORE = {
+        1: 'ราชาสไลม์ยักษ์ — ตัวเหนียวหนึบที่กลืนแร่เหล็กในเหมืองข้าไปทั้งกอง แต่แกนเมือกของมันเอามาทำรองเท้าได้ดีนักล่ะ',
+        2: 'ขุนพลโครงกระดูก — เมื่อก่อนเป็นหัวหน้าทหารยามของเหมือง ตายไปแล้วก็ยังไม่ยอมวางดาบ เศษกระดูกของมันแกร่งกว่าเหล็กบางชนิดเสียอีก',
+        3: 'แมงมุมพิษเงามืด — ทำรังอยู่เหนือซากอุโมงค์เก่า ระวังบึงพิษที่มันทิ้งไว้ให้ดี เขี้ยวของมันมีพิษที่ล้างไม่ออกเลย',
+        4: 'โกเลมหินลาวา — มันคือเตาหลอมใหญ่ของข้าที่ถูกเงามืดปลุกให้ลุกขึ้นมาเดินได้! หัวใจลาวาในอกมันคือไฟของตระกูลข้านั่นแหละ',
+        5: 'จอมมารอัศวินทมิฬ — ผู้ครองเงามืดทั้งหมด เกราะของมันฝีมือช่างระดับตำนาน ข้าจำลายแกะสลักนั่นได้... มันเป็นลายของช่างในตระกูลข้า'
+    };
+    function dwarfPages(topic) {
+        const mf = player.maxFloor || 1;
+        if (topic === 't_dungeon') {
+            const p = [
+                'ที่นี่เขาเรียกกันว่า ดันเจี้ยนเงา... เมื่อร้อยปีก่อนมันเป็นเหมืองเก่าแก่ใต้ภูเขา ก่อนที่เงามืดจะกัดกินทุกอย่างจนกลายเป็นหอคอยลึกห้าชั้น',
+                'แต่ละชั้นมีผู้คุมเฝ้าอยู่ ตั้งแต่ราชาสไลม์ในถ้ำชื้นแฉะ ไล่ลึกลงไปจนถึงจอมมารอัศวินทมิฬบนบัลลังก์ชั้นสุดท้าย ยิ่งลึกยิ่งอันตราย',
+                'แปลกอยู่อย่าง พอผู้คุมล้ม เงามืดก็ไม่เคยหายไปจริงๆ ข้าเชื่อว่ามีอะไรบางอย่างอยู่ลึกกว่านั้นอีก... และเศษของผู้คุมก็เป็นวัตถุดิบชั้นเลิศสำหรับช่างอย่างข้า'
+            ];
+            if (typeof leviOpen === 'function' && leviOpen()) p.push('ช่วงนี้ข้าได้ยินเสียงคลื่นดังก้องมาจากใต้พื้นหินด้วยนะ... ประตูสีฟ้าฝั่งขวาบนนั่นเปิดทางไปหาเจ้าสิ่งนั้นแล้วสินะ ระวังตัวให้ดี');
+            return p;
+        }
+        if (topic === 't_boss') {
+            const p = [];
+            for (let f = 1; f <= 5; f++) {
+                if (f <= mf) p.push(DWARF_BOSS_LORE[f]);
+                else { p.push(`ส่วนชั้นที่ ${f} ข้ายังไม่เคยเห็นหน้าเจ้าผู้คุมตัวนั้นเลย ลงไปให้ถึงก่อนแล้วค่อยกลับมาเล่าให้ข้าฟังนะ`); break; }
+            }
+            return p;
+        }
+        if (topic === 't_why') return [
+            'เจ้าถามว่าข้ามาอยู่ที่นี่ทำไมน่ะหรือ? ...ข้าชื่อบอร์ริน แห่งตระกูลเคราเหล็ก เกิดและโตในเหมืองใต้ภูเขาแห่งนี้ ก่อนที่มันจะกลายเป็นดันเจี้ยน',
+            'คืนที่เงามืดผุดขึ้นจากก้นเหมือง ตระกูลข้าก็กระจัดกระจายหนีกันคนละทาง พี่ชายข้า ช่างหลวงประจำเหมือง ยังอยู่ข้างล่างตอนที่ทางเดินถล่มลงมา',
+            'ข้าไม่มีกำลังพอจะสู้กับสิ่งที่อยู่ข้างล่าง แต่ข้ามีฝีมือตีเหล็ก ข้าเลยตั้งเตาไว้ตรงปากทางเข้านี่ ช่วยให้นักรบอย่างเจ้าแข็งแกร่งขึ้นทีละบวก ทีละชั้น',
+            'ถ้าวันหนึ่งเจ้าลงไปถึงก้นหอคอย แล้วเจอค้อนที่มีตราเคราเหล็ก ช่วยเก็บกลับมาให้ข้าด้วยนะ... อ้อ แต่ไม่ได้ตีให้ฟรีหรอก! เหรียญทองข้ายังต้องเอาไปซื้อถ่านนะ ฮะฮะ'
+        ];
+        if (topic === 't_tips') return [
+            'ฟังไว้นะไอ้หนู: การตีบวกอาวุธผูกกับ "ประเภท" ของอาวุธ ตีบวกดาบใหญ่ไปแล้ว ดาบใหญ่ทุกเล่มก็ได้เลเวลนั้นด้วย รวมถึงเล่มที่คราฟต์มาทีหลัง',
+            'พอถึง Lv.10 / 30 / 50 อาวุธจะปลดล็อกสกิล Passive ใหม่ ไปเปิดดูได้ที่ปุ่ม T อาวุธทุกบวกให้ ATK +3',
+            'ส่วนเกราะ ตีบวกแล้วใช้ร่วมกันทุกชิ้น ทั้งหมวก เกราะ รองเท้า ได้ DEF +2 กับ Max HP +15 ต่อบวก เปลี่ยนชุดแล้วก็ไม่เสียบวก',
+            'อยากได้ของเทพๆ ต้องไปล่าวัตถุดิบจากบอสที่ประตูมิติ แล้วเอาไปคราฟต์ที่โต๊ะช่างข้างๆ นั่น'
+        ];
+        return ['...'];
+    }
+    function dwarfOpen() {
+        dwarfSt = { pages: null, i: 0, greet: DWARF_GREETINGS[Math.floor(Math.random() * DWARF_GREETINGS.length)] };
+        dwarfRender();
+    }
+    function dwarfSay(text) {
+        clearInterval(dwarfTimer);
+        const el = $id('dwarfText'); if (!el) return;
+        const chars = Array.from(text), comb = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/;
+        let n = 0;
+        el.textContent = '';
+        dwarfTimer = setInterval(() => {
+            n++; while (n < chars.length && comb.test(chars[n])) n++;
+            el.textContent = chars.slice(0, n).join('');
+            if (n >= chars.length) clearInterval(dwarfTimer);
+        }, 22);
+        el.onclick = () => { clearInterval(dwarfTimer); el.textContent = text; };
+    }
+    function dwarfRender() {
+        const s = dwarfSt;
+        let text, btns;
+        if (!s.pages) {
+            text = s.greet;
+            btns = [['t_dungeon', '🏰 ดันเจี้ยนแห่งนี้คืออะไรกันแน่?'], ['t_boss', '👹 เล่าเรื่องผู้คุมแต่ละชั้นให้ฟังหน่อย'], ['t_why', '🧔 ทำไมท่านถึงมาอยู่ที่นี่?'], ['t_tips', '💡 มีคำแนะนำเรื่องการตีบวกไหม?'], ['upgrade', '⚒️ ขออัปเกรดอุปกรณ์'], ['bye', '👋 ไว้ค่อยคุยกัน']];
+        } else {
+            text = s.pages[s.i];
+            btns = s.i >= s.pages.length - 1 ? [['menu', '◀ ขอถามเรื่องอื่น'], ['upgrade', '⚒️ ขออัปเกรดอุปกรณ์']] : [['next', 'ต่อไป ▶']];
+        }
+        $id('dwarfBody').innerHTML = `<div class="dwWrap"><div class="dwFace">🧔<small>บอร์ริน</small></div><div class="dwBubble"><div class="dwName">บอร์ริน เคราเหล็ก <span>ช่างตีเหล็กคนแคระ</span></div><div id="dwarfText" class="dwText"></div></div></div><div class="dwChoices">${btns.map(([k, l]) => `<button class="btn-fantasy" data-dw="${k}">${l}</button>`).join('')}</div>`;
+        dwarfSay(text);
+    }
+    function dwarfAct(k) {
+        if (k === 'upgrade') { toggleSys('anvilModal'); return; }
+        if (k === 'bye') { clearInterval(dwarfTimer); $id('dwarfModal').classList.add('hidden'); return; }
+        if (k === 'menu') dwarfSt.pages = null;
+        else if (k === 'next') dwarfSt.i++;
+        else { dwarfSt.pages = dwarfPages(k); dwarfSt.i = 0; }
+        dwarfRender();
+    }
+
+    // ---- ทั่งตีบวก ----
+    function anvilInfo(id) {
+        const w = EQUIPMENT_CATALOG.weapons.find(x => x.id === id);
+        if (w) {
+            const base = w.base || w.id, c = WEAPON_CLASSES[base];
+            if (!c) return null;
+            const lv = wLv(base), nxt = c.passives.find(p => p.lv > lv);
+            return { kind: 'weapon', item: w, base, lv, max: WEAPON_MAX_LV, cost: weaponCost(lv), gain: 'ATK +3 ต่อบวก',
+                shared: `ระดับผูกกับประเภท ${c.icon} ${c.name} (ใช้ร่วมกันทุกเล่ม)`,
+                next: nxt ? `สกิลถัดไปที่ Lv.${nxt.lv}: ${nxt.name}` : 'ปลดล็อกสกิลครบแล้ว' };
+        }
+        const a = EQUIPMENT_CATALOG.armor.find(x => x.id === id);
+        if (a) {
+            const lv = player.armorLv || 0;
+            return { kind: 'armor', item: a, lv, max: Infinity, cost: 50 + lv * 35, gain: 'DEF +2 • Max HP +15 ต่อบวก',
+                shared: 'ระดับเกราะใช้ร่วมกันทุกชิ้น (หมวก / เกราะ / รองเท้า)', next: '' };
+        }
+        return null;
+    }
+    function renderAnvil() {
+        const owned = player.ownedItems.filter(id => anvilInfo(id));
+        if (anvilItem && !owned.includes(anvilItem)) anvilItem = null;
+        const inf = anvilItem ? anvilInfo(anvilItem) : null;
+        const worn = id => [player.equippedWeapon, player.equippedHelmet, player.equippedArmor, player.equippedBoots].includes(id);
+        const flash = performance.now() - anvilFlash < 700 ? ' flash' : '';
+        const maxed = inf && inf.lv >= inf.max;
+        const slot = !inf
+            ? `<div class="anvHint">⬇️<br>ลากอุปกรณ์จากกระเป๋ามาวางที่นี่<br><small>(หรือแตะที่อุปกรณ์ก็ได้)</small></div>`
+            : `<div class="anvIcon">${inf.item.icon}</div><div class="anvName">${inf.item.name}</div><div class="anvLv">+${inf.lv} ${maxed ? '<b>MAX</b>' : `<span>➜</span> <b>+${inf.lv + 1}</b>`}</div>`;
+        const info = !inf ? '' : `<div class="anvInfo">${inf.gain}<br><span style="color:#a1a1aa">${inf.shared}</span>${inf.next ? `<br><span style="color:#fbbf24">${inf.next}</span>` : ''}</div>`;
+        const goLabel = !inf ? 'วางอุปกรณ์บนทั่งก่อน' : maxed ? 'MAX' : player.gold < inf.cost ? `เหรียญไม่พอ (${inf.cost}🪙)` : `⚒️ UPGRADE (${inf.cost}🪙)`;
+        const goOff = !inf || maxed || player.gold < inf.cost;
+        const grid = owned.map(id => {
+            const i = anvilInfo(id);
+            return `<div class="anvItem${id === anvilItem ? ' sel' : ''}" data-aid="${id}"><span class="ic">${i.item.icon}</span><b>+${i.lv}</b>${worn(id) ? '<i>สวมอยู่</i>' : ''}<small>${i.item.name}</small></div>`;
+        }).join('');
+        $id('anvilBody').innerHTML = `<div class="dwBubble" style="margin-bottom:8px"><div class="dwText" style="min-height:0;cursor:default;font-size:13px">🧔 "วางของมาเลย ข้าจะตีให้แกร่งขึ้นเอง!"</div></div>
+          <div style="font-size:13px">🪙 <b style="color:#fbbf24">${player.gold}</b></div>
+          <div id="anvSlot" class="anvSlot${flash}">${slot}</div>${info}
+          <button class="btn-fantasy anvGo" data-anv="go" ${goOff ? 'disabled' : ''}>${goLabel}</button>
+          <div class="anvRow"><button class="btn-fantasy" data-anv="talk">💬 กลับไปคุยกับบอร์ริน</button>${inf ? '<button class="btn-fantasy" data-anv="clear">↩ เอาออกจากทั่ง</button>' : ''}</div>
+          <h4>🎒 กระเป๋าอุปกรณ์ <span style="font-size:11px;color:#a1a1aa;font-weight:400">ลากไปวางบนทั่ง</span></h4><div class="anvGrid">${grid}</div>`;
+    }
+    function anvilUpgrade() {
+        const inf = anvilItem && anvilInfo(anvilItem);
+        if (!inf || inf.lv >= inf.max || player.gold < inf.cost) return;
+        player.gold -= inf.cost;
+        if (inf.kind === 'weapon') {
+            if (!player.weaponLevels) player.weaponLevels = {};
+            player.weaponLevels[inf.base] = inf.lv + 1;
+            const c = WEAPON_CLASSES[inf.base], unlocked = c.passives.find(p => p.lv === inf.lv + 1);
+            showToast(unlocked ? `✨ ตีบวก${c.name}เป็น Lv.${inf.lv + 1} ปลดล็อกสกิล: ${unlocked.name}!` : `ตีบวก${c.name}เป็น Lv.${inf.lv + 1}!`, 'text-amber-300');
+            if (unlocked) spawnText(player.x, player.y - 50, `✨ ${unlocked.name}`, '#fbbf24', 20);
+        } else {
+            player.armorLv = (player.armorLv || 0) + 1;
+            recalcPlayerStats(true);
+            showToast(`ตีบวกเกราะเป็น Lv.${player.armorLv}!`, 'text-sky-300');
+        }
+        AudioEngine.levelUp();
+        AudioEngine.playTone('square', 220, 70, 0.12, 0.1);
+        anvilFlash = performance.now();
+        updateHud(); saveGame(); renderAnvil();
+    }
+    function anvilAct(k) {
+        if (k === 'go') anvilUpgrade();
+        else if (k === 'clear') { anvilItem = null; renderAnvil(); }
+        else if (k === 'talk') toggleSys('dwarfModal');
+    }
+    ui.addEventListener('click', ev => {
+        const b = ev.target.closest('[data-dw],[data-anv]');
+        if (!b || !player) return;
+        if (b.blur) b.blur();
+        if (b.dataset.dw) dwarfAct(b.dataset.dw); else anvilAct(b.dataset.anv);
+    });
+    // ลากอุปกรณ์ (pointer events: ใช้ได้ทั้งเมาส์และจอสัมผัส) / แตะเพื่อวางก็ได้
+    ui.addEventListener('pointerdown', ev => {
+        const it = ev.target.closest('.anvItem');
+        if (!it || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+        ev.preventDefault();
+        const id = it.dataset.aid, sx = ev.clientX, sy = ev.clientY;
+        let ghost = null, moved = false;
+        const over = (x, y) => { const s = $id('anvSlot'); if (!s) return false; const r = s.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; };
+        const move = e => {
+            if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
+            if (!moved) {
+                moved = true;
+                ghost = document.createElement('div'); ghost.className = 'anvGhost';
+                ghost.textContent = it.querySelector('.ic').textContent;
+                document.body.appendChild(ghost); it.classList.add('drag');
+            }
+            ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+            const s = $id('anvSlot'); if (s) s.classList.toggle('over', over(e.clientX, e.clientY));
+        };
+        const up = e => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+            window.removeEventListener('pointercancel', up);
+            if (ghost) ghost.remove();
+            const s = $id('anvSlot'); if (s) s.classList.remove('over');
+            if (e.type === 'pointercancel') { renderAnvil(); return; }
+            if (!moved || over(e.clientX, e.clientY)) {
+                anvilItem = id;
+                AudioEngine.playTone('triangle', 500, 700, 0.08, 0.07);
+                renderAnvil();
+            } else it.classList.remove('drag');
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+    });
     ui.addEventListener('click', ev => {
         const b = ev.target.closest('button, .skSlot');
         if (!b || !player) return;
         if (b.blur) b.blur();
         const d = b.dataset;
         if ('close' in d) b.closest('.sysModal').classList.add('hidden');
-        else if (d.skill) useSkill(d.skill);
-        else if (d.node) {
-            if (player.skillPoints < 1 || tl(d.node) >= 5) return;
-            player.tree[d.node] = tl(d.node) + 1; player.skillPoints--;
-            AudioEngine.levelUp(); renderTree(); saveGame();
-        } else if ('reset' in d) {
-            player.skillPoints += Object.values(player.tree).reduce((a, b) => a + b, 0);
-            player.tree = {}; player.stamina = Math.min(player.stamina, maxStamina());
-            renderTree(); saveGame();
-        } else if (d.craft) {
+        else if (d.craft) {
             const r = RECIPES.find(x => x.id === d.craft);
             if (wavePhase !== 'lobby' || player.ownedItems.includes(r.id) || player.gold < r.gold || !Object.entries(r.need).every(([k, v]) => (player.mats[k] || 0) >= v)) return;
             player.gold -= r.gold;
@@ -1534,18 +2015,119 @@
             renderForge(); updateHud(); saveGame();
         } else if (d.hunt) {
             const f = +d.hunt;
-            if (wavePhase !== 'lobby' || f > player.maxFloor) return;
+            if (wavePhase !== 'lobby' || (f === 6 ? !leviOpen() : f > player.maxFloor)) return;
             savedFloor = floor; rematch = f;
-            $id('forgeModal').classList.add('hidden'); $id('gateModal').classList.add('hidden');
+            $id('forgeModal').classList.add('hidden'); $id('gateModal').classList.add('hidden'); $id('leviModal').classList.add('hidden');
             startFloor(f); enemies = []; startBossCountdown();
         }
     });
 
+    // ===================== Boss death animation + walk-over loot =====================
+    let dyingBosses = [], lootDrops = [];
+    const BOSS_DEATH_DUR = 2.8;
+    function giveMat(id, n = 1) { if (!player) return; if (!player.mats) player.mats = {}; player.mats[id] = (player.mats[id] || 0) + n; }
+    function flushLoot() {
+        // grant anything still on the ground / not yet dropped, then clear
+        dyingBosses.forEach(d => giveMat(d.mat.id, 3));
+        lootDrops.forEach(l => giveMat(l.id, 1));
+        dyingBosses = []; lootDrops = [];
+    }
+    function startBossDeath(e, mat, onDone) {
+        dyingBosses.push({ e, t: 0, mat, onDone, nextBurst: 0 });
+        hitstopTimer = Math.max(hitstopTimer, 0.28);
+        screenShake = Math.max(screenShake, 16);
+        AudioEngine.playTone('sawtooth', 220, 50, 0.6, 0.22);
+        spawnText(e.x, e.y - e.radius - 20, 'พ่ายแพ้แล้ว...', '#fde68a', 22, -20);
+    }
+    function dropLoot(e, mat) {
+        for (let k = 0; k < 3; k++) {
+            const a = -Math.PI / 2 + (k - 1) * 0.9 + (Math.random() - 0.5) * 0.3, sp = 140 + Math.random() * 60;
+            lootDrops.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.7, id: mat.id, icon: mat.icon, name: mat.name, age: 0 });
+        }
+    }
+    function pickupLoot(l) {
+        giveMat(l.id, 1);
+        AudioEngine.coin();
+        spawnParticles(l.x, l.y, '#7dd3fc', 12, 120);
+        spawnText(l.x, l.y - 18, `${l.icon} +1 ${l.name}`, '#7dd3fc', 15, -35);
+        if (lootDrops.length === 1) { showToast(`🎒 เก็บวัตถุดิบเข้ากระเป๋าครบแล้ว`, 'text-sky-300'); }
+    }
+    function updateDeathLoot(dt) {
+        for (let i = dyingBosses.length - 1; i >= 0; i--) {
+            const d = dyingBosses[i], e = d.e;
+            d.t += dt;
+            const p = d.t / BOSS_DEATH_DUR;
+            if (d.t >= d.nextBurst && p < 0.82) {
+                d.nextBurst = d.t + 0.16 + (1 - p) * 0.1;
+                const bx = e.x + (Math.random() - 0.5) * e.radius * 1.6, by = e.y + (Math.random() - 0.5) * e.radius * 1.4;
+                spawnParticles(bx, by, Math.random() < 0.5 ? e.color : '#fde68a', 10, 170);
+                shockwaves.push({ x: bx, y: by, radius: 8, maxRadius: 40 + p * 60, color: e.color, life: 0.3, maxLife: 0.3 });
+                screenShake = Math.max(screenShake, 5 + p * 7);
+                AudioEngine.playTone('square', 380 - p * 200, 60, 0.12, 0.08);
+            }
+            if (d.t >= BOSS_DEATH_DUR) {
+                spawnParticles(e.x, e.y, '#ffffff', 40, 320); spawnParticles(e.x, e.y, e.color, 50, 260); spawnParticles(e.x, e.y, '#fde68a', 30, 200);
+                shockwaves.push({ x: e.x, y: e.y, radius: 20, maxRadius: e.radius * 4.2, color: '#fde68a', life: 0.6, maxLife: 0.6 });
+                shockwaves.push({ x: e.x, y: e.y, radius: 10, maxRadius: e.radius * 2.6, color: '#ffffff', life: 0.45, maxLife: 0.45 });
+                screenShake = 22;
+                AudioEngine.playTone('sawtooth', 320, 30, 1.0, 0.28);
+                AudioEngine.levelUp();
+                dyingBosses.splice(i, 1);
+                dropLoot(e, d.mat);
+                if (d.onDone) d.onDone();
+            }
+        }
+        for (let i = lootDrops.length - 1; i >= 0; i--) {
+            const l = lootDrops[i];
+            l.age += dt;
+            l.x += l.vx * dt; l.y += l.vy * dt;
+            l.vx *= Math.pow(0.02, dt); l.vy *= Math.pow(0.02, dt);
+            { const q = toArena(l.x, l.y, 14); l.x = q.x; l.y = q.y; }
+            const dx = player.x - l.x, dy = player.y - l.y, d = Math.hypot(dx, dy);
+            if (l.age > 0.6 && d < 90) { const sp = (1 - d / 90) * 260 + 60; l.x += dx / d * sp * dt; l.y += dy / d * sp * dt; }
+            if (l.age > 0.4 && d < player.radius + 16) { lootDrops.splice(i, 1); pickupLoot(l); if (!lootDrops.length && !dyingBosses.length) saveGame(); }
+        }
+    }
+    function drawDyingBosses(t) {
+        dyingBosses.forEach(d => {
+            const e = d.e, p = Math.min(1, d.t / BOSS_DEATH_DUR);
+            const fade = p > 0.8 ? 1 - (p - 0.8) / 0.2 : 1, grow = p > 0.8 ? 1 + (p - 0.8) * 1.4 : 1 + 0.03 * Math.sin(d.t * 30);
+            const sh = 2 + p * 9;
+            ctx.save();
+            ctx.translate(e.x + Math.sin(d.t * 70) * sh, e.y + Math.cos(d.t * 53) * sh * 0.5);
+            ctx.scale(grow * (1 + 0.06 * Math.sin(d.t * 22)), grow * (1 - p * 0.18));
+            ctx.globalAlpha = Math.max(0, fade);
+            ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.ellipse(0, e.radius * 0.95, e.radius, e.radius * 0.38, 0, 0, TAU); ctx.fill();
+            const white = Math.floor(d.t * 14) % 2 === 0;
+            drawMonsterBody(e, t, white);
+            if (e.bossKey === 'skeleton_warlord') drawWarlordWeapon(e);
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = `rgba(255,255,255,${0.12 + p * 0.5})`; ctx.beginPath(); ctx.arc(0, 0, e.radius * 0.95, 0, TAU); ctx.fill();
+            ctx.restore();
+        });
+    }
+    function drawLoot(t) {
+        lootDrops.forEach((l, i) => {
+            const bob = Math.sin(t * 0.005 + i * 2) * 4, a = Math.min(1, l.age * 3);
+            ctx.save();
+            ctx.globalAlpha = a;
+            ctx.globalCompositeOperation = 'lighter';
+            glow(l.x, l.y, 52, '125,211,252', 0.4 + 0.12 * Math.sin(t * 0.006 + i));
+            const bg = ctx.createLinearGradient(0, l.y - 60, 0, l.y); bg.addColorStop(0, 'rgba(125,211,252,0)'); bg.addColorStop(1, 'rgba(125,211,252,0.35)');
+            ctx.fillStyle = bg; ctx.fillRect(l.x - 5, l.y - 60, 10, 60);
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(l.x, l.y + 12, 11, 4, 0, 0, TAU); ctx.fill();
+            ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(l.icon, l.x, l.y - 4 + bob);
+            ctx.restore();
+        });
+    }
+
     function onBossKilled() {
-        const m = MATERIALS[Math.min(5, floor)];
-        player.mats[m.id] = (player.mats[m.id] || 0) + 3;
-        showToast(`${m.icon} ได้รับ ${m.name} x3`, 'text-sky-300');
+        const m = MATERIALS[Math.min(6, floor)];
+        if (floor === 5 && !player.leviUnlocked) { player.leviUnlocked = true; leviToastPending = true; }
         if (!rematch) player.maxFloor = Math.max(player.maxFloor, Math.min(5, floor + 1));
+        return m;
     }
 
     // ---------- Boss music ----------
@@ -1643,14 +2225,12 @@
     window.addEventListener('keydown', e => {
         if (!player || gameState !== 'playing' || e.repeat) return;
         if (e.code === 'KeyT') toggleSys('treeModal');
-        else if (e.code === 'Escape') { $id('treeModal').classList.add('hidden'); $id('forgeModal').classList.add('hidden'); $id('gateModal').classList.add('hidden'); }
+        else if (e.code === 'Escape') { ['treeModal', 'forgeModal', 'gateModal', 'dwarfModal', 'anvilModal', 'leviModal'].forEach(m => $id(m).classList.add('hidden')); }
         else if (e.code === 'KeyF') performParry();
-        else { const s = SKILLS.find(s => e.code === 'Digit' + s.key); if (s) useSkill(s.id); }
     });
 
     function systemsFrame() {
         const on = player && gameState === 'playing';
-        $id('skillBar').classList.toggle('hidden', !on);
         $id('sysBtns').classList.toggle('hidden', !on);
         $id('touchUI').classList.toggle('hidden', !on || !touchOn);
         if (!on) return;
@@ -1658,12 +2238,6 @@
         if (touchOn) { touchAim(); if (touchAttack !== null) mouse.down = true; }
         $id('hudStamBar').style.width = (player.stamina / maxStamina() * 100) + '%';
         $id('hudStamText').textContent = Math.floor(player.stamina) + ' / ' + maxStamina();
-        $id('spBadge').textContent = player.skillPoints > 0 ? `(${player.skillPoints})` : '';
-        ui.querySelectorAll('.skSlot').forEach(el => {
-            const s = SKILLS.find(x => x.id === el.dataset.skill);
-            el.classList.toggle('locked', !tl(s.id));
-            el.querySelector('i').style.height = Math.min(100, (player.cds[s.id] || 0) / s.cd * 100) + '%';
-        });
     }
 
     // ===================== Floor 1: Slime Cave =====================
@@ -1683,14 +2257,26 @@
     }
     const nestOn = () => wavePhase !== 'lobby' && floor === 3;
     let nestRage = false;
-    const arenaR = a => lavaOn() ? lavaR(a) : cryptOn() ? cryptR(a) : nestOn() ? nestR(a) : caveR(a);
+    const THRONE = { x: WORLD_W / 2, y: WORLD_H / 2 - 160, r: 128 };
+    const throneOn = () => wavePhase !== 'lobby' && floor === 5;
+    // Secret boss (floor 6, rematch-only via the dimensional gate)
+    const leviOn = () => wavePhase !== 'lobby' && floor === 6;
+    const leviOpen = () => !!(player && (player.leviUnlocked || ngPlus > 0));
+    let leviFx = [], leviPillars = [], leviToastPending = false;
+    const LEVI = { shield: 0.25, stunPillar: 5.0, stunMiss: 1.3, stunTail: 2.2, stunDive: 2.0 };
+    let darkRage = false;
+    function throneR(a) { // octagonal throne hall
+        const c = Math.abs(Math.cos(a)) / 560, s = Math.abs(Math.sin(a)) / 372;
+        return 1 / Math.max(c, s, (c + s) / 1.35);
+    }
+    const arenaR = a => throneOn() ? throneR(a) : lavaOn() ? lavaR(a) : cryptOn() ? cryptR(a) : nestOn() ? nestR(a) : caveR(a);
     function toArena(x, y, m = 0) {
-        if (!caveOn() && !cryptOn() && !nestOn() && !lavaOn()) return { x, y };
+        if (!caveOn() && !cryptOn() && !nestOn() && !lavaOn() && !throneOn() && !leviOn()) return { x, y };
         const dx = x - CAVE.cx, dy = y - CAVE.cy, d = Math.hypot(dx, dy) || 1, R = arenaR(Math.atan2(dy, dx)) - m;
         return d <= R ? { x, y } : { x: CAVE.cx + dx / d * R, y: CAVE.cy + dy / d * R };
     }
     function inArena(x, y, m = 0) {
-        if (!caveOn() && !cryptOn() && !nestOn() && !lavaOn()) return true;
+        if (!caveOn() && !cryptOn() && !nestOn() && !lavaOn() && !throneOn() && !leviOn()) return true;
         const dx = x - CAVE.cx, dy = y - CAVE.cy;
         return Math.hypot(dx, dy) <= arenaR(Math.atan2(dy, dx)) - m;
     }
@@ -2463,6 +3049,598 @@
         return c;
     }
 
+    // ===================== Floor 5: Dark Lord's Throne Hall =====================
+    function throneBraziers() {
+        for (let k = 0; k < 14; k++) {
+            const a = k * TAU / 14 + 0.1, R = throneR(a) - 30;
+            torches.push({ kind: 'dbrazier', lr: 230, la: 0.9, x: CAVE.cx + Math.cos(a) * R, y: CAVE.cy + Math.sin(a) * R });
+        }
+    }
+    function drawDarkBrazier(x, y, t) {
+        const fl = darkRage ? ['#7f1d1d', '#ef4444', '#fecaca'] : ['#581c87', '#c026d3', '#fae8ff'], gl = darkRage ? '244,63,94' : '192,38,211';
+        ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 15, 15, 6, 0, 0, TAU); ctx.fill();
+        poly([[x - 14, y + 2], [x + 14, y + 2], [x + 9, y + 16], [x - 9, y + 16]], '#15101f', '#a16207', 1.5);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        glow(x, y - 6, 88, gl, 0.28 + 0.06 * Math.sin(t * 0.007 + x));
+        [[fl[0], 12], [fl[1], 8], [fl[2], 4.5]].forEach(([c, r], i) => {
+            const w = Math.sin(t * 0.008 + x + i) * 2.6, h = r * (2.4 + 0.35 * Math.sin(t * 0.012 + y + i));
+            ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - r, y + 2);
+            ctx.quadraticCurveTo(x - r, y - r, x + w, y - h); ctx.quadraticCurveTo(x + r, y - r, x + r, y + 2);
+            ctx.arc(x, y + 2, r, 0, Math.PI); ctx.fill();
+        });
+        ctx.restore();
+    }
+    function drawThroneRune(t) {
+        let k = 0.25 + 0.05 * Math.sin(t * 0.002);
+        if (wavePhase === 'boss_countdown') k = 0.3 + 0.7 * Math.min(1, Math.max(0, 1 - bossCountdownTimer / 4));
+        else if (wavePhase === 'boss') k = darkRage ? 1 : 0.6 + 0.08 * Math.sin(t * 0.004);
+        else if (wavePhase === 'cleared') k = 0.08;
+        const rgb = darkRage ? '248,113,113' : '217,70,239';
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        glow(THRONE.x, THRONE.y, THRONE.r * 1.5, rgb, 0.24 * k);
+        ctx.lineWidth = 2.4; ctx.strokeStyle = `rgba(${rgb},${0.6 * k})`;
+        strokeSeal(ctx, THRONE.x, THRONE.y, THRONE.r, -t * 0.0003 * (0.4 + k));
+        if (wavePhase === 'boss_countdown' || wavePhase === 'boss') {
+            for (let i = 0; i < 14; i++) { // shadow blades rising from the rune
+                const p = (t * 0.0006 + i / 14) % 1, a = i * 2.399, px = THRONE.x + Math.cos(a) * THRONE.r * (0.3 + 0.65 * ((i * 7) % 10) / 10), py = THRONE.y + Math.sin(a) * THRONE.r * 0.85 - p * 80;
+                ctx.globalAlpha = (1 - p) * Math.min(1, k * 1.2);
+                ctx.fillStyle = darkRage ? '#fca5a5' : '#f0abfc';
+                ctx.beginPath(); ctx.moveTo(px, py - 11); ctx.lineTo(px + 2.4, py + 5); ctx.lineTo(px - 2.4, py + 5); ctx.closePath(); ctx.fill();
+            }
+        }
+        ctx.restore();
+    }
+    function buildThroneLayer() {
+        const c = document.createElement('canvas'); c.width = WORLD_W; c.height = WORLD_H;
+        const g = c.getContext('2d'), rnd = seeded(50505), CX = CAVE.cx, CY = CAVE.cy;
+        const path = (sc = 1) => { g.beginPath(); for (let k = 0; k <= 240; k++) { const a = k / 240 * TAU, R = throneR(a) * sc, x = CX + Math.cos(a) * R, y = CY + Math.sin(a) * R; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
+        const edgeY = (x, top) => { const m = Math.min(1, 1.35 - Math.min(1, Math.abs(x - CX) / 560)) * 372; return top ? CY - m : CY + m; };
+        // outer void + masonry
+        g.fillStyle = '#040208'; g.fillRect(0, 0, WORLD_W, WORLD_H);
+        for (let row = 0; row * 22 < WORLD_H; row++) {
+            const off = (row % 2) * 27;
+            for (let x = -off; x < WORLD_W; x += 54) { g.fillStyle = `hsl(275,18%,${4 + rnd() * 5}%)`; g.fillRect(x + 1, row * 22 + 1, 52, 20); }
+        }
+        for (let i = 0; i < 80; i++) {
+            const x = rnd() * WORLD_W, y = rnd() * WORLD_H, r = 30 + rnd() * 70, gr = g.createRadialGradient(x, y, 0, x, y, r);
+            gr.addColorStop(0, `rgba(${rnd() > 0.5 ? '120,40,160' : '0,0,0'},0.18)`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        g.lineJoin = 'round';
+        path(); g.lineWidth = 60; g.strokeStyle = '#020104'; g.stroke();
+        path(); g.lineWidth = 26; g.strokeStyle = '#241433'; g.stroke();
+        path(); g.lineWidth = 9; g.strokeStyle = '#5b3a85'; g.stroke();
+        path(); g.lineWidth = 2; g.strokeStyle = 'rgba(202,138,4,0.7)'; g.stroke();
+        // obsidian floor
+        g.save(); path(); g.clip();
+        g.fillStyle = '#07040c'; g.fillRect(0, 0, WORLD_W, WORLD_H);
+        const T = 80;
+        for (let x = 0; x < WORLD_W; x += T) for (let y = 0; y < WORLD_H; y += T) {
+            const l = 8 + rnd() * 5, gr = g.createLinearGradient(x, y, x + T, y + T);
+            gr.addColorStop(0, `hsl(280,22%,${l + 4}%)`); gr.addColorStop(1, `hsl(280,22%,${l - 2}%)`);
+            g.fillStyle = gr; g.fillRect(x + 1.5, y + 1.5, T - 3, T - 3);
+            g.fillStyle = 'rgba(210,160,255,0.07)'; g.fillRect(x + 1.5, y + 1.5, T - 3, 2); g.fillRect(x + 1.5, y + 1.5, 2, T - 3);
+            g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x + 1.5, y + T - 3.5, T - 3, 2);
+            if (rnd() < 0.14) {
+                g.strokeStyle = 'rgba(192,38,211,0.28)'; g.lineWidth = 1.2; let px = x + 10 + rnd() * 60, py = y + 10 + rnd() * 60;
+                g.beginPath(); g.moveTo(px, py); for (let k = 0; k < 3; k++) { px += (rnd() - 0.5) * 30; py += (rnd() - 0.5) * 30; g.lineTo(px, py); } g.stroke();
+            }
+        }
+        for (let i = 0; i < 90; i++) { // violet sheen
+            const x = rnd() * WORLD_W, y = rnd() * WORLD_H, r = 30 + rnd() * 80, gr = g.createRadialGradient(x, y, 0, x, y, r);
+            gr.addColorStop(0, `rgba(120,50,170,${0.04 + rnd() * 0.06})`); gr.addColorStop(1, 'rgba(120,50,170,0)');
+            g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        // inlaid octagon rings + spokes
+        g.strokeStyle = 'rgba(192,38,211,0.3)'; g.lineWidth = 2;
+        [0.38, 0.62, 0.86].forEach(sc => { path(sc); g.stroke(); });
+        g.strokeStyle = 'rgba(202,138,4,0.25)';
+        for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + TAU / 16; g.beginPath(); g.moveTo(CX + Math.cos(a) * throneR(a) * 0.38, CY + Math.sin(a) * throneR(a) * 0.38); g.lineTo(CX + Math.cos(a) * throneR(a) * 0.86, CY + Math.sin(a) * throneR(a) * 0.86); g.stroke(); }
+        // carpet runner from the dais
+        const cT = THRONE.y + THRONE.r + 6, cx0 = THRONE.x;
+        g.fillStyle = '#3b0614'; g.fillRect(cx0 - 50, cT, 100, WORLD_H - cT);
+        g.fillStyle = '#58081d'; g.fillRect(cx0 - 41, cT, 82, WORLD_H - cT);
+        g.fillStyle = '#ca8a04'; g.fillRect(cx0 - 50, cT, 4, WORLD_H - cT); g.fillRect(cx0 + 46, cT, 4, WORLD_H - cT);
+        g.fillStyle = 'rgba(202,138,4,0.5)';
+        for (let y = cT + 22; y < WORLD_H; y += 48) { g.beginPath(); g.moveTo(cx0, y - 12); g.lineTo(cx0 + 12, y); g.lineTo(cx0, y + 12); g.lineTo(cx0 - 12, y); g.closePath(); g.fill(); }
+        // throne dais
+        [[460, 62, '#1c1228'], [380, 48, '#271a38'], [300, 34, '#33234a']].forEach(([w, h, col], i) => {
+            g.fillStyle = col; g.fillRect(CX - w / 2, 66 + i * 22, w, h);
+            g.strokeStyle = '#08040e'; g.lineWidth = 3; g.strokeRect(CX - w / 2, 66 + i * 22, w, h);
+            g.fillStyle = 'rgba(210,160,255,0.1)'; g.fillRect(CX - w / 2 + 2, 68 + i * 22, w - 4, 2);
+        });
+        g.fillStyle = '#0c0714'; g.beginPath(); g.roundRect(CX - 42, 58, 84, 78, 8); g.fill(); g.strokeStyle = '#ca8a04'; g.lineWidth = 2; g.stroke();
+        poly2(g, [[CX - 42, 58], [CX - 30, 22], [CX - 16, 52], [CX, 14], [CX + 16, 52], [CX + 30, 22], [CX + 42, 58]], '#0c0714', '#ca8a04');
+        g.fillStyle = '#58081d'; g.beginPath(); g.roundRect(CX - 26, 98, 52, 30, 8); g.fill(); g.strokeStyle = '#ca8a04'; g.stroke();
+        // engraved rune circle where the boss rises
+        g.lineCap = 'round';
+        g.strokeStyle = 'rgba(0,0,0,0.7)'; g.lineWidth = 5; strokeSeal(g, THRONE.x, THRONE.y + 1.5, THRONE.r, 0.3);
+        g.strokeStyle = 'rgba(160,80,200,0.5)'; g.lineWidth = 2; strokeSeal(g, THRONE.x, THRONE.y, THRONE.r, 0.3);
+        // swords planted in the floor + scorch marks
+        for (let i = 0; i < 14; i++) {
+            const a = rnd() * TAU, R = throneR(a) * (0.3 + rnd() * 0.6), x = CX + Math.cos(a) * R, y = CY + Math.sin(a) * R;
+            if (Math.hypot(x - THRONE.x, y - THRONE.y) < THRONE.r + 18 || Math.abs(x - cx0) < 56 && y > cT) continue;
+            g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.ellipse(x, y, 16, 7, 0, 0, TAU); g.fill();
+            g.save(); g.translate(x, y); g.rotate((rnd() - 0.5) * 0.6); g.lineCap = 'round';
+            g.strokeStyle = '#94a3b8'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 4); g.lineTo(0, -26); g.stroke();
+            g.strokeStyle = '#ca8a04'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(-8, -26); g.lineTo(8, -26); g.stroke();
+            g.strokeStyle = '#3b0764'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -26); g.lineTo(0, -38); g.stroke(); g.restore();
+        }
+        [110, 76, 48, 24].forEach(w => { path(); g.lineWidth = w; g.strokeStyle = 'rgba(0,0,0,0.2)'; g.stroke(); });
+        g.restore();
+        path(); g.lineWidth = 2.5; g.strokeStyle = 'rgba(200,150,255,0.25)'; g.stroke();
+        // pillars outside the rim
+        for (let k = 0; k < 12; k++) {
+            const a = k * TAU / 12 + 0.26, R = throneR(a) + 38, x = CX + Math.cos(a) * R, y = CY + Math.sin(a) * R;
+            if (y < 90 && Math.abs(x - CX) < 260) continue;
+            g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.ellipse(x + 4, y + 5, 25, 20, 0, 0, TAU); g.fill();
+            const pg = g.createRadialGradient(x - 7, y - 8, 2, x, y, 24); pg.addColorStop(0, '#4a3a63'); pg.addColorStop(1, '#14101f');
+            g.fillStyle = pg; g.beginPath(); g.arc(x, y, 22, 0, TAU); g.fill(); g.strokeStyle = '#05030a'; g.lineWidth = 2; g.stroke();
+            g.strokeStyle = '#ca8a04'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 14, 0, TAU); g.stroke();
+        }
+        // hanging war banners on the north / south walls
+        [260, 430, 850, 1020].forEach(x => {
+            cBanner(g, x, Math.max(36, edgeY(x, true) - 34));
+            g.save(); g.translate(0, WORLD_H); g.scale(1, -1); cBanner(g, x, Math.max(36, WORLD_H - edgeY(x, false) - 34)); g.restore();
+        });
+        return c;
+    }
+    function poly2(g, pts, fill, stroke) {
+        g.beginPath(); pts.forEach(p => g.lineTo(p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 2; g.stroke();
+    }
+
+
+    // ===================== Secret Boss: Leviathan =====================
+    function segDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1, l = dx * dx + dy * dy || 1;
+        const u = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l));
+        return Math.hypot(px - x1 - dx * u, py - y1 - dy * u);
+    }
+    function leviResetPillars() {
+        leviFx = [];
+        leviPillars = [[-300, -150], [300, -150], [-340, 150], [340, 150]].map(([dx, dy]) => ({ x: CAVE.cx + dx, y: CAVE.cy + dy, r: 30, down: 0 }));
+    }
+    // --- move 1: water spray from the map sides, fanning across the arena ---
+    function leviSprayWave(b, side, idx) {
+        const n = b.p2 ? 9 : 7, tele = b.p2 ? 0.55 : 0.7;
+        const ox = CAVE.cx + side * 585, oy = CAVE.cy + (Math.random() - 0.5) * 160;
+        const base = side > 0 ? Math.PI : 0, spread = 1.15, step = spread * 2 / (n - 1);
+        for (let k = 0; k < n; k++) {
+            const a = base - spread + k * step + (idx % 2 ? step * 0.5 : 0);
+            leviFx.push({ type: 'lane', t: 0, tele, dur: 0.36, x1: ox, y1: oy, x2: ox + Math.cos(a) * 1300, y2: oy + Math.sin(a) * 1300, w: 96, dmg: Math.round(b.atk * 0.9), hit: false });
+        }
+        spawnText(ox - side * 60, oy - 30, 'น้ำพุ่ง!', '#7dd3fc', 18);
+    }
+    function leviDrops(b) {
+        const n = b.p2 ? 16 : 11;
+        for (let k = 0; k < n; k++) {
+            let x, y;
+            if (k < 3) { x = player.x + (Math.random() - 0.5) * 60; y = player.y + (Math.random() - 0.5) * 60; }
+            else { const a = Math.random() * TAU, R = caveR(a) * Math.sqrt(Math.random()) * 0.88; x = CAVE.cx + Math.cos(a) * R; y = CAVE.cy + Math.sin(a) * R; }
+            leviFx.push({ type: 'drop', t: 0, tele: 0.6 + k * 0.08, dur: 0.5, x, y, r: 80, dmg: Math.round(b.atk * 0.8) });
+        }
+    }
+    function leviSpray(e) {
+        const out = [{ t: 0.4, start: b => spawnText(b.x, b.y - b.radius - 28, 'อ้าปาก...', '#bae6fd', 16) }];
+        const waves = e.p2 ? 4 : 3;
+        let side = Math.random() < 0.5 ? -1 : 1;
+        for (let w = 0; w < waves; w++) { const s = side, i = w; out.push(act(b => leviSprayWave(b, s, i)), wait(e.p2 ? 0.85 : 1.0)); side = -side; }
+        out.push(act(b => leviDrops(b)), wait(e.p2 ? 1.8 : 1.6), wait(0.3));
+        return out;
+    }
+    // --- move 2: tail sweep across the whole arena (dash through it, or run around the end) ---
+    function leviTail(e) {
+        const tele = e.p2 ? 0.62 : 0.8, dur = e.p2 ? 0.45 : 0.55;
+        const push = (b, a0, a1, tl) => leviFx.push({ type: 'tail', t: 0, tele: tl, dur, cx: b.x, cy: b.y, a0, a1, ang: a0, r0: b.radius * 0.7, len: 900, w: 120, dmg: Math.round(b.atk * 1.25), hit: false });
+        const steps = [
+            { t: 0.3, tick: () => { screenShake = Math.max(screenShake, 3); } },
+            act(b => {
+                const ap = Math.atan2(player.y - b.y, player.x - b.x), dir = Math.random() < 0.5 ? -1 : 1;
+                b.tA0 = ap - dir * 1.6; b.tA1 = ap + dir * 1.6;
+                push(b, b.tA0, b.tA1, tele);
+                spawnText(b.x, b.y - b.radius - 30, 'หางมา!', '#7dd3fc', 20);
+            }),
+            wait(tele + dur + 0.05)
+        ];
+        if (e.p2) steps.push(act(b => push(b, b.tA1, b.tA0, 0.4)), wait(0.4 + dur + 0.05));
+        steps.push({ t: LEVI.stunTail, start: b => { b.tired = LEVI.stunTail; spawnText(b.x, b.y - b.radius - 30, 'หางติดพื้น! หัวต่ำแล้ว!', '#fde047', 17); } });
+        return steps;
+    }
+    // --- move 3: ram. Stand so a pillar is between you and the boss to make it crash ---
+    function leviRam(e) {
+        const COUNT = 5;
+        const firstWind = e.p2 ? 0.55 : 0.7, nextWind = e.p2 ? 0.3 : 0.38;
+        const steps = [{ t: 0, start: b => { b.ramHit = null; b.ramStop = false; b.ramQte = false; } }];
+        for (let n = 0; n < COUNT; n++) {
+            const wind = {
+                t: n ? nextWind : firstWind,
+                start: b => {
+                    if (b.ramStop) { wind.t = 0; return; }
+                    if (n) spawnText(b.x, b.y - b.radius - 30, `พุ่ง ${n + 1}/${COUNT}`, '#bae6fd', 17);
+                },
+                tick: (b, dt, p) => {
+                    if (b.ramStop) return;
+                    if (p < 0.6) b.ramA = Math.atan2(player.y - b.y, player.x - b.x);
+                    b.angle = b.ramA; b.scaleX = 1 - 0.12 * p; b.scaleY = 1 + 0.1 * p;
+                    b.leviTele = { type: 'ram', ang: b.ramA, p, locked: p >= 0.6 };
+                }
+            };
+            const rush = {
+                t: 1.1,
+                start: b => {
+                    if (b.ramStop) { rush.t = 0; return; }
+                    b.ramDmg = false; b.leviTele = null; AudioEngine.dash(); spawnParticles(b.x, b.y, '#7dd3fc', 16, 200);
+                },
+                tick: (b, dt) => {
+                    if (b.ramStop) return;
+                    const sp = b.p2 ? 1400 : 1250;
+                    b.x += Math.cos(b.ramA) * sp * dt; b.y += Math.sin(b.ramA) * sp * dt;
+                    b.scaleX = 1.25; b.scaleY = 0.82; b.angle = b.ramA;
+                    if (Math.random() < 0.9) spawnParticles(b.x, b.y, '#bae6fd', 3, 130);
+                    if (!b.ramDmg && player.invulnTimer <= 0 && Math.hypot(player.x - b.x, player.y - b.y) < b.radius * 1.55 + player.radius * 0.6) {
+                        b.ramDmg = true;
+                        if (player.parryTimer > 0) { parrySuccess(b); return; }
+                        if (player.shieldTimer <= 0 && startQte(b)) { b.ramStop = true; b.ramRush = rush; return; }
+                    }
+                    for (const pl of leviPillars) {
+                        if (pl.down > 0) continue;
+                        if (Math.hypot(b.x - pl.x, b.y - pl.y) < b.radius + pl.r) {
+                            b.ramHit = pl; b.ramStop = true; pl.down = 9; rush.t = 0;
+                            spawnParticles(pl.x, pl.y, '#94a3b8', 30, 260);
+                            shockwaves.push({ x: pl.x, y: pl.y, radius: 20, maxRadius: 180, color: '#bae6fd', life: 0.5, maxLife: 0.5 });
+                            return;
+                        }
+                    }
+                    if (!inArena(b.x, b.y, b.radius + 8)) rush.t = 0;
+                }
+            };
+            steps.push(wind, rush);
+        }
+        const stun = {
+            t: LEVI.stunMiss,
+            start: b => {
+                const hit = !!b.ramHit, held = !hit && !!b.ramQte;
+                stun.t = hit ? LEVI.stunPillar : held ? LEVI.stunPillar * 0.7 : LEVI.stunMiss; b.tired = stun.t; b.leviTele = null;
+                if (hit) { screenShake = 16; AudioEngine.hurt(); spawnText(b.x, b.y - b.radius - 34, 'ชนเสา! มึนงง! ตีเลย!', '#fde047', 20); }
+                else if (held) spawnText(b.x, b.y - b.radius - 34, 'ถูกดันออก! มึนงง! ตีเลย!', '#fde047', 20);
+                else spawnText(b.x, b.y - b.radius - 30, 'พลาด... หอบ', '#fde047', 16);
+            }
+        };
+        steps.push(stun);
+        return steps;
+    }
+    // --- move 4 (phase 2): dive and erupt under the player ---
+    function leviDive(e) {
+        return [
+            act(b => { b.hidden = true; b.invuln = true; spawnParticles(b.x, b.y, '#7dd3fc', 28, 220); spawnText(b.x, b.y - b.radius - 25, 'ดำน้ำ!', '#7dd3fc', 20); }),
+            {
+                t: 1.05, start: b => { b.dvX = player.x; b.dvY = player.y; },
+                tick: (b, dt, p) => {
+                    if (p < 0.65) { const k = Math.min(1, dt * 7); b.dvX += (player.x - b.dvX) * k; b.dvY += (player.y - b.dvY) * k; }
+                    b.leviTele = { type: 'dive', x: b.dvX, y: b.dvY, r: 170, p };
+                }
+            },
+            act(b => {
+                const q = toArena(clampX(b.dvX), clampY(b.dvY), b.radius); b.x = q.x; b.y = q.y;
+                b.hidden = false; b.invuln = false; b.leviTele = null; b.scaleX = 1.4; b.scaleY = 0.7;
+                leviFx.push({ type: 'drop', t: 0, tele: 0, dur: 0.5, x: b.x, y: b.y, r: 170, dmg: Math.round(b.atk * 1.3) });
+                screenShake = 14;
+            }),
+            wait(0.3),
+            { t: LEVI.stunDive, start: b => { b.tired = LEVI.stunDive; spawnText(b.x, b.y - b.radius - 30, 'โผล่พ้นน้ำ! ตีเลย!', '#fde047', 17); } }
+        ];
+    }
+    // --- Leviathan tail: a real tapered tail that cocks back, whips across and cracks at the end ---
+    function leviTailBend(f) {
+        const live = f.t - f.tele;
+        if (live < 0) return 0.25 + 0.65 * Math.min(1, f.t / f.tele);
+        const q = Math.min(1, live / f.dur);
+        return 0.9 + 0.3 * Math.sin(q * Math.PI) - 1.7 * Math.pow(Math.max(0, (q - 0.8) / 0.2), 2);
+    }
+    function leviTailPts(f, ang, bend) {
+        const dir = Math.sign(f.a1 - f.a0) || 1, n = 22, step = (f.len - f.r0) / n;
+        let x = f.cx + Math.cos(ang) * f.r0, y = f.cy + Math.sin(ang) * f.r0;
+        const pts = [{ x, y, h: ang }];
+        for (let i = 1; i <= n; i++) {
+            const u = i / n, h = ang - dir * bend * 1.1 * Math.pow(u, 1.5) + Math.sin(u * 7 + f.t * 9) * 0.05 * u;
+            x += Math.cos(h) * step; y += Math.sin(h) * step;
+            pts.push({ x, y, h });
+        }
+        return pts;
+    }
+    function drawLeviTail(pts, f, alpha, ghost) {
+        const n = pts.length, L = [], R = [];
+        pts.forEach((p, i) => {
+            const w = f.w * (1 - 0.62 * i / (n - 1)) * 0.5, nx = -Math.sin(p.h), ny = Math.cos(p.h);
+            p.w = w; p.nx = nx; p.ny = ny;
+            L.push([p.x + nx * w, p.y + ny * w]); R.push([p.x - nx * w, p.y - ny * w]);
+        });
+        const body = (k) => {
+            ctx.beginPath();
+            pts.forEach((p, i) => { const x = p.x + p.nx * p.w * k, y = p.y + p.ny * p.w * k; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+            for (let i = n - 1; i >= 0; i--) { const p = pts[i]; ctx.lineTo(p.x - p.nx * p.w * k, p.y - p.ny * p.w * k); }
+            ctx.closePath();
+        };
+        ctx.save(); ctx.globalAlpha = alpha; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        if (ghost) { body(1); ctx.fillStyle = '#bae6fd'; ctx.fill(); ctx.restore(); return; }
+        // spines on the outer edge
+        for (let i = 2; i < n - 2; i += 2) {
+            const p = pts[i], q = pts[i + 1], u = i / (n - 1), h = f.w * 0.5 * (1 - 0.5 * u) * 0.75;
+            const tip = [(R[i][0] + R[i + 1][0]) / 2 - p.nx * h + Math.cos(p.h) * h * 0.5, (R[i][1] + R[i + 1][1]) / 2 - p.ny * h + Math.sin(p.h) * h * 0.5];
+            poly([R[i], tip, R[i + 1]], '#38bdf8', '#082f49', 1.5);
+        }
+        // fluke
+        {
+            const q = pts[n - 1], k = f.w * 0.75;
+            ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.h);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(k * 0.5, -k * 0.6, k * 1.15, -k * 0.85);
+            ctx.quadraticCurveTo(k * 0.7, -k * 0.15, k * 0.9, 0);
+            ctx.quadraticCurveTo(k * 0.7, k * 0.15, k * 1.15, k * 0.85);
+            ctx.quadraticCurveTo(k * 0.5, k * 0.6, 0, 0);
+            ctx.fillStyle = 'rgba(56,189,248,0.9)'; ctx.fill();
+            ctx.strokeStyle = '#082f49'; ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.strokeStyle = 'rgba(8,47,73,0.7)'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(k * 1.0, -k * 0.7); ctx.moveTo(0, 0); ctx.lineTo(k * 0.85, 0); ctx.moveTo(0, 0); ctx.lineTo(k * 1.0, k * 0.7); ctx.stroke();
+            ctx.restore();
+        }
+        const g = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[n - 1].x, pts[n - 1].y);
+        g.addColorStop(0, '#0d9488'); g.addColorStop(0.6, '#0e7490'); g.addColorStop(1, '#0c4a6e');
+        body(1); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 3; ctx.stroke();
+        body(0.38); ctx.fillStyle = 'rgba(204,251,241,0.38)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(4,47,46,0.45)'; ctx.lineWidth = 1.5;
+        for (let i = 1; i < n - 1; i += 2) {
+            const p = pts[i];
+            ctx.beginPath(); ctx.moveTo(p.x + p.nx * p.w * 0.38, p.y + p.ny * p.w * 0.38); ctx.lineTo(p.x - p.nx * p.w * 0.38, p.y - p.ny * p.w * 0.38); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(153,246,228,0.35)';
+        for (let i = 2; i < n - 2; i += 3) { const p = pts[i]; [-0.76, 0.76].forEach(s => { ctx.beginPath(); ctx.arc(p.x + p.nx * p.w * s, p.y + p.ny * p.w * s, Math.max(1.6, p.w * 0.09), 0, TAU); ctx.fill(); }); }
+        ctx.restore();
+    }
+    function updateLevi(dt) {
+        if (!leviOn()) { if (leviFx.length) leviFx = []; return; }
+        const boss = enemies.find(x => x.bossKey === 'leviathan');
+        if (boss && boss.shieldTextCd > 0) boss.shieldTextCd -= dt;
+        for (const p of leviPillars) {
+            if (p.down > 0) { p.down -= dt; continue; }
+            const dx = player.x - p.x, dy = player.y - p.y, d = Math.hypot(dx, dy) || 1, m = p.r + player.radius;
+            if (d < m) { player.x = p.x + dx / d * m; player.y = p.y + dy / d * m; }
+        }
+        for (let i = leviFx.length - 1; i >= 0; i--) {
+            const f = leviFx[i];
+            f.t += dt;
+            if (f.type === 'tail' && boss) { f.cx = boss.x; f.cy = boss.y; }
+            const live = f.t - f.tele;
+            if (live < 0) continue;
+            if (f.type === 'lane') {
+                if (!f.fired) { f.fired = true; screenShake = Math.max(screenShake, 4); spawnParticles(f.x1, f.y1, '#7dd3fc', 8, 200); }
+                if (!f.hit && live < f.dur && player.invulnTimer <= 0 && segDist(player.x, player.y, f.x1, f.y1, f.x2, f.y2) < f.w / 2 + player.radius * 0.6) { f.hit = true; damagePlayer(f.dmg); }
+            } else if (f.type === 'drop') {
+                if (!f.fired) {
+                    f.fired = true; screenShake = Math.max(screenShake, 7);
+                    spawnParticles(f.x, f.y, '#7dd3fc', 20, 190);
+                    shockwaves.push({ x: f.x, y: f.y, radius: 12, maxRadius: f.r * 1.15, color: '#7dd3fc', life: 0.35, maxLife: 0.35 });
+                    if (Math.hypot(player.x - f.x, player.y - f.y) < f.r + player.radius * 0.6) damagePlayer(f.dmg);
+                }
+            } else if (f.type === 'tail') {
+                const q = Math.min(1, live / f.dur), prev = f.ang, dir = Math.sign(f.a1 - f.a0) || 1;
+                f.ang = f.a0 + (f.a1 - f.a0) * Math.pow(q, 1.35);
+                const bend = leviTailBend(f), dA = f.ang - prev, nst = Math.max(1, Math.ceil(Math.abs(dA) / 0.05));
+                if (!f.hit && live <= f.dur && player.invulnTimer <= 0) {
+                    for (let k = 1; k <= nst && !f.hit; k++) {
+                        const pts = leviTailPts(f, prev + dA * k / nst, bend);
+                        for (let j = 0; j < pts.length - 1 && !f.hit; j++) {
+                            const hw = f.w * (1 - 0.62 * j / (pts.length - 1)) / 2 + player.radius * 0.6;
+                            if (segDist(player.x, player.y, pts[j].x, pts[j].y, pts[j + 1].x, pts[j + 1].y) < hw) {
+                                f.hit = true; damagePlayer(f.dmg, -Math.sin(pts[j].h) * dir, Math.cos(pts[j].h) * dir);
+                            }
+                        }
+                    }
+                }
+                const tp = leviTailPts(f, f.ang, bend), tip = tp[tp.length - 1];
+                if (live <= f.dur && Math.random() < 0.8) { const pp = tp[6 + Math.floor(Math.random() * (tp.length - 6))]; spawnParticles(pp.x, pp.y, '#bae6fd', 2, 110); }
+                if (!f.cracked && q >= 0.9) {
+                    f.cracked = true; screenShake = Math.max(screenShake, 9); AudioEngine.swing();
+                    shockwaves.push({ x: tip.x, y: tip.y, radius: 14, maxRadius: 160, color: '#e0f2fe', life: 0.4, maxLife: 0.4 });
+                    spawnParticles(tip.x, tip.y, '#e0f2fe', 24, 280);
+                }
+            }
+            if (live >= f.dur + (f.type === 'tail' ? 0.25 : 0)) leviFx.splice(i, 1);
+        }
+    }
+    function drawLevi(t) {
+        if (!leviOn()) return;
+        for (const p of leviPillars) {
+            ctx.save();
+            if (p.down > 0) {
+                if (p.down < 1.5 && Math.floor(t / 120) % 2) ctx.globalAlpha = 0.4;
+                for (let k = 0; k < 4; k++) circle(p.x + Math.cos(k * 1.7) * 14, p.y + Math.sin(k * 2.3) * 10, 6 + k, '#475569');
+            } else {
+                ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(p.x + 4, p.y + 6, p.r, p.r * 0.75, 0, 0, TAU); ctx.fill();
+                orb(p.x, p.y, p.r, '#94a3b8', '#475569', '#0f172a');
+                ctx.strokeStyle = 'rgba(125,211,252,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.6, 0, TAU); ctx.stroke();
+            }
+            ctx.restore();
+        }
+        for (const f of leviFx) {
+            const live = f.t - f.tele;
+            ctx.save();
+            if (f.type === 'lane') {
+                const dx = f.x2 - f.x1, dy = f.y2 - f.y1, len = Math.hypot(dx, dy);
+                ctx.translate(f.x1, f.y1); ctx.rotate(Math.atan2(dy, dx));
+                if (live < 0) {
+                    const p = f.t / f.tele;
+                    ctx.fillStyle = `rgba(239,68,68,${0.08 + 0.14 * p})`; ctx.fillRect(0, -f.w / 2, len, f.w);
+                    ctx.strokeStyle = 'rgba(248,113,113,0.8)'; ctx.lineWidth = 2; ctx.setLineDash([14, 10]); ctx.strokeRect(0, -f.w / 2, len, f.w);
+                } else {
+                    const al = Math.max(0, 1 - live / f.dur);
+                    ctx.fillStyle = `rgba(125,211,252,${0.8 * al})`; ctx.fillRect(0, -f.w / 2, len, f.w);
+                    ctx.fillStyle = `rgba(240,249,255,${0.9 * al})`; ctx.fillRect(0, -f.w / 5, len, f.w * 0.4);
+                }
+            } else if (f.type === 'drop') {
+                if (live < 0) {
+                    const p = f.t / f.tele;
+                    ctx.fillStyle = 'rgba(239,68,68,0.15)'; ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = 'rgba(56,189,248,0.35)'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * p, 0, TAU); ctx.fill();
+                } else {
+                    const al = Math.max(0, 1 - live / f.dur);
+                    ctx.strokeStyle = `rgba(186,230,253,${al})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.6 + 0.6 * live / f.dur), 0, TAU); ctx.stroke();
+                }
+            } else if (f.type === 'tail') {
+                const lo = Math.min(f.a0, f.a1), hi = Math.max(f.a0, f.a1);
+                if (live < 0) {
+                    const p = f.t / f.tele;
+                    ctx.fillStyle = `rgba(239,68,68,${0.07 + 0.09 * p})`; ctx.strokeStyle = 'rgba(248,113,113,0.85)'; ctx.lineWidth = 2; ctx.setLineDash([14, 10]);
+                    ctx.beginPath(); ctx.moveTo(f.cx, f.cy); ctx.arc(f.cx, f.cy, f.len, lo, hi); ctx.closePath(); ctx.fill(); ctx.stroke();
+                    ctx.setLineDash([]); ctx.strokeStyle = 'rgba(254,202,202,0.95)'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(f.cx, f.cy); ctx.lineTo(f.cx + Math.cos(f.a1) * f.len, f.cy + Math.sin(f.a1) * f.len); ctx.stroke();
+                }
+                const ang = live < 0 ? f.a0 : f.ang, bend = leviTailBend(f), dir = Math.sign(f.a1 - f.a0) || 1;
+                if (live >= 0 && live <= f.dur) for (let k = 4; k >= 1; k--) drawLeviTail(leviTailPts(f, ang - dir * k * 0.14, bend + k * 0.12), f, 0.16 * (5 - k) / 4, true);
+                drawLeviTail(leviTailPts(f, ang, bend), f, live < 0 ? 0.6 : (live > f.dur ? Math.max(0, 1 - (live - f.dur) / 0.25) : 1), false);
+            }
+            ctx.restore();
+        }
+        const b = enemies.find(x => x.bossKey === 'leviathan');
+        if (!b) return;
+        const q = b.leviTele;
+        if (q && b.move) {
+            ctx.save();
+            if (q.type === 'ram') {
+                ctx.translate(b.x, b.y); ctx.rotate(q.ang);
+                const w = b.radius * 2.5;
+                ctx.fillStyle = q.locked ? 'rgba(239,68,68,0.28)' : `rgba(239,68,68,${0.08 + 0.12 * q.p})`; ctx.fillRect(0, -w / 2, 1100, w);
+                ctx.strokeStyle = q.locked ? '#fecaca' : 'rgba(248,113,113,0.75)'; ctx.lineWidth = 2; ctx.setLineDash(q.locked ? [] : [12, 9]); ctx.strokeRect(0, -w / 2, 1100, w);
+            } else if (q.type === 'dive') {
+                ctx.fillStyle = 'rgba(239,68,68,0.16)'; ctx.strokeStyle = q.p > 0.65 ? '#fecaca' : '#ef4444'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, TAU); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = 'rgba(56,189,248,0.35)'; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * q.p, 0, TAU); ctx.fill();
+            }
+            ctx.restore();
+        }
+        if (!b.hidden && !b.invuln) {
+            ctx.save();
+            if (b.tired > 0) {
+                ctx.strokeStyle = `rgba(250,204,21,${0.6 + 0.3 * Math.sin(t * 0.012)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(b.x, b.y, b.radius + 10, 0, TAU); ctx.stroke();
+            } else {
+                ctx.strokeStyle = 'rgba(125,211,252,0.55)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -t * 0.03;
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.radius + 14, 0, TAU); ctx.stroke();
+            }
+            ctx.restore();
+        }
+    }
+    function buildLeviLayer() {
+        const c = document.createElement('canvas'); c.width = WORLD_W; c.height = WORLD_H;
+        const g = c.getContext('2d'), rnd = seeded(60606), CX = CAVE.cx, CY = CAVE.cy;
+        const path = (sc = 1) => { g.beginPath(); for (let k = 0; k <= 240; k++) { const a = k / 240 * TAU, R = caveR(a) * sc, x = CX + Math.cos(a) * R, y = CY + Math.sin(a) * R; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
+        g.fillStyle = '#020a10'; g.fillRect(0, 0, WORLD_W, WORLD_H);
+        for (let i = 0; i < 160; i++) { g.fillStyle = `hsl(195,30%,${3 + rnd() * 6}%)`; g.beginPath(); g.ellipse(rnd() * WORLD_W, rnd() * WORLD_H, 20 + rnd() * 60, 12 + rnd() * 40, rnd() * 3, 0, TAU); g.fill(); }
+        g.save(); path(); g.clip();
+        const wg = g.createRadialGradient(CX, CY, 40, CX, CY, 620);
+        wg.addColorStop(0, '#0e7490'); wg.addColorStop(0.55, '#0c4a6e'); wg.addColorStop(1, '#082f49');
+        g.fillStyle = wg; g.fillRect(0, 0, WORLD_W, WORLD_H);
+        for (let i = 0; i < 70; i++) {
+            const x = CX + (rnd() - 0.5) * 1100, y = CY + (rnd() - 0.5) * 720, r = 18 + rnd() * 80;
+            g.strokeStyle = `rgba(125,211,252,${0.04 + rnd() * 0.1})`; g.lineWidth = 1.5 + rnd() * 1.5; g.beginPath(); g.ellipse(x, y, r, r * 0.55, 0, 0, TAU); g.stroke();
+        }
+        [90, 60, 34].forEach(w => { path(); g.lineWidth = w; g.strokeStyle = 'rgba(0,0,0,0.22)'; g.stroke(); });
+        g.restore();
+        path(); g.lineWidth = 3; g.strokeStyle = 'rgba(125,211,252,0.35)'; g.stroke();
+        for (let i = 0; i < 80; i++) {
+            const a = rnd() * TAU, R = caveR(a) + 6 + rnd() * 26, x = CX + Math.cos(a) * R, y = CY + Math.sin(a) * R, r = 9 + rnd() * 20;
+            const rg = g.createRadialGradient(x - r * 0.3, y - r * 0.4, 1, x, y, r); rg.addColorStop(0, '#4b6a7a'); rg.addColorStop(1, '#0a1a22');
+            g.fillStyle = rg; g.beginPath(); g.ellipse(x, y, r, r * 0.8, rnd() * 3, 0, TAU); g.fill(); g.strokeStyle = '#020608'; g.lineWidth = 2; g.stroke();
+        }
+        return c;
+    }
+
+    // ===================== Player death: body explodes, then the choice window =====================
+    const DEATH_WIND = 0.55, DEATH_MODAL = 1.9;
+    let deathFx = null;
+    function startDeathFx() {
+        particles = [];
+        deathFx = { t: 0, boomed: false, modal: false, x: player.x, y: player.y, shards: [], embers: [], smoke: [] };
+        AudioEngine.playTone('sine', 160, 360, DEATH_WIND, 0.16);
+    }
+    function updateDeathFx(dt) {
+        if (!deathFx) return;
+        if (gameState !== 'gameover') { deathFx = null; return; }
+        const d = deathFx; d.t += dt;
+        screenShake = Math.max(0, screenShake - dt * 22);
+        floatingTexts.forEach(f => { f.y += f.vy * dt; f.life -= dt; });
+        floatingTexts = floatingTexts.filter(f => f.life > 0);
+        if (!d.boomed && d.t >= DEATH_WIND) {
+            d.boomed = true; screenShake = 24;
+            AudioEngine.playTone('sawtooth', 200, 30, 0.7, 0.24); AudioEngine.playTone('square', 90, 25, 0.5, 0.14);
+            const pal = ['#e2e8f0', '#38bdf8', '#1e293b', '#fcd9b6', '#f43f5e', '#fbbf24'];
+            for (let i = 0; i < 30; i++) {
+                const a = Math.random() * TAU, sp = 120 + Math.random() * 300, n = 3 + (Math.random() * 2 | 0), s = 4 + Math.random() * 6;
+                d.shards.push({ x: d.x, y: d.y, z: 8 + Math.random() * 14, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8, vz: 260 + Math.random() * 320, rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 18, color: pal[i % pal.length], life: 1.6 + Math.random() * 0.5,
+                    pts: Array.from({ length: n }, (_, k) => { const aa = k / n * TAU + Math.random() * 0.6, rr = s * (0.6 + Math.random() * 0.6); return [Math.cos(aa) * rr, Math.sin(aa) * rr]; }) });
+            }
+            for (let i = 0; i < 46; i++) { const a = Math.random() * TAU, sp = 80 + Math.random() * 380; d.embers.push({ x: d.x, y: d.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.8, size: 2 + Math.random() * 3, color: Math.random() > 0.5 ? '#fb7185' : '#fbbf24', life: 0.8 + Math.random() * 0.8, max: 1.6 }); }
+            for (let i = 0; i < 9; i++) { const a = Math.random() * TAU; d.smoke.push({ x: d.x + Math.cos(a) * 14, y: d.y + Math.sin(a) * 10, r: 14 + Math.random() * 10, life: 1.1 + Math.random() * 0.6, max: 1.7 }); }
+        }
+        d.shards.forEach(s => {
+            s.vz -= 900 * dt; s.z += s.vz * dt;
+            if (s.z < 0) { s.z = 0; s.vz = -s.vz * 0.3; if (Math.abs(s.vz) < 40) s.vz = 0; s.vx *= 0.55; s.vy *= 0.55; }
+            if (s.z === 0) { const f = Math.pow(0.02, dt); s.vx *= f; s.vy *= f; s.vr *= f; }
+            s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt; s.life -= dt;
+        });
+        d.embers.forEach(e => { const f = Math.pow(0.12, dt); e.vx *= f; e.vy = e.vy * f - 20 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.life -= dt; });
+        d.smoke.forEach(s => { s.r += 30 * dt; s.y -= 18 * dt; s.life -= dt; });
+        d.shards = d.shards.filter(s => s.life > 0); d.embers = d.embers.filter(e => e.life > 0); d.smoke = d.smoke.filter(s => s.life > 0);
+        if (!d.modal && d.t >= DEATH_MODAL) {
+            d.modal = true;
+            const m = document.getElementById('gameOverModal');
+            m.style.transition = 'opacity .5s'; m.style.opacity = '0'; m.classList.remove('hidden');
+            requestAnimationFrame(() => requestAnimationFrame(() => { m.style.opacity = '1'; }));
+        }
+    }
+    function drawDeathPlayer(t) {
+        const d = deathFx, k = Math.min(1, d.t / DEATH_WIND);
+        if (!d.boomed) { // charging: shake, flicker, swell, ring collapses inward
+            player.hitFlash = Math.floor(d.t * 24) % 2 ? 0.1 : 0;
+            ctx.save();
+            ctx.translate(player.x + (Math.random() - 0.5) * 7 * k, player.y + (Math.random() - 0.5) * 7 * k);
+            const sc = 1 + 0.16 * k * k; ctx.scale(sc, sc); ctx.translate(-player.x, -player.y);
+            drawPlayer(t);
+            ctx.restore();
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            glow(player.x, player.y, 30 + 90 * k, '251,113,133', 0.25 + 0.5 * k);
+            ctx.strokeStyle = `rgba(254,205,211,${0.8 * (1 - k)})`; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(player.x, player.y, 110 * (1 - k) + 20, 0, TAU); ctx.stroke();
+            ctx.restore();
+            return;
+        }
+        const b = d.t - DEATH_WIND;
+        ctx.fillStyle = `rgba(0,0,0,${Math.min(0.5, b * 1.5)})`; ctx.beginPath(); ctx.ellipse(d.x, d.y + 4, 40, 21, 0, 0, TAU); ctx.fill();
+        d.smoke.forEach(s => { ctx.fillStyle = `rgba(24,12,34,${0.5 * Math.min(1, s.life / s.max * 1.6)})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill(); });
+        d.shards.forEach(s => {
+            ctx.globalAlpha = Math.min(1, s.life / 0.35);
+            ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(s.x, s.y + 3, 5, 2.5, 0, 0, TAU); ctx.fill();
+            ctx.save(); ctx.translate(s.x, s.y - s.z); ctx.rotate(s.rot);
+            ctx.beginPath(); s.pts.forEach(p => ctx.lineTo(p[0], p[1])); ctx.closePath();
+            ctx.fillStyle = s.color; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+        });
+        ctx.globalAlpha = 1;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        glow(d.x, d.y, 120 + 60 * b, '255,200,160', Math.max(0, 0.9 - b * 1.4));
+        [0, 0.12].forEach((dl, i) => {
+            const q = (b - dl) / 0.5; if (q <= 0 || q >= 1) return;
+            ctx.strokeStyle = `rgba(${i ? '251,113,133' : '255,235,220'},${0.9 * (1 - q)})`; ctx.lineWidth = 6 * (1 - q) + 1;
+            ctx.beginPath(); ctx.arc(d.x, d.y, 18 + 190 * q, 0, TAU); ctx.stroke();
+        });
+        d.embers.forEach(e => {
+            const a = Math.max(0, e.life / e.max); ctx.fillStyle = e.color;
+            ctx.globalAlpha = a * 0.25; ctx.beginPath(); ctx.arc(e.x, e.y, e.size * 2.6, 0, TAU); ctx.fill();
+            ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(e.x, e.y, e.size, 0, TAU); ctx.fill();
+        });
+        ctx.restore();
+    }
+
     // ===================== Character window (paper-doll) =====================
     let cwSel = null, cwHover = null;
     const CW_KEY = { weapon: 'equippedWeapon', helmet: 'equippedHelmet', armor: 'equippedArmor', boots: 'equippedBoots' };
@@ -2490,7 +3668,7 @@
         set('cwGold', player.gold);
         set('cwStam', typeof maxStamina === 'function' ? maxStamina() : 100);
         set('cwCrit', Math.round((0.1 + player.agi * 0.01) * 100) + '%');
-        set('cwDash', getDashCooldownMax().toFixed(2) + ' วิ');
+        set('cwDash', 'ไม่มี (เสีย Stamina 26)');
         document.querySelectorAll('#statsModal .eq-slot').forEach(b => {
             const t = cwTarget(b);
             b.classList.toggle('filled', !!t);
@@ -2747,6 +3925,7 @@
         if (!r || !r.ok) return false;
         const d = r.data;
         player = Object.assign(createDefaultPlayer(), d.player);
+        if (!d.player.wpv) { player.wpv = 0; migratePlayerV24(); }
         floor = d.floor || 1;
         ngPlus = d.ngPlus || 0;
         playTime = d.playTime || 0;
@@ -2875,13 +4054,14 @@
 
 
     function goToMenu() {
+        flushLoot();
         saveGame();
         hideBossCountdown();
-        ['statsModal', 'shopModal', 'gearShopModal', 'treeModal', 'forgeModal', 'gateModal', 'gameOverModal', 'victoryModal'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.add('hidden'); });
+        ['statsModal', 'shopModal', 'gearShopModal', 'treeModal', 'forgeModal', 'gateModal', 'dwarfModal', 'anvilModal', 'leviModal', 'gameOverModal', 'victoryModal'].forEach(id => { const e = document.getElementById(id); if (e) e.classList.add('hidden'); });
         document.getElementById('toastArea').innerHTML = '';
         enemies = []; projectiles = []; aoeTelegraphs = []; poisonPools = []; fireZones = []; lavaSurge = null; slowZones = []; shockwaves = [];
         particles = []; slashEffects = []; floatingTexts = []; playerMeteors = [];
-        portal = null; lobbyPortal = null; lobbyCamp = null; lobbyShop = null; lobbyCraft = null; lobbyGate = null;
+        portal = null; lobbyPortal = null; lobbyCamp = null; lobbyShop = null; lobbyCraft = null; lobbyDwarf = null; lobbyGate = null; lobbyLevi = null;
         rematch = null; keys = {}; mouse.down = false;
         player = null; currentSlot = null; wavePhase = 'lobby'; gameState = 'menu';
         document.getElementById('hudLayer').classList.add('hidden');
@@ -2905,19 +4085,29 @@
             player.swingDuration = 0.14;
             player.swingStartAngle = -0.15;
             player.swingEndAngle = 0.15;
-            projectiles.push({
+            const pierce = wLv('bow') >= 10 ? 1 : 0;
+            const shootArrow = (ang, m) => projectiles.push({
                 fromPlayer: true,
                 kind: 'player_arrow',
-                x: player.x + Math.cos(aimAngle) * 20,
-                y: player.y + Math.sin(aimAngle) * 20,
-                vx: Math.cos(aimAngle) * 560,
-                vy: Math.sin(aimAngle) * 560,
+                x: player.x + Math.cos(ang) * 20,
+                y: player.y + Math.sin(ang) * 20,
+                vx: Math.cos(ang) * 560,
+                vy: Math.sin(ang) * 560,
                 radius: 7,
-                dmg: Math.round(getPlayerAtk() * 1.1),
+                dmg: Math.round(getPlayerAtk() * 1.1 * m),
                 color: '#38bdf8',
-                angle: aimAngle,
+                angle: ang,
+                pierce,
                 life: 1.4
             });
+            shootArrow(aimAngle, 1);
+            if (wLv('bow') >= 50) {
+                player.shotCount = (player.shotCount || 0) + 1;
+                if (player.shotCount % 5 === 0) {
+                    shootArrow(aimAngle - 0.22, 0.8); shootArrow(aimAngle + 0.22, 0.8);
+                    spawnText(player.x, player.y - 44, '🏹 ห่าฝนธนู!', '#38bdf8', 16);
+                }
+            }
             return;
         }
 
@@ -2927,6 +4117,7 @@
             player.swingDuration = 0.2;
             player.swingStartAngle = -0.5;
             player.swingEndAngle = 0.5;
+            const staffMul = wearing('c_night_staff') ? 1.35 : 1;
             projectiles.push({
                 fromPlayer: true,
                 kind: 'player_magic',
@@ -2935,10 +4126,18 @@
                 vx: Math.cos(aimAngle) * 400,
                 vy: Math.sin(aimAngle) * 400,
                 radius: 12,
-                dmg: Math.round(getPlayerAtk() * 1.35),
+                dmg: Math.round(getPlayerAtk() * 1.35 * staffMul),
                 color: '#c084fc',
                 life: 1.35
             });
+            player.castCount = (player.castCount || 0) + 1;
+            if (wLv('staff') >= 50 && player.castCount % 6 === 0) {
+                let tx = mouse.worldX, ty = mouse.worldY;
+                const d = Math.hypot(tx - player.x, ty - player.y);
+                if (d > 480) { tx = player.x + (tx - player.x) * 480 / d; ty = player.y + (ty - player.y) * 480 / d; }
+                playerMeteors.push({ x: tx, y: ty, t: 0.65, dmg: Math.round(getPlayerAtk() * 2.5 * staffMul) });
+                spawnText(player.x, player.y - 48, '☄️ อุกกาบาตเรียกฟ้า!', '#fb923c', 18);
+            }
             return;
         }
 
@@ -2997,6 +4196,9 @@
             screenShake = Math.max(screenShake, 5);
         }
 
+        if (wep === 'sword' && step === 2 && wLv('sword') >= 10) dmgMult *= 1.3;
+        const riBuff = (wep === 'sword' && player.riposteBuff > 0) ? 2 : 1;
+
         player.swingTimer = swingDur;
         player.swingDuration = swingDur;
         player.swingStartAngle = startOff;
@@ -3034,7 +4236,7 @@
 
                 if (Math.abs(diff) <= arc / 2 + 0.35 || dist < e.radius + 22) {
                     const isCrit = Math.random() < (0.1 + player.agi * 0.01 + (step === 2 ? 0.15 : 0));
-                    const dmg = Math.round(getPlayerAtk() * dmgMult * (0.9 + Math.random() * 0.2) * (isCrit ? 1.65 : 1));
+                    const dmg = Math.round(getPlayerAtk() * dmgMult * (0.9 + Math.random() * 0.2) * (isCrit ? 1.65 : 1) * riBuff);
                     damageEnemy(e, dmg, aimAngle, isCrit, step === 2);
                     hitAny = true;
                 }
@@ -3045,12 +4247,33 @@
             AudioEngine.hit();
             hitstopTimer = step === 2 ? 0.048 : 0.028;
             screenShake = Math.max(screenShake, step === 2 ? 7 : 4);
+            if (riBuff > 1) { player.riposteBuff = 0; spawnText(player.x, player.y - 60, 'สวนกลับ!', '#fb923c', 20); }
+            if (wep === 'sword' && wLv('sword') >= 50) {
+                player.swordHits = (player.swordHits || 0) + 1;
+                if (player.swordHits % 5 === 0) weaponShockwave(150, 2.2, '#38bdf8', '🌊 คลื่นดาบ!');
+            }
+            if (wp('greatsword', 50)) weaponShockwave(175, 0.8, '#fb923c', null);
         }
     }
 
-    function damageEnemy(e, dmg, hitAngle, isCrit = false, isHeavy = false) {
+    function damageEnemy(e, dmg, hitAngle, isCrit = false, isHeavy = false, isDot = false) {
         if (e.invuln) return;
+        if (!isDot) {
+            if (wp('greatsword', 30) && e.hp < e.maxHp * 0.35) dmg = Math.round(dmg * 1.5);
+            if (wp('bow', 30) && Math.hypot(e.x - player.x, e.y - player.y) > 280) dmg = Math.round(dmg * 1.35);
+        }
         if (e.isBoss && e.tired > 0) dmg = Math.round(dmg * SOULS.tiredBonus);
+        if (e.bossKey === 'leviathan' && !(e.tired > 0)) {
+            dmg = Math.max(1, Math.round(dmg * LEVI.shield));
+            if (!(e.shieldTextCd > 0)) { spawnText(e.x, e.y - e.radius - 18, '🛡️ เกล็ดน้ำป้องกัน', '#7dd3fc', 14); e.shieldTextCd = 1.6; }
+        }
+        if (isDot) {
+            e.hp -= dmg;
+            if (e.isBoss && !e.p2 && e.hp <= e.maxHp * SOULS.phase2At) { e.hp = Math.ceil(e.maxHp * SOULS.phase2At); e.p2Pending = true; e.invuln = true; }
+            spawnText(e.x + (Math.random() - 0.5) * 14, e.y - e.radius - 4, `${dmg}`, '#fb923c', 13);
+            if (e.hp <= 0) killEnemy(e); else if (e.isBoss) updateHud();
+            return;
+        }
         if (e.riposte) { e.riposte = false; dmg = Math.round(dmg * 2.5); isCrit = true; }
         if (wearing('c_venom_bow')) player.hp = Math.min(player.maxHp, player.hp + Math.min(dmg, Math.max(0, e.hp)) * 0.05);
         e.hp -= dmg;
@@ -3105,13 +4328,18 @@
 
         if (e.isBoss) {
             wavePhase = 'cleared';
+            leviFx = [];
             projectiles = []; aoeTelegraphs = []; poisonPools = []; fireZones = []; lavaSurge = null; slowZones = [];
             screenShake = 14;
             AudioEngine.levelUp();
-            onBossKilled();
+            const bossMat = onBossKilled();
+            saveGame();
+            startBossDeath(e, bossMat, () => {
+                showToast(`${bossMat.icon} ${bossMat.name} x3 ตกอยู่บนพื้น เดินไปเก็บได้เลย!`, 'text-sky-300');
+                if (leviToastPending) { leviToastPending = false; setTimeout(() => showToast('🌊 ผนึกแตกออก! ประตูเลวีอาธาน (ขวาบนของ Lobby) เปิดแล้ว!', 'text-cyan-300'), 2200); }
             if (rematch) {
                 portal = null;
-                lobbyPortal = { x: WORLD_W / 2, y: WORLD_H / 2, radius: 40, pulse: 0, activationDelay: 1.5, targetFloor: savedFloor, label: 'กลับสู่ Lobby (แคมป์)' };
+                lobbyPortal = { x: WORLD_W / 2, y: WORLD_H / 2, radius: 40, pulse: 0, activationDelay: 1.2, targetFloor: savedFloor, label: 'กลับสู่ Lobby (แคมป์)' };
             } else if (floor >= 5) {
                 document.getElementById('vicLv').textContent = player.lv;
                 document.getElementById('vicNg').textContent = ngPlus + 1;
@@ -3123,7 +4351,7 @@
                     y: WORLD_H / 2,
                     radius: 40,
                     pulse: 0,
-                    activationDelay: 1.5,
+                    activationDelay: 1.2,
                     targetFloor: floor + 1,
                     label: `ไปต่อชั้นที่ ${floor + 1}`
                 };
@@ -3132,13 +4360,14 @@
                     y: WORLD_H / 2,
                     radius: 40,
                     pulse: 0,
-                    activationDelay: 1.5,
+                    activationDelay: 1.2,
                     targetFloor: floor + 1,
                     label: `กลับสู่ Lobby (แคมป์)`
                 };
                 showToast(`🎉 ปราบบอสสำเร็จ! เลือกเข้าประตูกลับ Lobby หรือไปต่อชั้นที่ ${floor + 1}`, 'text-emerald-400');
             }
-            saveGame();
+                saveGame();
+            });
         } else if (wavePhase === 'monsters' && enemies.length === 0) {
             startBossCountdown();
         }
@@ -3152,7 +4381,7 @@
             player.lv++;
             player.expToNext = Math.round(player.expToNext * 1.28 + 30);
             player.statPoints += 3;
-            ensureProgress(); player.skillPoints++;
+            ensureProgress();
             recalcPlayerStats(true);
             player.hp = player.maxHp;
             AudioEngine.levelUp();
@@ -3166,7 +4395,8 @@
         if (player.invulnTimer > 0 || gameState !== 'playing') return;
         if (src && player.parryTimer > 0) { parrySuccess(src); return; }
         if (player.shieldTimer > 0) return;
-        const dmg = Math.max(1, Math.round(rawDmg - getPlayerDef()));
+        let dmg = Math.max(1, Math.round(rawDmg - getPlayerDef()));
+        if (wp('greatsword', 10) && player.attackCooldown > 0.15) dmg = Math.max(1, Math.round(dmg * 0.65));
         player.hp -= dmg;
         player.invulnTimer = 0.55;
         player.hitFlash = 0.16;
@@ -3187,14 +4417,14 @@
             gameState = 'gameover';
             document.getElementById('goFloor').textContent = floor;
             document.getElementById('goLv').textContent = player.lv;
-            document.getElementById('gameOverModal').classList.remove('hidden');
+            startDeathFx();
             saveGame();
         }
         updateHud();
     }
 
     function performDash() {
-        if (player.dashCooldown > 0 || player.dashTimer > 0 || gameState !== 'playing' || gamePaused()) return;
+        if (player.dashTimer > 0 || gameState !== 'playing' || gamePaused()) return;
         if (!spendStamina(26)) return;
         let dx = 0, dy = 0;
         if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
@@ -3215,7 +4445,6 @@
         player.dashDirY = dy;
         player.dashTimer = 0.18;
         player.invulnTimer = Math.max(player.invulnTimer, 0.28);
-        player.dashCooldown = getDashCooldownMax();
         AudioEngine.dash();
         spawnParticles(player.x, player.y, '#a7f3d0', 10, 110);
     }
@@ -3246,7 +4475,6 @@
         }
 
         if (player.attackCooldown > 0) player.attackCooldown -= dt;
-        if (player.dashCooldown > 0) player.dashCooldown -= dt;
         if (player.invulnTimer > 0) player.invulnTimer -= dt;
         if (player.hitFlash > 0) player.hitFlash -= dt;
         if (player.slowTimer > 0) player.slowTimer -= dt;
@@ -3375,6 +4603,9 @@
 
                 if (soulsBoss(e, dt)) {
                     // ท่า Souls กำลังทำงาน
+                } else if (e.bossKey === 'leviathan') {
+                    e.hidden = false; e.leviTele = null;
+                    if (dist > 300) { const sp = e.speed * 0.6; e.x += dx / dist * sp * dt; e.y += dy / dist * sp * dt; }
                 } else if (e.bossKey === 'king_slime') {
                     if (e.jumping) {
                         e.jumpTimer -= dt;
@@ -3442,6 +4673,18 @@
                         e.attackTimer -= dt;
                         e.scaleX = 1.12; e.scaleY = 0.9;
                         if (e.attackTimer <= 0) {
+                            e.attackState = 'rush_cleave';
+                            e.attackTimer = 0.18;
+                            e.rushLeft = Math.max(0, Math.min(340, dist - 60 - player.radius));
+                            e.rushSpd = e.rushLeft / 0.18;
+                            AudioEngine.dash(); spawnParticles(e.x, e.y, '#cbd5e1', 10, 120);
+                        }
+                    } else if (e.attackState === 'rush_cleave') {
+                        e.attackTimer -= dt;
+                        const stp = Math.min(e.rushLeft, e.rushSpd * dt);
+                        e.x += Math.cos(e.attackAngle) * stp; e.y += Math.sin(e.attackAngle) * stp; e.rushLeft -= stp;
+                        e.scaleX = 1.28; e.scaleY = 0.82;
+                        if (e.attackTimer <= 0) {
                             e.attackState = 'idle';
                             AudioEngine.swing();
                             screenShake = Math.max(screenShake, 8);
@@ -3492,7 +4735,7 @@
                         e.y += (dy / dist) * e.speed * dt;
                         e.patternTimer -= dt;
                         if (e.patternTimer <= 0) {
-                            if (dist < 145) {
+                            if (dist < 330) {
                                 e.attackState = 'windup_cleave';
                                 e.attackAngle = Math.atan2(dy, dx);
                                 e.attackTimer = 0.55;
@@ -3734,20 +4977,26 @@
                     const e = enemies[j];
                     if (e.isBoss && e.jumping && e.jumpPhase === 'hover') continue;
                     if (Math.hypot(p.x - e.x, p.y - e.y) < p.radius + e.radius) {
+                        if (p.hitIds && p.hitIds.includes(e)) continue;
                         hit = true;
                         const ang = Math.atan2(p.vy, p.vx);
                         const isCrit = Math.random() < (0.1 + player.agi * 0.01);
                         const finalDmg = Math.round(p.dmg * (isCrit ? 1.55 : 1));
                         if (p.kind === 'player_magic') {
-                            shockwaves.push({ x: p.x, y: p.y, radius: 10, maxRadius: 85, color: '#c084fc', life: 0.28, maxLife: 0.28 });
+                            const aoe = wp('staff', 30) ? 120 : 85, burn = wp('staff', 10);
+                            shockwaves.push({ x: p.x, y: p.y, radius: 10, maxRadius: aoe, color: '#c084fc', life: 0.28, maxLife: 0.28 });
                             spawnParticles(p.x, p.y, '#c084fc', 14, 150);
-                            enemies.forEach(t => {
-                                if (Math.hypot(t.x - p.x, t.y - p.y) < 85 + t.radius) {
+                            [...enemies].forEach(t => {
+                                if (enemies.includes(t) && Math.hypot(t.x - p.x, t.y - p.y) < aoe + t.radius) {
+                                    if (burn) t.burnT = 3;
                                     damageEnemy(t, finalDmg, ang, isCrit, true);
                                 }
                             });
                         } else {
                             damageEnemy(e, finalDmg, ang, isCrit, false);
+                            if (p.kind === 'player_arrow' && p.pierce > 0) {
+                                p.pierce--; (p.hitIds = p.hitIds || []).push(e); hit = false;
+                            }
                         }
                         AudioEngine.hit();
                         break;
@@ -3789,6 +5038,8 @@
         }
 
         updateLava(dt);
+        updateLevi(dt);
+        updateDeathLoot(dt);
 
         for (let i = shockwaves.length - 1; i >= 0; i--) {
             const sw = shockwaves[i];
@@ -3839,12 +5090,14 @@
     }
 
     function getFloorLayer() {
-        const key = wavePhase === 'lobby' ? 'lobby' : 'f' + Math.min(5, floor);
+        const key = wavePhase === 'lobby' ? 'lobby' : 'f' + Math.min(6, floor);
         if (floorCache[key]) return floorCache[key];
         if (key === 'f1') return (floorCache[key] = buildCaveLayer());
         if (key === 'f2') return (floorCache[key] = buildCryptLayer());
         if (key === 'f3') return (floorCache[key] = buildNestLayer());
         if (key === 'f4') return (floorCache[key] = buildLavaLayer());
+        if (key === 'f5') return (floorCache[key] = buildThroneLayer());
+        if (key === 'f6') return (floorCache[key] = buildLeviLayer());
         const themes = {
             lobby: { h: 145, s: 14, l: 13, moss: '74,160,90' },
             f1: { h: 160, s: 10, l: 12, moss: '52,180,120' },
@@ -4009,6 +5262,172 @@
         ctx.restore();
     }
 
+    // ===================== Leviathan model (sea serpent) =====================
+    function drawLeviathanBody(e, t, col, r, a) {
+        const open = e.qteBite || e.tired > 0 ? 1 : (e.leviTele && e.leviTele.type === 'ram' ? 0.45 + 0.55 * e.leviTele.p : 0.3 + 0.1 * Math.sin(t * 0.004));
+        const sway = Math.sin(t * 0.003);
+        ctx.save();
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        // --- foam rings on the water ---
+        for (let i = 0; i < 3; i++) {
+            const p = (t * 0.0012 + i / 3) % 1;
+            ctx.strokeStyle = `rgba(224,242,254,${0.55 * (1 - p)})`; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.ellipse(0, r * 0.8, r * (1.0 + p * 0.55), r * (0.34 + p * 0.18), 0, 0, TAU); ctx.stroke();
+        }
+        // --- serpent body curling up behind the head ---
+        const N = 28, P = [];
+        for (let i = 0; i <= N; i++) {
+            const u = i / N;
+            P.push({ x: Math.sin(u * 3.6 + t * 0.0022) * r * 0.85 * u, y: -r * (0.4 + u * 2.7), w: r * (0.72 * (1 - u) + 0.09) });
+        }
+        P.forEach((p, i) => {
+            const p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(N, i + 1)];
+            let tx = p1.x - p0.x, ty = p1.y - p0.y; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m;
+            p.tx = tx; p.ty = ty; p.nx = -ty; p.ny = tx;
+        });
+        // dorsal sail along the left edge
+        for (let i = 1; i <= N - 3; i += 2) {
+            const p = P[i], q = P[i + 2], u = i / N;
+            const h = (r * 0.55 * (1 - u * 0.65) + 7) * (i % 4 === 1 ? 1 : 0.78);
+            const b0 = [p.x - p.nx * p.w, p.y - p.ny * p.w], b1 = [q.x - q.nx * q.w, q.y - q.ny * q.w];
+            const tip = [(b0[0] + b1[0]) / 2 - p.nx * h + p.tx * h * 0.55, (b0[1] + b1[1]) / 2 - p.ny * h + p.ty * h * 0.55];
+            poly([b0, tip, b1], col('#38bdf8'), '#082f49', 1.5);
+        }
+        // tail fluke
+        {
+            const q = P[N];
+            ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.atan2(q.ty, q.tx) + Math.sin(t * 0.005) * 0.12);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(r * 0.5, -r * 0.6, r * 1.05, -r * 0.8);
+            ctx.quadraticCurveTo(r * 0.66, -r * 0.15, r * 0.82, 0);
+            ctx.quadraticCurveTo(r * 0.66, r * 0.15, r * 1.05, r * 0.8);
+            ctx.quadraticCurveTo(r * 0.5, r * 0.6, 0, 0);
+            ctx.fillStyle = col('rgba(56,189,248,0.85)'); ctx.fill();
+            ctx.strokeStyle = '#082f49'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.strokeStyle = 'rgba(8,47,73,0.7)'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r * 0.95, -r * 0.62); ctx.moveTo(0, 0); ctx.lineTo(r * 0.8, 0); ctx.moveTo(0, 0); ctx.lineTo(r * 0.95, r * 0.62); ctx.stroke();
+            ctx.restore();
+        }
+        // body silhouette
+        const bg = ctx.createLinearGradient(0, -r * 3.2, 0, -r * 0.3);
+        bg.addColorStop(0, '#0c4a6e'); bg.addColorStop(0.5, '#0e7490'); bg.addColorStop(1, '#0d9488');
+        ctx.beginPath();
+        P.forEach((p, i) => { const x = p.x + p.nx * p.w, y = p.y + p.ny * p.w; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        for (let i = N; i >= 0; i--) { const p = P[i]; ctx.lineTo(p.x - p.nx * p.w, p.y - p.ny * p.w); }
+        ctx.closePath();
+        ctx.fillStyle = col(bg); ctx.fill();
+        ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 2.5; ctx.stroke();
+        // belly plates
+        ctx.beginPath();
+        P.forEach((p, i) => { const x = p.x + p.nx * p.w * 0.4, y = p.y + p.ny * p.w * 0.4; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+        for (let i = N; i >= 0; i--) { const p = P[i]; ctx.lineTo(p.x - p.nx * p.w * 0.4, p.y - p.ny * p.w * 0.4); }
+        ctx.closePath();
+        ctx.fillStyle = col('rgba(204,251,241,0.4)'); ctx.fill();
+        ctx.strokeStyle = 'rgba(4,47,46,0.4)'; ctx.lineWidth = 1.4;
+        for (let i = 1; i < N; i += 2) {
+            const p = P[i];
+            ctx.beginPath(); ctx.moveTo(p.x + p.nx * p.w * 0.4, p.y + p.ny * p.w * 0.4); ctx.lineTo(p.x - p.nx * p.w * 0.4, p.y - p.ny * p.w * 0.4); ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(153,246,228,0.35)';
+        for (let i = 2; i < N - 2; i += 3) {
+            const p = P[i];
+            [-0.78, 0.78].forEach(s => { ctx.beginPath(); ctx.arc(p.x + p.nx * p.w * s, p.y + p.ny * p.w * s, Math.max(1.4, p.w * 0.09), 0, TAU); ctx.fill(); });
+        }
+        // --- webbed side fins ---
+        for (const side of [-1, 1]) {
+            ctx.save();
+            ctx.translate(side * r * 0.8, r * 0.05); ctx.scale(side, 1); ctx.rotate(Math.sin(t * 0.004 + (side > 0 ? 1 : 0)) * 0.16);
+            const tips = [[1.5, -0.8], [1.8, -0.3], [1.75, 0.25], [1.4, 0.72]];
+            const fg = ctx.createLinearGradient(0, 0, r * 1.8, 0);
+            fg.addColorStop(0, 'rgba(14,116,144,0.95)'); fg.addColorStop(1, 'rgba(125,211,252,0.55)');
+            ctx.beginPath(); ctx.moveTo(0, -r * 0.2);
+            tips.forEach(([x, y], k) => {
+                const pr = k ? tips[k - 1] : [0.2, -0.2];
+                ctx.quadraticCurveTo(((pr[0] + x) / 2 - 0.25) * r, ((pr[1] + y) / 2 + 0.05) * r, x * r, y * r);
+            });
+            ctx.lineTo(0, r * 0.4); ctx.closePath();
+            ctx.fillStyle = col(fg); ctx.fill();
+            ctx.strokeStyle = '#082f49'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.strokeStyle = 'rgba(8,47,73,0.75)'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); tips.forEach(([x, y]) => { ctx.moveTo(0, 0); ctx.lineTo(x * r, y * r); }); ctx.stroke();
+            ctx.restore();
+        }
+        // --- head crest ---
+        poly([[-r * 0.45, -r * 0.8], [-r * 0.78, -r * 1.5], [-r * 0.14, -r * 0.95]], col('#38bdf8'), '#082f49', 2);
+        poly([[r * 0.45, -r * 0.8], [r * 0.78, -r * 1.5], [r * 0.14, -r * 0.95]], col('#38bdf8'), '#082f49', 2);
+        poly([[-r * 0.2, -r * 0.95], [0, -r * 1.78], [r * 0.2, -r * 0.95]], col('#7dd3fc'), '#082f49', 2);
+        // --- head ---
+        const hg = ctx.createRadialGradient(-r * 0.3, -r * 0.5, r * 0.1, 0, 0, r * 1.25);
+        hg.addColorStop(0, '#99f6e4'); hg.addColorStop(0.45, '#14b8a6'); hg.addColorStop(1, '#042f2e');
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.02);
+        ctx.bezierCurveTo(r * 0.95, -r * 1.0, r * 1.22, -r * 0.1, r * 0.98, r * 0.5);
+        ctx.bezierCurveTo(r * 0.8, r * 0.95, r * 0.3, r * 1.08, 0, r * 1.08);
+        ctx.bezierCurveTo(-r * 0.3, r * 1.08, -r * 0.8, r * 0.95, -r * 0.98, r * 0.5);
+        ctx.bezierCurveTo(-r * 1.22, -r * 0.1, -r * 0.95, -r * 1.0, 0, -r * 1.02);
+        ctx.closePath();
+        ctx.fillStyle = col(hg); ctx.fill();
+        ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.62, r * 0.3, r * 0.14, -0.5, 0, TAU); ctx.fill();
+        // gill slits
+        ctx.strokeStyle = 'rgba(4,47,46,0.65)'; ctx.lineWidth = 2;
+        for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+            const y = -r * 0.02 + k * r * 0.15;
+            ctx.beginPath(); ctx.moveTo(s * r * (0.72 - k * 0.03), y); ctx.quadraticCurveTo(s * r * 0.86, y + r * 0.02, s * r * (0.94 - k * 0.04), y + r * 0.1); ctx.stroke();
+        }
+        // angry brows
+        ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 4.5;
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * r * 0.08, -r * 0.3); ctx.lineTo(s * r * 0.64, -r * 0.5); ctx.stroke(); }
+        // --- mouth ---
+        const y0 = r * 0.34, y1 = r * (0.56 + 0.42 * open), mw = r * 0.74;
+        ctx.beginPath();
+        ctx.moveTo(-mw, y0); ctx.quadraticCurveTo(0, y0 - r * 0.14, mw, y0);
+        ctx.quadraticCurveTo(r * 0.62, y1, 0, y1 + r * 0.12); ctx.quadraticCurveTo(-r * 0.62, y1, -mw, y0);
+        ctx.closePath();
+        const mg = ctx.createLinearGradient(0, y0, 0, y1);
+        mg.addColorStop(0, '#1c0710'); mg.addColorStop(1, '#4c0519');
+        ctx.fillStyle = col(mg); ctx.fill();
+        ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = col('#be123c');
+        ctx.beginPath(); ctx.ellipse(0, y1 - r * 0.06, r * 0.34, r * 0.12 + r * 0.05 * open, 0, 0, TAU); ctx.fill();
+        for (let k = 0; k < 8; k++) {
+            const f = (k - 3.5) / 3.5, x = f * mw * 0.88, big = Math.abs(f) > 0.7, hh = r * (big ? 0.3 : 0.17);
+            const yb = y0 - r * 0.07 * (1 - f * f) + r * 0.02, w = r * 0.07;
+            poly([[x - w, yb], [x, yb + hh], [x + w, yb]], col('#f8fafc'), '#082f49', 1);
+            const yl = y1 + r * 0.07 * (1 - f * f) - r * 0.01, hl = r * (big ? 0.22 : 0.13);
+            poly([[x - w * 0.9, yl], [x, yl - hl], [x + w * 0.9, yl]], col('#e2e8f0'), '#082f49', 1);
+        }
+        // nostrils + eyes
+        ctx.fillStyle = '#042f2e';
+        [-1, 1].forEach(s => { ctx.beginPath(); ctx.ellipse(s * r * 0.13, r * 0.14, r * 0.04, r * 0.06, 0, 0, TAU); ctx.fill(); });
+        eyes(r, a, '#fef08a', '253,224,71');
+        {
+            const ox = Math.cos(a) * r * 0.2, oy = Math.sin(a) * r * 0.13, er = Math.max(2.3, r * 0.12);
+            ctx.fillStyle = '#1c1917';
+            [-0.32, 0.32].forEach(s => { ctx.beginPath(); ctx.ellipse(s * r + ox, -r * 0.15 + oy, er * 0.3, er * 0.95, 0, 0, TAU); ctx.fill(); });
+        }
+        // --- glowing barbels ---
+        for (const s of [-1, 1]) {
+            const w = sway * r * 0.18 * s, ex = s * (r * 1.45 + w * 0.5), ey = r * 1.55;
+            ctx.beginPath(); ctx.moveTo(s * r * 0.55, r * 0.85);
+            ctx.bezierCurveTo(s * (r * 0.95 + w), r * 1.15, s * r * 1.3, r * 1.1 + w, ex, ey);
+            ctx.strokeStyle = '#042f2e'; ctx.lineWidth = 6; ctx.stroke();
+            ctx.strokeStyle = col('#2dd4bf'); ctx.lineWidth = 3; ctx.stroke();
+            circle(ex, ey, 4.2, col('#a5f3fc'));
+            ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(ex, ey, 20, '103,232,249', 0.55 + 0.2 * Math.sin(t * 0.008 + s)); ctx.restore();
+        }
+        // water dripping off the jaw
+        for (let k = 0; k < 4; k++) {
+            const p = (t * 0.0007 + k / 4) % 1;
+            ctx.globalAlpha = 1 - p;
+            circle((k - 1.5) * r * 0.34, y1 + r * 0.25 + p * r * 0.9, 2.3, '#bae6fd');
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+    }
+
     function drawMonsterBody(e, t, flash) {
         const r = e.radius, a = e.angle || 0;
         const k = e.isBoss ? e.bossKey : e.type;
@@ -4110,6 +5529,18 @@
             if (big) {
                 poly([[-r * 0.3, r * 0.75], [-r * 0.15, r * 1.2], [-r * 0.02, r * 0.8]], '#f8fafc');
                 poly([[r * 0.3, r * 0.75], [r * 0.15, r * 1.2], [r * 0.02, r * 0.8]], '#f8fafc');
+            }
+        } else if (k === 'leviathan') {
+            if (e.hidden) {
+                ctx.save(); ctx.globalAlpha = 0.4;
+                for (let i = 0; i < 3; i++) { ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, r * (0.5 + ((t * 0.002 + i / 3) % 1)), 0, TAU); ctx.stroke(); }
+                ctx.restore();
+            } else {
+                drawLeviathanBody(e, t, col, r, a);
+                ctx.save(); ctx.globalCompositeOperation = 'lighter';
+                const ex = e.tired > 0;
+                glow(0, -r * 0.5, r * (ex ? 0.8 : 0.5), ex ? '250,204,21' : '56,189,248', ex ? 0.75 : 0.3);
+                ctx.restore();
             }
         } else if (k === 'magma_golem') {
             orb(-r * 1.05, r * 0.35, r * 0.4, col('#a8a29e'), col('#57534e'), col('#1c1917'));
@@ -4295,7 +5726,7 @@
         if (lightCanvas.width !== w || lightCanvas.height !== h) { lightCanvas.width = w; lightCanvas.height = h; }
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, w, h);
-        lctx.fillStyle = wavePhase === 'lobby' ? 'rgba(1,4,3,0.48)' : (caveOn() ? 'rgba(1,7,5,0.58)' : cryptOn() ? 'rgba(2,3,11,0.6)' : nestOn() ? 'rgba(6,2,12,0.62)' : lavaOn() ? 'rgba(14,3,1,0.5)' : 'rgba(2,1,6,0.62)');
+        lctx.fillStyle = wavePhase === 'lobby' ? 'rgba(1,4,3,0.48)' : (caveOn() ? 'rgba(1,7,5,0.58)' : cryptOn() ? 'rgba(2,3,11,0.6)' : nestOn() ? 'rgba(6,2,12,0.62)' : lavaOn() ? 'rgba(14,3,1,0.5)' : throneOn() ? 'rgba(8,2,12,0.6)' : leviOn() ? 'rgba(1,9,16,0.5)' : 'rgba(2,1,6,0.62)');
         lctx.fillRect(0, 0, w, h);
         lctx.globalCompositeOperation = 'destination-out';
         const light = (x, y, r, a = 1) => {
@@ -4310,6 +5741,8 @@
             lctx.fillRect(sx - r, sy - r, r * 2, r * 2);
         };
         light(player.x, player.y, 390);
+        if (deathFx && deathFx.boomed) light(deathFx.x, deathFx.y, 260 + 200 * Math.min(1, deathFx.t - DEATH_WIND), Math.max(0, 1 - (deathFx.t - DEATH_WIND) / 0.9));
+        if (throneOn()) light(THRONE.x, THRONE.y, 220, (wavePhase === 'boss_countdown' || wavePhase === 'boss') ? 0.8 : 0.35);
         if (nestOn()) light(NEST.x, NEST.y, 200, (wavePhase === 'boss_countdown' || wavePhase === 'boss') ? 0.75 : 0.3);
         if (cryptOn()) light(SEAL.x, SEAL.y, 210, (wavePhase === 'boss_countdown' || wavePhase === 'boss') ? 0.8 : 0.3);
         torches.forEach(tc => light(tc.x, tc.y, (tc.lr || 215) + Math.sin(t * 0.008 + tc.x) * 14, tc.la || 0.95));
@@ -4318,7 +5751,9 @@
             if (lobbyCamp) light(lobbyCamp.x, lobbyCamp.y, 190, 0.8);
             if (lobbyShop) light(lobbyShop.x, lobbyShop.y, 190, 0.8);
             if (lobbyCraft) light(lobbyCraft.x, lobbyCraft.y, 190, 0.8);
+            if (lobbyDwarf) light(lobbyDwarf.x + 30, lobbyDwarf.y, 200, 0.85);
             if (lobbyGate) light(lobbyGate.x, lobbyGate.y, 260, 0.9);
+            if (lobbyLevi) light(lobbyLevi.x, lobbyLevi.y - 40, 300, leviOpen() ? 0.95 : 0.3);
         }
         [portal, lobbyPortal].forEach(p => { if (p) light(p.x, p.y, 240); });
         enemies.forEach(e => light(e.x, e.y, e.radius * 5 + 50, 0.7));
@@ -4327,6 +5762,8 @@
         aoeTelegraphs.forEach(a => light(a.x, a.y, a.radius * 2, 0.75));
         slowZones.forEach(z => { if (z.fly <= 0) light(z.x, z.y, z.radius * 2, 0.55); });
         poisonPools.forEach(p => light(p.x, p.y, p.radius * 2.2, 0.5));
+        dyingBosses.forEach(d => light(d.e.x, d.e.y, d.e.radius * 5 + 120 * (d.t / BOSS_DEATH_DUR), 0.9));
+        lootDrops.forEach(l => light(l.x, l.y, 90, 0.8));
         if (lavaOn()) {
             LAVA_POOLS.forEach(p => light(p.x, p.y, poolRadius(p) * 2.6, 0.8));
             fireZones.forEach(z => light(z.x, z.y, z.r * 2.2, 0.65 * Math.min(1, z.life / 1.2)));
@@ -4385,6 +5822,117 @@
         ctx.fillText(text, x, y);
     }
 
+    // ===================== Leviathan gate (grand sea-monster archway) =====================
+    function drawLeviGate(g, t, open) {
+        const x = g.x, y = g.y, sway = open ? 1 : 0.25;
+        const stone = open ? '#134e4a' : '#3f3f46', stoneHi = open ? '#0f766e' : '#52525b', edge = open ? '#042f2e' : '#09090b';
+        const pulse = 0.5 + 0.5 * Math.sin(t * 0.004);
+        // ambient sea glow
+        if (open) {
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            glow(x, y - 50, 230, '34,211,238', 0.18 + 0.07 * pulse);
+            glow(x, y + 30, 120, '8,145,178', 0.25);
+            ctx.restore();
+        }
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.beginPath(); ctx.ellipse(x, y + 52, 118, 20, 0, 0, TAU); ctx.fill();
+
+        // tentacles curling around the pillars (behind)
+        [-1, 1].forEach((sd, si) => {
+            const bx = x + sd * 104, by = y + 50;
+            for (let i = 0; i < 15; i++) {
+                const q = i / 14;
+                const px = bx + sd * (Math.sin(q * 3.2) * 16 + q * 4) - sd * Math.sin(t * 0.002 + si * 2 + i * 0.45) * 6 * q * sway;
+                const py = by - i * 11 + Math.cos(t * 0.0025 + si + i * 0.4) * 3 * q * sway;
+                const r = 8.5 * (1 - q * 0.8) + 1.2;
+                circle(px, py, r, open ? '#0e7490' : '#27272a');
+                if (i % 2 === 1 && i < 13) circle(px - sd * r * 0.45, py, r * 0.32, open ? '#67e8f9' : '#52525b');
+            }
+        });
+
+        // inner void / vortex
+        if (open) {
+            drawPortal({ x, y: y - 10, radius: 56, pulse: g.pulse }, t, '8,145,178', '#22d3ee', '#cffafe');
+            for (let k = 0; k < 12; k++) {
+                const q = (t * 0.00028 + k / 12) % 1;
+                ctx.save(); ctx.globalAlpha = Math.sin(q * Math.PI) * 0.7;
+                circle(x + Math.sin(k * 5.1 + t * 0.001) * 38, y + 44 - q * 120, 1.8 + (k % 3), '#cffafe');
+                ctx.restore();
+            }
+        } else {
+            circle(x, y - 10, 58, '#050507');
+            ctx.strokeStyle = '#27272a'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(x, y - 10, 58, 0, TAU); ctx.stroke();
+        }
+
+        // pillars
+        [-1, 1].forEach(sd => {
+            const px = x + sd * 78;
+            poly([[px - 17, y + 52], [px + 17, y + 52], [px + 13, y - 80], [px - 13, y - 80]], stone, edge);
+            poly([[px - 4, y + 52], [px + 17, y + 52], [px + 13, y - 80], [px + 2, y - 80]], stoneHi);
+            ctx.strokeStyle = edge; ctx.lineWidth = 2;
+            for (let k = 0; k < 6; k++) { const yy = y + 36 - k * 21; ctx.beginPath(); ctx.moveTo(px - 15 + k * 0.4, yy); ctx.lineTo(px + 15 - k * 0.4, yy); ctx.stroke(); }
+            poly([[px - 22, y + 52], [px + 22, y + 52], [px + 19, y + 38], [px - 19, y + 38]], stoneHi, edge);
+            for (let k = 0; k < 4; k++) {
+                const ry = y + 20 - k * 28, a = open ? 0.55 + 0.4 * Math.sin(t * 0.005 + k + sd) : 0;
+                if (open) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(px, ry, 15, '34,211,238', a * 0.6); ctx.restore(); }
+                poly([[px, ry - 7], [px + 6, ry], [px, ry + 7], [px - 6, ry]], open ? `rgba(165,243,252,${a})` : '#52525b');
+            }
+            // coral at the base
+            [[-14, 22], [-5, 30], [6, 24], [15, 32]].forEach(([dx, h], n) => {
+                ctx.strokeStyle = open ? (n % 2 ? '#f472b6' : '#fb7185') : '#52525b'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(px + dx, y + 50); ctx.lineTo(px + dx + (n % 2 ? 5 : -5), y + 50 - h); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(px + dx + (n % 2 ? 2 : -2), y + 50 - h * 0.55); ctx.lineTo(px + dx + (n % 2 ? -5 : 6), y + 50 - h * 0.85); ctx.stroke();
+            });
+        });
+
+        // arch: jaw ring with dorsal spikes (outside) and fangs (inside)
+        const cx = x, cy = y - 78;
+        for (let k = 0; k < 11; k++) {
+            const a = Math.PI * (1.1 + k * 0.08), L = 14 + (k % 2) * 8 + (k === 5 ? 10 : 0);
+            poly([[cx + Math.cos(a - 0.06) * 86, cy + Math.sin(a - 0.06) * 86], [cx + Math.cos(a + 0.06) * 86, cy + Math.sin(a + 0.06) * 86], [cx + Math.cos(a) * (86 + L), cy + Math.sin(a) * (86 + L)]], open ? '#0e7490' : '#52525b', edge, 1.5);
+        }
+        ctx.strokeStyle = edge; ctx.lineWidth = 24; ctx.lineCap = 'butt';
+        ctx.beginPath(); ctx.arc(cx, cy, 78, Math.PI, TAU); ctx.stroke();
+        ctx.strokeStyle = stone; ctx.lineWidth = 20;
+        ctx.beginPath(); ctx.arc(cx, cy, 78, Math.PI, TAU); ctx.stroke();
+        ctx.strokeStyle = stoneHi; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(cx, cy, 82, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+        for (let k = 0; k < 9; k++) {
+            const a = Math.PI * (1.12 + k * 0.095), L = 15 + (k % 2) * 7 + (k === 4 ? 6 : 0), bump = open ? Math.sin(t * 0.003 + k) * 1.2 : 0;
+            poly([[cx + Math.cos(a - 0.075) * 68, cy + Math.sin(a - 0.075) * 68], [cx + Math.cos(a + 0.075) * 68, cy + Math.sin(a + 0.075) * 68], [cx + Math.cos(a) * (68 - L - bump), cy + Math.sin(a) * (68 - L - bump)]], open ? '#e2e8f0' : '#a1a1aa', '#0f172a', 1.5);
+        }
+
+        // keystone with the Leviathan's eye
+        poly([[x - 22, cy - 66], [x + 22, cy - 66], [x + 15, cy - 100], [x - 15, cy - 100]], stone, edge);
+        poly([[x - 15, cy - 100], [x + 15, cy - 100], [x, cy - 118]], stoneHi, edge, 1.5);
+        if (open) {
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            glow(x, cy - 83, 34 + 8 * pulse, '34,211,238', 0.6);
+            ctx.restore();
+            ctx.fillStyle = '#a5f3fc'; ctx.beginPath(); ctx.ellipse(x, cy - 83, 13, 7, 0, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#082f49'; ctx.beginPath(); ctx.ellipse(x + Math.sin(t * 0.0012) * 3, cy - 83, 2.8, 7, 0, 0, TAU); ctx.fill();
+        } else {
+            ctx.strokeStyle = '#71717a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x - 12, cy - 83); ctx.quadraticCurveTo(x, cy - 78, x + 12, cy - 83); ctx.stroke();
+        }
+
+        // sealed: heavy chains + padlock
+        if (!open) {
+            ctx.strokeStyle = '#71717a'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+            [[-68, -62, 68, 42], [68, -62, -68, 42]].forEach(([x1, y1, x2, y2]) => {
+                ctx.beginPath(); ctx.moveTo(x + x1, y + y1); ctx.lineTo(x + x2, y + y2); ctx.stroke();
+                for (let k = 0; k <= 9; k++) {
+                    const q = k / 9; ctx.save(); ctx.translate(x + x1 + (x2 - x1) * q, y + y1 + (y2 - y1) * q); ctx.rotate(Math.atan2(y2 - y1, x2 - x1) + (k % 2 ? Math.PI / 2 : 0));
+                    ctx.strokeStyle = '#a1a1aa'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 0, 7, 4, 0, 0, TAU); ctx.stroke(); ctx.restore();
+                }
+            });
+            circle(x, y - 10, 20, '#18181b');
+            ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+            ctx.fillText('🔒', x, y - 10);
+        }
+    }
+
     function drawLobbyObjects(t) {
         const cx = WORLD_W / 2, cy = WORLD_H / 2 + 20;
         for (let k = 0; k < 10; k++) {
@@ -4414,6 +5962,7 @@
             });
             drawPortal(lobbyGate, t, '190,24,93', '#f43f5e', '#fecdd3');
         }
+        if (lobbyLevi) drawLeviGate(lobbyLevi, t, leviOpen());
         if (lobbyCraft) {
             const x = lobbyCraft.x, y = lobbyCraft.y;
             ctx.fillStyle = 'rgba(0,0,0,0.5)';
@@ -4439,6 +5988,44 @@
             ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(x, y + 16, 34, '251,191,36', 0.5); ctx.restore();
             poly([[x, y - 38], [x, y - 58], [x + 24, y - 50 + Math.sin(t * 0.005) * 4], [x, y - 43]], '#facc15', '#713f12', 1.5);
         }
+        if (lobbyDwarf) {
+            const x = lobbyDwarf.x, y = lobbyDwarf.y;
+            const sw = 0.5 + 0.5 * Math.sin(t * 0.007), hit = sw > 0.93;
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            ctx.beginPath(); ctx.ellipse(x + 12, y + 31, 66, 17, 0, 0, TAU); ctx.fill();
+            // anvil
+            poly([[x + 30, y + 30], [x + 62, y + 30], [x + 58, y + 18], [x + 34, y + 18]], '#475569', '#0f172a');
+            poly([[x + 22, y + 8], [x + 70, y + 8], [x + 64, y + 18], [x + 28, y + 18]], '#94a3b8', '#0f172a');
+            poly([[x + 70, y + 8], [x + 82, y + 10], [x + 70, y + 14]], '#94a3b8', '#0f172a', 1.5);
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            glow(x + 46, y + 6, 20 + 6 * sw, '251,146,60', 0.45 + 0.3 * sw);
+            ctx.restore();
+            // boots + tunic
+            poly([[x - 14, y + 22], [x - 3, y + 22], [x - 3, y + 31], [x - 17, y + 31]], '#292524', '#0c0a09', 1.5);
+            poly([[x + 3, y + 22], [x + 14, y + 22], [x + 17, y + 31], [x + 3, y + 31]], '#292524', '#0c0a09', 1.5);
+            poly([[x - 20, y + 24], [x - 17, y - 10], [x + 17, y - 10], [x + 20, y + 24]], '#b45309', '#431407');
+            poly([[x - 19, y + 8], [x + 19, y + 8], [x + 19, y + 14], [x - 19, y + 14]], '#1c1917');
+            circle(x, y + 11, 3.5, '#facc15');
+            poly([[x - 12, y + 14], [x + 12, y + 14], [x + 14, y + 28], [x - 14, y + 28]], '#57534e', '#1c1917', 1.5);
+            // head, beard, face
+            circle(x, y - 22, 13, '#f4c9a0');
+            poly([[x - 15, y - 21], [x + 15, y - 21], [x + 13, y + 4], [x + 5, y + 16], [x - 5, y + 16], [x - 13, y + 4]], '#c2410c', '#7c2d12', 1.5);
+            circle(x, y - 19, 4, '#e8a87c');
+            circle(x - 5, y - 26, 1.8, '#1c1917'); circle(x + 5, y - 26, 1.8, '#1c1917');
+            // helmet + horns
+            poly([[x - 15, y - 27], [x - 11, y - 41], [x + 11, y - 41], [x + 15, y - 27]], '#6b7280', '#1f2937', 1.5);
+            poly([[x - 17, y - 28], [x + 17, y - 28], [x + 17, y - 24], [x - 17, y - 24]], '#9ca3af', '#1f2937', 1.5);
+            poly([[x - 11, y - 41], [x - 17, y - 50], [x - 7, y - 42]], '#e5e7eb', '#1f2937', 1);
+            poly([[x + 11, y - 41], [x + 17, y - 50], [x + 7, y - 42]], '#e5e7eb', '#1f2937', 1);
+            circle(x - 19, y + 4, 5, '#f4c9a0');
+            // hammer arm (swings onto the anvil)
+            ctx.save(); ctx.translate(x + 15, y - 4); ctx.rotate(-1.15 + 1.5 * sw * sw);
+            poly([[0, -3.5], [22, -3.5], [22, 3.5], [0, 3.5]], '#b45309', '#431407', 1.5);
+            poly([[20, -1.8], [46, -1.8], [46, 1.8], [20, 1.8]], '#78350f', '#2b1203', 1);
+            poly([[42, -9], [55, -9], [55, 9], [42, 9]], '#cbd5e1', '#0f172a', 1.5);
+            ctx.restore();
+            if (hit) for (let k = 0; k < 6; k++) circle(x + 58 + Math.cos(k * 1.9) * 13, y + 4 - Math.abs(Math.sin(k * 2.3)) * 15, 2, '#fde047');
+        }
         if (lobbyShop) {
             const x = lobbyShop.x, y = lobbyShop.y;
             ctx.fillStyle = 'rgba(0,0,0,0.5)';
@@ -4458,10 +6045,12 @@
 
     function drawLobbyLabels() {
         const items = [
-            [lobbyCamp, '⛺ แคมป์ (ยา & ตีบวก)', '#6ee7b7', '[E] เปิดแคมป์', -68],
+            [lobbyCamp, '⛺ แคมป์พักแรม (ยา)', '#6ee7b7', '[E] เปิดแคมป์', -68],
+            [lobbyDwarf, '🔨 บอร์ริน ช่างตีเหล็ก (ตีบวก)', '#fdba74', '[E] คุยกับบอร์ริน', -62],
             [lobbyShop, '🏪 ร้านค้าอาวุธ & เกราะ', '#fbbf24', '[E] เปิดร้านค้าอุปกรณ์', -49],
             [lobbyCraft, '⚒️ โต๊ะ Craft (ของจากบอส)', '#7dd3fc', '[E] เปิดโต๊ะ Craft', -52],
-            [lobbyGate, '🌀 ประตูมิติ (ท้าบอสซ้ำ)', '#fda4af', '[E] เลือกบอส', -76]
+            [lobbyGate, '🌀 ประตูมิติ (ท้าบอสซ้ำ)', '#fda4af', '[E] เลือกบอส', -76],
+            [lobbyLevi, leviOpen() ? '🌊 ประตูเลวีอาธาน (บอสลับ)' : '🔒 ประตูผนึก', leviOpen() ? '#67e8f9' : '#a1a1aa', leviOpen() ? '[E] ท้าเลวีอาธาน' : 'ปราบบอสชั้น 5 เพื่อปลดผนึก', -200]
         ];
         items.forEach(([o, name, color, hint, dy]) => {
             if (!o) return;
@@ -4489,10 +6078,13 @@
         nestRage = nestOn() && enemies.some(en => en.isBoss && en.p2);
         if (cryptOn()) drawCryptSeal(t);
         if (nestOn()) drawNestWeb(t);
+        darkRage = throneOn() && enemies.some(en => en.isBoss && en.p2);
+        if (throneOn()) drawThroneRune(t);
         torches.forEach(tc => {
             if (tc.kind === 'mush') { drawMushroom(tc.x, tc.y, t, tc.s); return; }
             if (tc.kind === 'brazier') { drawBrazier(tc.x, tc.y, t); return; }
             if (tc.kind === 'sac') { drawEggSac(tc.x, tc.y, t, tc.s); return; }
+            if (tc.kind === 'dbrazier') { drawDarkBrazier(tc.x, tc.y, t); return; }
             ctx.fillStyle = '#292524';
             ctx.beginPath(); ctx.roundRect(tc.x - 14, tc.y + 3, 28, 13, 5); ctx.fill();
             ctx.strokeStyle = '#78716c'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -4553,7 +6145,9 @@
             ctx.restore();
         });
 
-        drawPlayer(t);
+        drawDyingBosses(t);
+        drawLoot(t);
+        if (deathFx) drawDeathPlayer(t); else drawPlayer(t);
 
         drawLighting(t, offX, offY);
 
@@ -4588,6 +6182,7 @@
             }
         });
 
+        drawLevi(t);
         drawBossTells(t);
         drawSystems(t);
 
@@ -4689,7 +6284,7 @@
             const x = (k * 197.3 + Math.sin(t * 0.0003 + k) * 40 + WORLD_W) % WORLD_W;
             const y = WORLD_H - ((k * 89.7 + t * (0.008 + (k % 5) * 0.003)) % WORLD_H);
             ctx.globalAlpha = 0.12 + 0.12 * Math.sin(t * 0.002 + k);
-            circle(x, y, 1.3 + (k % 3) * 0.5, caveOn() ? '#86efac' : cryptOn() ? '#a5c8ff' : nestOn() ? '#d9f99d' : lavaOn() ? '#fdba74' : '#fde68a');
+            circle(x, y, 1.3 + (k % 3) * 0.5, caveOn() ? '#86efac' : cryptOn() ? '#a5c8ff' : nestOn() ? '#d9f99d' : lavaOn() ? '#fdba74' : throneOn() ? '#e9a8ff' : '#fde68a');
         }
         ctx.restore();
 
@@ -4718,6 +6313,11 @@
         v.addColorStop(1, low ? `rgba(190,18,60,${0.45 + 0.2 * Math.sin(t * 0.006)})` : 'rgba(0,0,0,0.6)');
         ctx.fillStyle = v;
         ctx.fillRect(0, 0, cw, ch);
+        if (deathFx) {
+            const b = deathFx.t - DEATH_WIND;
+            if (b > 0 && b < 0.4) { ctx.fillStyle = `rgba(255,240,245,${0.85 * (1 - b / 0.4)})`; ctx.fillRect(0, 0, cw, ch); }
+            if (b > 0) { ctx.fillStyle = `rgba(12,0,6,${Math.min(0.5, b * 0.45)})`; ctx.fillRect(0, 0, cw, ch); }
+        }
     }
 
     function updateHud() {
@@ -4745,14 +6345,14 @@
             document.getElementById('hudFloor').textContent = 'หน้าทางเข้าดันเจี้ยน';
         } else {
             document.getElementById('hudZoneLabel').textContent = 'ดันเจี้ยน';
-            document.getElementById('hudFloor').textContent = `ชั้นที่ ${floor}`;
+            document.getElementById('hudFloor').textContent = floor === 6 ? '🌊 ถ้ำเลวีอาธาน (บอสลับ)' : `ชั้นที่ ${floor}`;
         }
 
         const boss = enemies.find(e => e.isBoss);
         const bossHud = document.getElementById('bossHud');
         if (boss) {
             bossHud.classList.remove('hidden');
-            document.getElementById('bossFloorBadge').textContent = `ชั้น ${floor}`;
+            document.getElementById('bossFloorBadge').textContent = floor === 6 ? 'บอสลับ' : `ชั้น ${floor}`;
             document.getElementById('bossName').textContent = `💀 ${boss.name}`;
             document.getElementById('bossHpText').textContent = `${Math.max(0, Math.ceil(boss.hp))} / ${boss.maxHp}`;
             document.getElementById('bossHpBar').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
@@ -4783,18 +6383,10 @@
             btn.disabled = player.statPoints <= 0;
         });
 
-        const wepCost = 50 + player.weaponLv * 35;
-        const armCost = 50 + player.armorLv * 35;
         document.getElementById('shopGold').textContent = player.gold;
         const gearGoldEl = document.getElementById('gearShopGold');
         if (gearGoldEl) gearGoldEl.textContent = player.gold;
-        document.getElementById('shopWepLv').textContent = `(Lv.${player.weaponLv})`;
-        document.getElementById('shopArmLv').textContent = `(Lv.${player.armorLv})`;
-        document.getElementById('buyWeapon').textContent = `อัปเกรด (${wepCost}🪙)`;
-        document.getElementById('buyArmor').textContent = `อัปเกรด (${armCost}🪙)`;
         document.getElementById('buyPotion').disabled = player.gold < 25;
-        document.getElementById('buyWeapon').disabled = player.gold < wepCost;
-        document.getElementById('buyArmor').disabled = player.gold < armCost;
 
         renderShopEquipment();
         renderCharEquipment();
@@ -4870,6 +6462,7 @@
         const listEl = document.getElementById('charInventoryList');
         if (!listEl || !player) return;
         cwExtra(); drawPortrait(performance.now());
+        { const mb = document.getElementById('cwMats'); if (mb) mb.innerHTML = Object.values(MATERIALS).map(m => `<span title="${m.name}" style="padding:2px 8px;border-radius:8px;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.12);opacity:${(player.mats && player.mats[m.id]) ? 1 : 0.45}">${m.icon} ${m.name} <b>${(player.mats && player.mats[m.id]) || 0}</b></span>`).join(''); }
 
         if (!Array.isArray(player.inventorySlots) || player.inventorySlots.length < 12) {
             player.inventorySlots = Array(20).fill(null);
@@ -5011,10 +6604,14 @@
         const sellContainer = document.getElementById('tabSell');
         if (sellContainer) {
             const allItems = [...EQUIPMENT_CATALOG.weapons, ...EQUIPMENT_CATALOG.armor];
+            const priceOf = item => {
+                if (item.craft) { const r = RECIPES.find(x => x.id === item.id); return Math.max(40, Math.floor((r ? r.gold : 200) * 0.5)); }
+                return Math.max(10, Math.floor(item.cost * 0.5));
+            };
             const sellable = player.ownedItems
                 .map(id => allItems.find(x => x.id === id))
                 .filter(item => {
-                    if (!item || item.cost <= 0) return false;
+                    if (!item || (item.cost <= 0 && !item.craft)) return false;
                     const isEquipped =
                         player.equippedWeapon === item.id ||
                         player.equippedHelmet === item.id ||
@@ -5023,15 +6620,16 @@
                     return !isEquipped;
                 });
 
+            let html = '<div class="text-[11px] text-zinc-400 font-bold px-1">⚔️ อุปกรณ์ <span style="font-weight:400;color:#71717a">(ถอดออกก่อนขาย)</span></div>';
             if (sellable.length === 0) {
-                sellContainer.innerHTML = '<div class="text-center text-zinc-400 text-xs py-6">ไม่มีไอเท็มที่ขายได้<br><span class="text-[10px] text-zinc-500">(ถอดไอเท็มออกก่อนนำมาขายนะครับ)</span></div>';
+                html += '<div class="text-center text-zinc-500 text-xs py-3">ไม่มีอุปกรณ์ที่ขายได้</div>';
             } else {
-                sellContainer.innerHTML = sellable.map(item => {
-                    const sellPrice = Math.max(10, Math.floor(item.cost * 0.5));
+                html += sellable.map(item => {
+                    const sellPrice = priceOf(item);
                     return `
                         <div class="flex items-center justify-between bg-white/5 p-2.5 rounded-xl">
                             <div class="min-w-0 pr-2">
-                                <div class="font-bold text-xs text-rose-200">${item.icon} ${item.name}</div>
+                                <div class="font-bold text-xs text-rose-200">${item.icon} ${item.name}${item.craft ? ' <span style="color:#a78bfa">(คราฟต์)</span>' : ''}</div>
                                 <div class="text-[11px] text-zinc-400">ราคาขาย: +${sellPrice}🪙</div>
                             </div>
                             <button data-sell-id="${item.id}" data-sell-price="${sellPrice}" class="btn-shop-sell btn-fantasy px-3 py-1.5 rounded-lg text-xs font-bold text-rose-300 cursor-pointer">
@@ -5040,23 +6638,59 @@
                         </div>
                     `;
                 }).join('');
-
-                sellContainer.querySelectorAll('.btn-shop-sell').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const id = btn.dataset.sellId;
-                        const price = parseInt(btn.dataset.sellPrice, 10);
-                        player.gold += price;
-                        player.ownedItems = player.ownedItems.filter(x => x !== id);
-                        if (Array.isArray(player.inventorySlots)) {
-                            player.inventorySlots = player.inventorySlots.map(x => x === id ? null : x);
-                        }
-                        AudioEngine.coin();
-                        showToast(`ขายไอเท็มได้รับ +${price}🪙!`, 'text-amber-300');
-                        updateHud();
-                        saveGame();
-                    });
-                });
             }
+
+            const matList = Object.values(MATERIALS).filter(m => (player.mats && player.mats[m.id]) > 0);
+            html += '<div class="text-[11px] text-zinc-400 font-bold px-1 pt-2">🧰 วัตถุดิบจากบอส <span style="font-weight:400;color:#71717a">(ใช้คราฟต์ที่โต๊ะ Craft ได้ ขายแล้วเอาคืนไม่ได้)</span></div>';
+            if (matList.length === 0) {
+                html += '<div class="text-center text-zinc-500 text-xs py-3">ยังไม่มีวัตถุดิบ ไปล่าบอสแล้วเก็บของที่ตกพื้นได้เลย</div>';
+            } else {
+                html += matList.map(m => {
+                    const n = player.mats[m.id], pr = MAT_SELL[m.id] || 30;
+                    return `
+                        <div class="flex items-center justify-between bg-white/5 p-2.5 rounded-xl">
+                            <div class="min-w-0 pr-2">
+                                <div class="font-bold text-xs text-sky-200">${m.icon} ${m.name} x${n}</div>
+                                <div class="text-[11px] text-zinc-400">ชิ้นละ +${pr}🪙</div>
+                            </div>
+                            <div class="flex gap-1.5 shrink-0">
+                                <button data-sell-mat="${m.id}" data-sell-n="1" class="btn-shop-sellmat btn-fantasy px-2.5 py-1.5 rounded-lg text-xs font-bold text-sky-300 cursor-pointer">ขาย 1</button>
+                                <button data-sell-mat="${m.id}" data-sell-n="${n}" class="btn-shop-sellmat btn-fantasy px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-300 cursor-pointer">ขายหมด (${n * pr}🪙)</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            sellContainer.innerHTML = html;
+
+            sellContainer.querySelectorAll('.btn-shop-sell').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.sellId;
+                    const price = parseInt(btn.dataset.sellPrice, 10);
+                    if (!player.ownedItems.includes(id)) return;
+                    player.gold += price;
+                    player.ownedItems = player.ownedItems.filter(x => x !== id);
+                    if (Array.isArray(player.inventorySlots)) {
+                        player.inventorySlots = player.inventorySlots.map(x => x === id ? null : x);
+                    }
+                    AudioEngine.coin();
+                    showToast(`ขายไอเท็มได้รับ +${price}🪙!`, 'text-amber-300');
+                    updateHud();
+                    saveGame();
+                });
+            });
+            sellContainer.querySelectorAll('.btn-shop-sellmat').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.sellMat, n = Math.min(parseInt(btn.dataset.sellN, 10), (player.mats && player.mats[id]) || 0);
+                    if (n <= 0) return;
+                    const price = n * (MAT_SELL[id] || 30), m = Object.values(MATERIALS).find(x => x.id === id);
+                    player.mats[id] -= n; player.gold += price;
+                    AudioEngine.coin();
+                    showToast(`ขาย ${m.icon} ${m.name} x${n} ได้ +${price}🪙`, 'text-amber-300');
+                    updateHud();
+                    saveGame();
+                });
+            });
         }
     }
 
@@ -5110,30 +6744,6 @@
             saveGame();
         }
     });
-    document.getElementById('buyWeapon').addEventListener('click', () => {
-        const cost = 50 + player.weaponLv * 35;
-        if (player.gold >= cost) {
-            player.gold -= cost;
-            player.weaponLv++;
-            AudioEngine.levelUp();
-            showToast(`ตีบวกอาวุธเป็น Lv.${player.weaponLv}!`, 'text-amber-300');
-            updateHud();
-            saveGame();
-        }
-    });
-    document.getElementById('buyArmor').addEventListener('click', () => {
-        const cost = 50 + player.armorLv * 35;
-        if (player.gold >= cost) {
-            player.gold -= cost;
-            player.armorLv++;
-            recalcPlayerStats(true);
-            AudioEngine.levelUp();
-            showToast(`ตีบวกเกราะเป็น Lv.${player.armorLv}!`, 'text-sky-300');
-            updateHud();
-            saveGame();
-        }
-    });
-
     document.getElementById('btnSaveGameHud').addEventListener('click', () => {
         if (saveGame()) showToast(`💾 บันทึกลงช่องเซฟ ${currentSlot} เรียบร้อย!`, 'text-emerald-400');
         else showToast('บันทึกไม่สำเร็จ (เบราว์เซอร์ไม่อนุญาต)', 'text-rose-400');
@@ -5141,6 +6751,7 @@
     document.getElementById('btnToMenu').addEventListener('click', goToMenu);
 
     document.getElementById('btnRespawn').addEventListener('click', () => {
+        deathFx = null;
         player.hp = player.maxHp;
         document.getElementById('gameOverModal').classList.add('hidden');
         gameState = 'playing';
@@ -5149,6 +6760,7 @@
     });
 
     document.getElementById('btnRespawnLobby').addEventListener('click', () => {
+        deathFx = null;
         player.hp = player.maxHp;
         document.getElementById('gameOverModal').classList.add('hidden');
         gameState = 'playing';
@@ -5172,8 +6784,7 @@
 
     function updateHudDash() {
         if (!player) return;
-        const maxCd = getDashCooldownMax();
-        const pct = Math.max(0, Math.min(100, (1 - player.dashCooldown / maxCd) * 100));
+        const pct = Math.max(0, Math.min(100, (player.stamina / 26) * 100));
         const dashBar = document.getElementById('hudDashBar');
         if (dashBar) dashBar.style.width = `${pct}%`;
     }
@@ -5185,6 +6796,7 @@
         document.getElementById('statsModal').classList.add('hidden');
         document.getElementById('shopModal').classList.add('hidden');
         document.getElementById('gearShopModal').classList.add('hidden');
+        ['dwarfModal', 'anvilModal', 'leviModal'].forEach(m => { const e = document.getElementById(m); if (e) e.classList.add('hidden'); });
         if (isHidden) {
             el.classList.remove('hidden');
             updateHud();
@@ -5214,12 +6826,16 @@
             if (wavePhase === 'lobby') {
                 if (lobbyCamp && Math.hypot(player.x - lobbyCamp.x, player.y - lobbyCamp.y) < lobbyCamp.radius + 55) {
                     toggleModal('shopModal');
+                } else if (lobbyDwarf && Math.hypot(player.x - lobbyDwarf.x, player.y - lobbyDwarf.y) < lobbyDwarf.radius + 55) {
+                    toggleSys('dwarfModal');
                 } else if (lobbyShop && Math.hypot(player.x - lobbyShop.x, player.y - lobbyShop.y) < lobbyShop.radius + 55) {
                     toggleModal('gearShopModal');
                 } else if (lobbyCraft && Math.hypot(player.x - lobbyCraft.x, player.y - lobbyCraft.y) < lobbyCraft.radius + 55) {
                     toggleSys('forgeModal');
                 } else if (lobbyGate && Math.hypot(player.x - lobbyGate.x, player.y - lobbyGate.y) < lobbyGate.radius + 55) {
                     toggleSys('gateModal');
+                } else if (lobbyLevi && Math.hypot(player.x - lobbyLevi.x, player.y - lobbyLevi.y) < lobbyLevi.radius + 55) {
+                    if (leviOpen()) toggleSys('leviModal'); else showToast('🔒 ประตูถูกผนึกไว้... ปราบจอมมารอัศวินทมิฬที่ชั้น 5 เพื่อปลดผนึก', 'text-rose-300');
                 }
             }
         }
@@ -5247,7 +6863,9 @@
         // ถ้าเฟรมไหนเกิด error เกมจะไม่ค้างถาวร
         try {
             systemsFrame();
+            updateQte(dt);
             update(dt);
+            updateDeathFx(dt);
             render();
         } catch (err) {
             console.error(err);
