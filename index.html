@@ -617,7 +617,7 @@
         };
     }
 
-    const agiEff = () => player.agi + (player.equippedWeapon === 'c_hero_sword' ? 50 : 0);
+    const agiEff = () => Math.max(0, player.agi + (player.equippedWeapon === 'c_hero_sword' ? 50 : 0) - (player.equippedWeapon === 'c_slime_cannon' ? 20 : 0));
     function getEquippedBonus() {
         let hp = 0, def = 0, spd = 0, atk = 0;
         const w = EQUIPMENT_CATALOG.weapons.find(x => x.id === player.equippedWeapon);
@@ -737,7 +737,7 @@
         hideBossCountdown();
         flushLoot();
         if (rematch) { floor = savedFloor; rematch = null; }
-        playerMeteors = []; skillFx = []; if (player) player.flurry = null;
+        playerMeteors = []; skillFx = []; if (player) { player.flurry = null; player.slimeArmor = 0; }
         wavePhase = 'lobby';
         enemies = [];
         projectiles = [];
@@ -1641,6 +1641,7 @@
         { id: 'c_lord_crown', gold: 1200, need: { shadow_essence: 4, magma_heart: 3 } },
         { id: 'c_tide_blade', gold: 1800, need: { leviathan_scale: 3, shadow_essence: 2 } },
         { id: 'c_tide_armor', gold: 2200, need: { leviathan_scale: 4, magma_heart: 2 } },
+        { id: 'c_slime_cannon', gold: 0, need: { slime_core: 10, king_slime_fragment: 5 } },
         { id: 'c_hero_sword', gold: 6000, need: { slime_core: 20, bone_shard: 20, venom_fang: 20, magma_heart: 20, shadow_essence: 20, leviathan_scale: 20 } }
     ];
     EQUIPMENT_CATALOG.weapons.push(
@@ -1648,6 +1649,7 @@
         { id: 'c_venom_bow', craft: true, base: 'bow', name: 'ธนูเขี้ยวพิษ', desc: 'ธนู ATK +32, ดูดเลือด 5% ของดาเมจ • [Q] หมอกพิษเขี้ยวงู', cost: 0, atkBonus: 32, icon: '🏹' },
         { id: 'c_night_staff', craft: true, base: 'staff', name: 'ไม้เท้าราตรี', desc: 'ไม้เท้า ATK +48, ดาเมจเวททุกชนิด +35% (รวมอุกกาบาต) • [Q] หลุมดำราตรี', cost: 0, atkBonus: 48, icon: '🔮' },
         { id: 'c_tide_blade', craft: true, base: 'greatsword', name: 'ดาบคลื่นสมุทร', desc: 'ดาบใหญ่ ATK +66 แรงที่สุดในเกม • [Q] สึนามิเลวีอาธาน', cost: 0, atkBonus: 66, icon: '🌊' },
+        { id: 'c_slime_cannon', craft: true, base: 'cannon', name: 'ปืนใหญ่ Slime', desc: 'ปืนใหญ่ ATK +120, AGI -20 • กระสุนระเบิดเป็นวง • ปลดล็อก Active Lv.10/30/50', cost: 0, atkBonus: 120, icon: '💣' },
         { id: 'c_hero_sword', craft: true, base: 'hero', name: 'Hero Sword', desc: 'ดาบวีรบุรุษ ATK +500, AGI +50, Stamina สูงสุด +200 • ตีบวกแยกเลเวลของตัวเอง ปลดล็อก Active Lv.10/30/50 • [Q] ดาบประกายแสง', cost: 0, atkBonus: 500, icon: '⚜️' }
     );
     EQUIPMENT_CATALOG.armor.push(
@@ -1707,6 +1709,7 @@
     function attackCost() {
         const b = weaponBase();
         let c = b === 'greatsword' ? 32 : b === 'staff' ? 20 : b === 'bow' ? 13 : !b ? 9 : (player.comboStep === 2 ? 22 : 15);
+        if (b === 'cannon') c = 24;
         return wearing('c_bone_blade') ? c * 0.7 : c;
     }
 
@@ -1786,7 +1789,7 @@
         const c = WEAPON_CLASSES[weaponBase()];
         if (!c) return 'สวมอาวุธก่อนจึงจะตีบวกได้';
         const lv = wLv(), nxt = c.passives.find(p => p.lv > lv);
-        return 'ATK +3 ต่อเลเวล • ' + (nxt ? `สกิลถัดไปที่ Lv.${nxt.lv}: ${nxt.name} + Active ${(activeList().find(a => a.lv === nxt.lv) || {}).name || ''}` : 'ปลดล็อกสกิลครบแล้ว');
+        return 'ATK +3 ต่อเลเวล • ' + (nxt ? `สกิลถัดไปที่ Lv.${nxt.lv}: ${nxt.name ? nxt.name + ' + ' : ''}Active ${(activeList().find(a => a.lv === nxt.lv) || {}).name || ''}` : 'ปลดล็อกสกิลครบแล้ว');
     }
     function weaponShockwave(radius, mult, color, label, noKb = false) {
         slashEffects.push({ x: player.x, y: player.y, angle: 0, radius, arc: Math.PI * 2, life: 0.4, maxLife: 0.4, colors: ['#fff', color], isHeavy: true, type: 'arc' });
@@ -1834,6 +1837,13 @@
         { id: 'hr_slash6', lv: 50, icon: '✨', name: 'หกฟันวีรบุรุษ', cd: 18, desc: 'ฟันต่อเนื่อง 6 ครั้ง ครั้งละ 300% (+20% ต่อครั้ง) และไม่ถูกโจมตีระหว่างนั้น' }
     ];
 
+    // ===================== ปืนใหญ่ Slime (มีเฉพาะ Active ไม่มี Passive) =====================
+    WEAPON_CLASSES.cannon = { name: 'ปืนใหญ่', icon: '💣', passives: [{ lv: 10 }, { lv: 30 }, { lv: 50 }] };
+    WEAPON_ACTIVES.cannon = [
+        { id: 'cn_barrage', lv: 10, icon: '💣', name: 'กระสุนกระจายทั่วแมพ', cd: 12, desc: 'กระสุนปืนใหญ่ตกกระจายทั่วแมพ ศัตรูทุกตัวโดน 200%' },
+        { id: 'cn_armor', lv: 30, icon: '🟢', name: 'เมือกเกาะสไลม์', cd: 60, desc: 'เมือกเคลือบตัว ลดดาเมจที่ได้รับ 80% นาน 30 วิ' },
+        { id: 'cn_charge', lv: 50, icon: '🔋', name: 'ชาร์จกระสุนยักษ์', cd: 18, desc: 'ชาร์จ 1.5 วิ แล้วยิงกระสุนขนาดใหญ่ ดาเมจ 300% (+200%) ระเบิดกว้างมาก' }
+    ];
     const activeList = (base = weaponBase()) => WEAPON_ACTIVES[base] || [];
     const skillCd = id => (player && player.skCds && player.skCds[id]) || 0;
     const skTargets = () => enemies.filter(e => !(e.isBoss && (e.hide || (e.jumping && e.jumpPhase === 'hover'))));
@@ -1947,6 +1957,67 @@
             spawnText(player.x, player.y - 52, 'ห่าอุกกาบาต!', '#fb923c', 20);
         }
     };
+
+    function cannonBlast(x, y, aoe, dmg, isCrit, big) {
+        shockwaves.push({ x, y, radius: 12, maxRadius: aoe, color: '#4ade80', life: 0.35, maxLife: 0.35 });
+        spawnParticles(x, y, '#4ade80', big ? 46 : 14, big ? 320 : 170);
+        spawnParticles(x, y, '#fde68a', big ? 18 : 5, big ? 240 : 120);
+        screenShake = Math.max(screenShake, big ? 20 : 5);
+        [...enemies].forEach(e => {
+            if (e.isBoss && (e.hide || (e.jumping && e.jumpPhase === 'hover'))) return;
+            if (enemies.includes(e) && Math.hypot(e.x - x, e.y - y) < aoe + e.radius)
+                damageEnemy(e, dmg, Math.atan2(e.y - y, e.x - x), isCrit, true);
+        });
+    }
+    function fireShell(ang, mult, radius, aoe, speed, big) {
+        projectiles.push({
+            fromPlayer: true, kind: 'player_shell',
+            x: player.x + Math.cos(ang) * 8, y: player.y + Math.sin(ang) * 8,
+            vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+            radius, aoe, big, dmg: Math.round(getPlayerAtk() * mult), color: '#4ade80', angle: ang, life: 1.5
+        });
+    }
+    Object.assign(SKILL_IMPL, {
+        cn_barrage() {
+            const hit = new Set(), pts = [];
+            // ตารางจุดตกคลุมทั้งแมพ + เล็งใส่ตำแหน่งศัตรูโดยตรง
+            for (let y = 110; y < WORLD_H; y += 220) for (let x = 110; x < WORLD_W; x += 210)
+                if (inArena(x, y, 20)) pts.push({ x: x + (Math.random() - 0.5) * 50, y: y + (Math.random() - 0.5) * 50 });
+            skTargets().forEach(e => pts.push({ x: e.x, y: e.y }));
+            const strike = (e) => { hit.add(e); skHit(e, 2.0, -Math.PI / 2); };
+            pts.forEach(p => {
+                const d = 0.45 + Math.random() * 0.8;
+                skillFx.push({ kind: 'shellfall', x: p.x, y: p.y, t: d, max: d, fn: () => {
+                    shockwaves.push({ x: p.x, y: p.y, radius: 12, maxRadius: 150, color: '#4ade80', life: 0.35, maxLife: 0.35 });
+                    spawnParticles(p.x, p.y, '#4ade80', 10, 170);
+                    screenShake = Math.max(screenShake, 8);
+                    skTargets().forEach(e => { if (!hit.has(e) && Math.hypot(e.x - p.x, e.y - p.y) < 170 + e.radius) strike(e); });
+                } });
+            });
+            // เก็บตกตัวที่วิ่งหลบช่องว่าง
+            skillFx.push({ kind: 'call', t: 1.3, fn: () => { if (player && gameState === 'playing') skTargets().forEach(e => { if (!hit.has(e)) strike(e); }); } });
+            spawnText(player.x, player.y - 52, 'กระสุนกระจายทั่วแมพ!', '#4ade80', 20);
+        },
+        cn_armor() {
+            player.slimeArmor = 30;
+            spawnParticles(player.x, player.y, '#4ade80', 30, 160);
+            spawnText(player.x, player.y - 52, 'เมือกเกาะสไลม์! กันดาเมจ 80%', '#4ade80', 18);
+        },
+        cn_charge() {
+            player.attackCooldown = Math.max(player.attackCooldown, 1.5);
+            skillFx.push({ kind: 'charge', t: 1.5, max: 1.5, fn: () => {
+                if (!player || gameState !== 'playing') return;
+                const a = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
+                player.angle = a;
+                player.swingTimer = 0.25; player.swingDuration = 0.25;
+                fireShell(a, 3.0, 28, 250, 520, true);
+                screenShake = Math.max(screenShake, 12);
+                AudioEngine.playTone('sawtooth', 160, 40, 0.4, 0.15);
+                spawnText(player.x, player.y - 52, 'ยิง!!', '#bbf7d0', 24);
+            } });
+            spawnText(player.x, player.y - 52, 'กำลังชาร์จ...', '#86efac', 18);
+        }
+    });
 
     // ===================== Craft Weapon Skill (ปุ่ม Q) — ใช้ได้เฉพาะอาวุธที่ Craft เท่านั้น =====================
     const CRAFT_ACTIVES = {
@@ -2071,7 +2142,7 @@
         for (let i = skillFx.length - 1; i >= 0; i--) {
             const f = skillFx[i];
             f.t -= dt;
-            if (f.kind === 'call') {
+            if (f.kind === 'call' || f.kind === 'shellfall' || f.kind === 'charge') {
                 if (f.t <= 0) { skillFx.splice(i, 1); f.fn(); }
             } else if (f.kind === 'rain') {
                 f.tick -= dt;
@@ -2144,7 +2215,7 @@
         }
         if (player.staminaDelay > 0) player.staminaDelay -= dt;
         else player.stamina = Math.min(maxStamina(), player.stamina + 40 * (wearing('c_magma_armor') ? 1.4 : 1) * (wearing('c_lord_crown') ? 1.25 : 1) * (wp('hero', 30) ? 1.3 : 1) * dt);
-        ['parryTimer', 'parryCd', 'shieldTimer', 'riposteBuff'].forEach(k => { if (player[k] > 0) player[k] = Math.max(0, player[k] - dt); });
+        ['parryTimer', 'parryCd', 'shieldTimer', 'riposteBuff', 'slimeArmor'].forEach(k => { if (player[k] > 0) player[k] = Math.max(0, player[k] - dt); });
         [...enemies].forEach(e => {
             if (!(e.burnT > 0)) return;
             e.burnT -= dt; e.burnTick = (e.burnTick || 0) - dt;
@@ -2178,6 +2249,13 @@
             ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5; ctx.lineCap = 'round';
             ctx.beginPath(); ctx.arc(player.x, player.y, 34, player.angle - 1.2, player.angle + 1.2); ctx.stroke();
         }
+        if (player.slimeArmor > 0 && (player.slimeArmor > 3 || Math.floor(t / 120) % 2)) {
+            circle(player.x, player.y, 30, 'rgba(74,222,128,0.24)');
+            ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2; ctx.stroke();
+            for (let n = 0; n < 6; n++) { const a = t / 700 + n * Math.PI / 3; circle(player.x + Math.cos(a) * 28, player.y + Math.sin(a) * 24 + 3, 4 + Math.sin(t / 200 + n), '#86efac'); }
+            ctx.fillStyle = '#bbf7d0'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(Math.ceil(player.slimeArmor) + 's', player.x, player.y + 46);
+        }
         playerMeteors.forEach(m => {
             const p = Math.max(0, 1 - m.t / 0.65);
             circle(m.x, m.y, 140, 'rgba(56,189,248,0.14)');
@@ -2185,6 +2263,20 @@
             const y = m.y - 520 * (1 - p * p);
             glow(m.x, y, 85, '251,146,60', 0.75);
             circle(m.x, y, 19, '#fef08a');
+        });
+        skillFx.forEach(f => {
+            if (f.kind === 'shellfall') {
+                const k = 1 - Math.max(0, f.t / f.max), y = f.y - 560 * (1 - k * k);
+                circle(f.x, f.y, 16 + 26 * k, 'rgba(74,222,128,0.2)');
+                glow(f.x, y, 34, '74,222,128', 0.6);
+                circle(f.x, y, 10, '#14532d'); circle(f.x - 3, y - 3, 4, '#86efac');
+            } else if (f.kind === 'charge') {
+                const k = 1 - Math.max(0, f.t / f.max);
+                const a = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
+                const x = player.x + Math.cos(a) * 52, y = player.y + Math.sin(a) * 52;
+                glow(x, y, 30 + 60 * k, '74,222,128', 0.4 + 0.4 * k);
+                circle(x, y, 5 + 20 * k, '#4ade80'); circle(x, y, 2 + 9 * k, '#f0fdf4');
+            }
         });
         skillFx.forEach(f => {
             if (f.kind === 'beam') {
@@ -2521,7 +2613,7 @@
             return `<h4>${c.icon} ${c.name} <span style="color:#fbbf24">Lv.${lv}/${WEAPON_MAX_LV}</span>${base === cur ? ' <span style="color:#4ade80;font-size:11px">(กำลังใช้)</span>' : ''}</h4>${chips ? `<div style="margin-bottom:4px">${chips}</div>` : ''}` +
               c.passives.map((p, i) => {
                 const ok = lv >= p.lv, a = acts[i];
-                return `<div class="sysCard" style="${ok ? '' : 'opacity:.5'}"><span style="font-size:22px">${ok ? '✨' : '🔒'}</span><div class="g"><b>${p.name}</b> <span style="color:#fbbf24;font-size:11px">Passive • Lv.${p.lv}</span><small>${p.desc}</small></div></div>` +
+                return (p.name ? `<div class="sysCard" style="${ok ? '' : 'opacity:.5'}"><span style="font-size:22px">${ok ? '✨' : '🔒'}</span><div class="g"><b>${p.name}</b> <span style="color:#fbbf24;font-size:11px">Passive • Lv.${p.lv}</span><small>${p.desc}</small></div></div>` : '') +
                   (a ? `<div class="sysCard" style="${ok ? 'border:1px solid rgba(251,191,36,.35)' : 'opacity:.5'}"><span style="font-size:22px">${ok ? a.icon : '🔒'}</span><div class="g"><b>${a.name}</b> <span style="color:#fb923c;font-size:11px">Active [${i + 1}] • Lv.${a.lv} • คูลดาวน์ ${a.cd} วิ</span><small>${a.desc}</small></div></div>` : '');
               }).join('');
           }).join('');
@@ -3108,7 +3200,7 @@
             const lv = itemLv(w.id), nxt = c.passives.find(p => p.lv > lv);
             return { kind: 'weapon', item: w, base, lv, max: WEAPON_MAX_LV, cost: weaponCost(lv), gain: 'ATK +3 ต่อบวก',
                 shared: 'ระดับแยกเฉพาะชิ้นนี้ (ไม่ใช้ร่วมกับอาวุธเล่มอื่น)',
-                next: nxt ? `สกิลถัดไปที่ Lv.${nxt.lv}: ${nxt.name} + Active ${(activeList(base).find(a => a.lv === nxt.lv) || {}).name || ''}` : 'ปลดล็อกสกิลครบแล้ว' };
+                next: nxt ? `สกิลถัดไปที่ Lv.${nxt.lv}: ${nxt.name ? nxt.name + ' + ' : ''}Active ${(activeList(base).find(a => a.lv === nxt.lv) || {}).name || ''}` : 'ปลดล็อกสกิลครบแล้ว' };
         }
         const a = EQUIPMENT_CATALOG.armor.find(x => x.id === id);
         if (a) {
@@ -3151,8 +3243,8 @@
             player.itemLevels[inf.item.id] = inf.lv + 1;
             const c = { name: inf.item.name, passives: WEAPON_CLASSES[inf.base].passives }, unlocked = c.passives.find(p => p.lv === inf.lv + 1);
             const act = activeList(inf.base).find(a => a.lv === inf.lv + 1);
-            showToast(unlocked ? `ตีบวก${c.name}เป็น Lv.${inf.lv + 1} ปลดล็อก Passive: ${unlocked.name}${act ? ` + Active: ${act.name} (ปุ่ม ${activeList(inf.base).indexOf(act) + 1})` : ''}!` : `ตีบวก${c.name}เป็น Lv.${inf.lv + 1}!`, 'text-amber-300');
-            if (unlocked) spawnText(player.x, player.y - 50, `✨ ${unlocked.name}`, '#fbbf24', 20);
+            showToast(unlocked ? `ตีบวก${c.name}เป็น Lv.${inf.lv + 1} ปลดล็อก${unlocked.name ? ` Passive: ${unlocked.name}` : ''}${act ? ` Active: ${act.name} (ปุ่ม ${activeList(inf.base).indexOf(act) + 1})` : ''}!` : `ตีบวก${c.name}เป็น Lv.${inf.lv + 1}!`, 'text-amber-300');
+            if (unlocked) spawnText(player.x, player.y - 50, `✨ ${unlocked.name || act.name}`, '#fbbf24', 20);
         } else {
             if (!player.itemLevels) player.itemLevels = {};
             player.itemLevels[inf.item.id] = inf.lv + 1;
@@ -5191,6 +5283,7 @@
     const inLavaPool = (x, y, m = 0) => LAVA_POOLS.some(p => Math.hypot(x - p.x, y - p.y) < p.r * 1.55 + m);
     function burnHit(d) {
         if (player.shieldTimer > 0 || gameState !== 'playing') return;
+        if (player.slimeArmor > 0) d = Math.max(1, Math.round(d * 0.2));
         if (player.hp <= d) { player.invulnTimer = 0; player.parryTimer = 0; damagePlayer(99999); return; }
         player.hp -= d;
         spawnText(player.x + (Math.random() - 0.5) * 16, player.y - 24, `-${d}🔥`, '#fb923c', 15, -45);
@@ -5764,6 +5857,12 @@
                 g.strokeStyle = col[1]; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.arc(-26, 0, 58, -1.0, 1.0); g.stroke();
                 g.strokeStyle = col[0]; g.lineWidth = 4.5; g.beginPath(); g.arc(-26, 0, 58, -1.0, 1.0); g.stroke();
                 g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-26 + Math.cos(-1) * 58, Math.sin(-1) * 58); g.lineTo(-26 + Math.cos(1) * 58, Math.sin(1) * 58); g.stroke();
+            } else if (base === 'cannon') {
+                g.rotate(-0.7);
+                g.fillStyle = '#16a34a'; g.strokeStyle = '#052e16'; g.lineWidth = 2.5;
+                g.beginPath(); g.roundRect(-18, -20, 90, 40, 14); g.fill(); g.stroke();
+                g.fillStyle = '#4ade80'; g.beginPath(); g.roundRect(64, -26, 20, 52, 6); g.fill(); g.stroke();
+                g.fillStyle = '#facc15'; g.fillRect(8, -20, 7, 40); g.fillRect(40, -20, 7, 40);
             } else if (base === 'staff') {
                 g.strokeStyle = '#451a03'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 48); g.lineTo(0, -88); g.stroke();
                 g.strokeStyle = night ? '#6d28d9' : '#a16207'; g.lineWidth = 5; g.stroke();
@@ -5830,7 +5929,7 @@
         const d = r.data;
         player = Object.assign(createDefaultPlayer(), d.player);
         if (!d.player.wpv) { player.wpv = 0; migratePlayerV24(); }
-        player.skCds = {}; player.flurry = null;
+        player.skCds = {}; player.flurry = null; player.slimeArmor = 0;
         floor = d.floor || 1;
         diff = DIFFS[d.diff] ? d.diff : 'normal';
         if (d.ngPlus > 0) { player.leviUnlocked = true; player.maxFloor = Math.max(player.maxFloor || 1, 5); }   // เซฟเก่าที่เคยเล่น NG+ ยังเข้าเลวีอาธานได้
@@ -6014,6 +6113,16 @@
                     spawnText(player.x, player.y - 44, 'ห่าฝนธนู!', '#38bdf8', 16);
                 }
             }
+            return;
+        }
+
+        if (wep === 'cannon') {
+            player.attackCooldown = 0.75 * speedFactor;
+            player.swingTimer = 0.2; player.swingDuration = 0.2;
+            player.swingStartAngle = -0.15; player.swingEndAngle = 0.15;
+            fireShell(aimAngle, 1.0, 11, 80, 440, false);
+            AudioEngine.playTone('square', 140, 50, 0.15, 0.1);
+            screenShake = Math.max(screenShake, 4);
             return;
         }
 
@@ -6341,6 +6450,7 @@
         if (player.shieldTimer > 0) return;
         let dmg = Math.max(1, Math.round(rawDmg - getPlayerDef() * (1 - pierce)));
         if (wp('greatsword', 10) && player.attackCooldown > 0.15) dmg = Math.max(1, Math.round(dmg * 0.65));
+        if (player.slimeArmor > 0) dmg = Math.max(1, Math.round(dmg * 0.2));
         player.hp -= dmg;
         player.invulnTimer = 0.55;
         player.hitFlash = 0.16;
@@ -6915,6 +7025,7 @@
             if (p.kind === 'web') p.range -= Math.hypot(p.vx, p.vy) * dt;
             if (p.life <= 0 || p.x < wall || p.x > WORLD_W - wall || p.y < wall || p.y > WORLD_H - wall || (p.kind === 'web' && p.range <= 0) || !inArena(p.x, p.y, 4)) {
                 if (p.kind === 'web') addSlowZone('web', p.x, p.y, p.x, p.y, 62, 6);
+                if (p.kind === 'player_shell') cannonBlast(p.x, p.y, p.aoe, p.dmg, false, p.big);
                 projectiles.splice(i, 1);
                 continue;
             }
@@ -6929,7 +7040,9 @@
                         const ang = Math.atan2(p.vy, p.vx);
                         const isCrit = Math.random() < (0.1 + agiEff() * 0.01);
                         const finalDmg = Math.round(p.dmg * (isCrit ? 1.55 : 1));
-                        if (p.kind === 'player_magic') {
+                        if (p.kind === 'player_shell') {
+                            cannonBlast(p.x, p.y, p.aoe, finalDmg, isCrit, p.big);
+                        } else if (p.kind === 'player_magic') {
                             const aoe = p.aoe || (wp('staff', 30) ? 120 : 85), burn = wp('staff', 10);
                             shockwaves.push({ x: p.x, y: p.y, radius: 10, maxRadius: aoe, color: p.big ? '#fb923c' : '#c084fc', life: 0.28, maxLife: 0.28 });
                             spawnParticles(p.x, p.y, p.big ? '#fb923c' : '#c084fc', p.big ? 26 : 14, p.big ? 220 : 150);
@@ -8637,6 +8750,9 @@
             ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.2;
             ctx.beginPath(); ctx.moveTo(R + 0.5, -18.5); ctx.lineTo(R + 0.5, 18.5); ctx.stroke();
             poly([[R + 17, -4], [R + 27, 0], [R + 17, 4]], '#bae6fd', '#0369a1', 1);
+        } else if (w === 'cannon') {
+            poly([[R - 4, -8], [R + 28, -10], [R + 28, 10], [R - 4, 8]], '#16a34a', '#052e16', 1.5);
+            poly([[R + 28, -12], [R + 35, -12], [R + 35, 12], [R + 28, 12]], '#4ade80', '#052e16', 1.5);
         } else if (w === 'staff') {
             poly([[R - 4, -2.5], [R + 29, -2.5], [R + 29, 2.5], [R - 4, 2.5]], '#92400e', '#451a03', 1.3);
             ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -8849,6 +8965,17 @@
         P.outline(C.ol);
         return { cv: P.done(), ax: 2, ay: 5, tip: 7 };
     }
+    function cannonSprite() {
+        const C = PXC, P = Pix(30, 18), G = ['#14532d', '#16a34a', '#4ade80', '#bbf7d0'];
+        P.box(0, 6, 5, 12, C.leather, 91, false);
+        P.box(3, 4, 23, 14, G, 92);
+        P.box(21, 2.5, 27, 15.5, G, 93);
+        P.rect(9, 4, 11, 14, C.gold[2]); P.rect(17, 4, 19, 14, C.gold[2]);
+        P.rect(25, 6, 27, 12, '#052e16');
+        P.rect(13, 14, 15, 17, '#4ade80');
+        P.outline(C.ol);
+        return { cv: P.done(), ax: 9, ay: 9, tip: 18 };
+    }
     const BLADES = {
         sword: { len: 20, hw: 2, gw: 5, pal: PXC.steel, guard: PXC.gold, seed: 45 },
         greatsword: { len: 28, hw: 4, gw: 8, pal: PXC.steel, guard: PXC.bronze, fuller: '#fb923c', seed: 51 },
@@ -8861,7 +8988,7 @@
         staff: { wood: PXC.wood, band: '#eebc3c', metal: PXC.gold, orb: PXC.orbP },
         c_night_staff: { wood: PXC.night, band: '#a58cff', metal: PXC.night, orb: PXC.orbN }
     };
-    const WGLOW = { c_hero_sword: '#fde047', c_tide_blade: '#22d3ee', c_night_staff: '#8b5cf6', c_venom_bow: '#84cc16', c_bone_blade: '#6ee7b7' };
+    const WGLOW = { c_hero_sword: '#fde047', c_tide_blade: '#22d3ee', c_night_staff: '#8b5cf6', c_venom_bow: '#84cc16', c_bone_blade: '#6ee7b7', c_slime_cannon: '#4ade80' };
     const WFX = { sword: 'glint', greatsword: 'ember', c_bone_blade: 'wisp', c_tide_blade: 'drip', hero: 'holy', c_hero_sword: 'holy' };
 
     // มุมสวิงของอาวุธ: ง้างถอยหลังก่อน (anticipation) แล้วฟาดเร่งความเร็วไปจนสุดมุม
@@ -8881,7 +9008,7 @@
 
     function drawWeaponPix(t) {
         const id = player.equippedWeapon, base = weaponBase();
-        const kind = (!id || base === 'fist') ? 'fist' : base === 'bow' ? 'bow' : base === 'staff' ? 'staff' : 'blade';
+        const kind = (!id || base === 'fist') ? 'fist' : base === 'bow' ? 'bow' : base === 'staff' ? 'staff' : base === 'cannon' ? 'cannon' : 'blade';
         const swinging = player.swingTimer > 0;
         const p = swinging ? 1 - player.swingTimer / Math.max(0.01, player.swingDuration) : 1;
         if (swinging && !wfx.was) { wfx.startT = t; wfx.cdMax = Math.max(0.08, player.attackCooldown || 0.3); }
@@ -8915,6 +9042,10 @@
             spr = pxGet('wbow_' + key, () => bowSprite(BOWS[key])); hold = 7;
             ang = player.angle + sway * 0.4;
             ext = since < 130 ? -(1 - since / 130) * 2.2 : 0;
+        } else if (kind === 'cannon') {
+            spr = pxGet('wcannon', cannonSprite); hold = 6;
+            ang = player.angle + sway * 0.4;
+            ext = since < 200 ? -(1 - since / 200) * 4 : 0;
         } else {
             const key = STAFFS[id] ? id : 'staff';
             spr = pxGet('wst_' + key, () => staffSprite(STAFFS[key])); hold = 4;
@@ -9010,6 +9141,8 @@
                 wSpark(q[0], q[1], c, since < 40 ? 2 : 1);
                 for (let k = 1; k <= 3; k++) { const l = toL(restX + 15 + k * 3 + since * 0.1, (k % 2 ? 1 : -1) * 2); wPut(l[0], l[1], c); }
             }
+        } else if (kind === 'cannon') {
+            if (since < 110) { const q = toL(hold + spr.tip + 3 + ext, 0); wSpark(q[0], q[1], '#bbf7d0', since < 60 ? 2 : 1); }
         } else {
             const ss = STAFFS[id] || STAFFS.staff, pal = ss.orb, cdT = wfx.cdMax * 1000;
             const charge = since < cdT ? 0.45 + 0.55 * wClamp(since / cdT) : 1;
@@ -9827,6 +9960,10 @@
                 ctx.moveTo(7, 0); ctx.arc(0, 0, 7, 0, TAU);
                 ctx.moveTo(12, 0); ctx.arc(0, 0, 12, 0, TAU);
                 ctx.stroke();
+            } else if (p.kind === 'player_shell') {
+                glow(0, 0, p.radius * 3.5, '74,222,128', 0.55);
+                circle(-p.radius * 1.1, 0, p.radius * 0.6, 'rgba(74,222,128,0.5)');
+                circle(0, 0, p.radius, '#14532d'); circle(0, 0, p.radius * 0.72, '#22c55e'); circle(p.radius * 0.2, -p.radius * 0.25, p.radius * 0.25, '#dcfce7');
             } else if (p.kind === 'player_wave') {
                 const col = p.color || '#fb923c';
                 glow(0, 0, 80, col === '#fbbf24' ? '251,191,36' : '251,146,60', 0.4);
@@ -9972,7 +10109,7 @@
 
         document.getElementById('modalStatPoints').textContent = player.statPoints;
         document.getElementById('valStr').textContent = player.str;
-        document.getElementById('valAgi').textContent = player.equippedWeapon === 'c_hero_sword' ? `${player.agi} (+50)` : player.agi;
+        document.getElementById('valAgi').textContent = player.equippedWeapon === 'c_hero_sword' ? `${player.agi} (+50)` : player.equippedWeapon === 'c_slime_cannon' ? `${player.agi} (-20)` : player.agi;
         document.getElementById('valVit').textContent = player.vit;
         document.getElementById('statAtk').textContent = getPlayerAtk();
         document.getElementById('statDef').textContent = getPlayerDef();
@@ -11298,7 +11435,8 @@ body.touch #touchUI #btnUsePotion{position:absolute !important;right:calc(var(--
 <style>
 body.editpad #touchUI#touchUI,body.editpad #skillBar#skillBar#skillBar{display:block !important;z-index:200}
 body.editpad #joy,body.editpad #touchUI .tb,body.editpad #skillBar .skSlot,body.editpad #btnUsePotion{outline:3px dashed #fde047 !important;outline-offset:2px;touch-action:none}
-#padBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:300;display:none;gap:8px;align-items:center;padding:8px 12px;background:#241b12;border:2px solid #fde047;color:#fde68a;font-size:13px;white-space:nowrap}
+body.editpad .padPicked.padPicked.padPicked{outline:4px solid #4ade80 !important}
+#padBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:300;display:none;gap:8px;align-items:center;padding:8px 12px;background:#241b12;border:2px solid #fde047;color:#fde68a;font-size:13px;white-space:nowrap;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96vw}
 #padBar button{padding:8px 14px;background:#4a3826;color:#fff;border:1px solid #8a6d3b}
 body.editpad #padBar{display:flex}
 </style>
@@ -11309,9 +11447,11 @@ body.editpad #padBar{display:flex}
     const PROPS = ['left', 'top', 'right', 'bottom'];
     const key = () => 'sd_pad_' + (innerWidth > innerHeight ? 'land' : 'port');
     const id = el => el.id || el.dataset.act || 'skill' + el.dataset.skill;
-    let saved = {}, drag = null;
-    const load = () => { try { saved = JSON.parse(localStorage.getItem(key())) || {}; } catch (e) { saved = {}; } };
-    const store = () => { try { localStorage.setItem(key(), JSON.stringify(saved)); } catch (e) {} };
+    let saved = {}, drag = null, sizes = {}, picked = null;
+    const sizeKey = () => key() + '_size';
+    const load = () => { try { saved = JSON.parse(localStorage.getItem(key())) || {}; } catch (e) { saved = {}; }
+        try { sizes = JSON.parse(localStorage.getItem(sizeKey())) || {}; } catch (e) { sizes = {}; } };
+    const store = () => { try { localStorage.setItem(key(), JSON.stringify(saved)); localStorage.setItem(sizeKey(), JSON.stringify(sizes)); } catch (e) {} };
     const set = (el, p) => {
         const v = [`calc(${p[0]}% - ${el.dataset.hw || 0}px)`, `calc(${p[1]}% - ${el.dataset.hh || 0}px)`, 'auto', 'auto'];
         PROPS.forEach((k, i) => el.style.setProperty(k, v[i], 'important'));
@@ -11320,18 +11460,33 @@ body.editpad #padBar{display:flex}
         const touch = document.body.classList.contains('touch');
         document.querySelectorAll(SEL).forEach(el => {
             const p = touch && saved[id(el)];
+            const s = touch && sizes[id(el)];
+            if (s && s !== 1) el.style.setProperty('scale', s); else el.style.removeProperty('scale');
             if (p) { el.dataset.hw = p[2]; el.dataset.hh = p[3]; set(el, p); }
             else if (el.dataset.hw) { PROPS.forEach(k => el.style.removeProperty(k)); delete el.dataset.hw; delete el.dataset.hh; if (el.classList.contains('tb')) el.style.cssText = el.dataset.orig; }
         });
     };
     document.querySelectorAll('#touchUI .tb').forEach(el => el.dataset.orig = el.style.cssText);
 
+    const pick = el => {
+        picked = el;
+        document.getElementById('padName').textContent = el ? 'ปุ่มที่เลือก' : 'ทุกปุ่ม';
+        document.querySelectorAll(SEL).forEach(n => n.classList.toggle('padPicked', n === el));
+    };
     const bar = document.createElement('div'); bar.id = 'padBar';
-    bar.innerHTML = 'ลากปุ่มเพื่อย้าย <button data-p="reset">ค่าเริ่มต้น</button><button data-p="done">เสร็จ</button>';
+    bar.innerHTML = '<span id="padName">ทุกปุ่ม</span><button data-p="small">−</button><button data-p="big">+</button><button data-p="all">ทุกปุ่ม</button><button data-p="reset">ค่าเริ่มต้น</button><button data-p="done">เสร็จ</button>';
     document.body.appendChild(bar);
     bar.addEventListener('click', e => {
         const a = e.target.dataset.p;
-        if (a === 'reset') { saved = {}; store(); apply(); }
+        if (a === 'small' || a === 'big') {
+            const step = a === 'big' ? 0.1 : -0.1;
+            (picked ? [picked] : [...document.querySelectorAll(SEL)]).forEach(el => {
+                sizes[id(el)] = Math.round(Math.max(0.6, Math.min(1.8, (sizes[id(el)] || 1) + step)) * 10) / 10;
+            });
+            store(); apply();
+        }
+        if (a === 'all') pick(null);
+        if (a === 'reset') { sizes = {}; saved = {}; store(); apply(); }
         if (a === 'done') { drag = null; document.body.classList.remove('editpad'); }
     });
     const open = document.createElement('button');
@@ -11339,8 +11494,11 @@ body.editpad #padBar{display:flex}
     open.addEventListener('click', () => {
         if (!document.body.classList.contains('touch')) return;
         document.body.classList.add('editpad');
+        pick(null);
+        document.getElementById('gearPanel')?.classList.add('hidden');
     });
-    document.getElementById('sysBtns')?.appendChild(open);
+    const gear = document.getElementById('gearPanel') || document.getElementById('sysBtns');
+    gear?.insertBefore(open, gear.querySelector('#btnToMenu'));
 
     // ระหว่างจัดปุ่ม ดักการแตะไว้ก่อน จะได้ไม่โจมตี/ใช้ยา
     ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'mousedown', 'click'].forEach(type => {
@@ -11351,6 +11509,7 @@ body.editpad #padBar{display:flex}
             e.stopImmediatePropagation();
             if (e.cancelable) e.preventDefault();
             if (type === 'pointerdown' && el) {
+                pick(el);
                 const r = el.getBoundingClientRect();
                 drag = { el, dx: e.clientX - r.left - r.width / 2, dy: e.clientY - r.top - r.height / 2 };
             } else if (type === 'pointermove' && drag) {
@@ -11365,6 +11524,24 @@ body.editpad #padBar{display:flex}
     addEventListener('resize', () => { load(); apply(); });
     new MutationObserver(apply).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     load(); apply();
+})();
+</script>
+<script>
+// มัลติทัช : นิ้วที่สองไม่สร้าง click เอง จึงให้สกิล/ยาทำงานทันทีตอนแตะ
+(() => {
+    const SEL = '#skillBar .skSlot,#btnUsePotion';
+    let touchedAt = 0;
+    window.addEventListener('pointerdown', e => {
+        const el = e.target.closest?.(SEL);
+        if (!el || e.pointerType === 'mouse' || document.body.classList.contains('editpad')) return;
+        e.preventDefault();
+        touchedAt = Date.now();
+        el.click();
+    }, { capture: true, passive: false });
+    // กันไม่ให้ click จากการแตะครั้งเดิมทำงานซ้ำ
+    window.addEventListener('click', e => {
+        if (e.isTrusted && Date.now() - touchedAt < 800 && e.target.closest?.(SEL)) e.stopImmediatePropagation();
+    }, true);
 })();
 </script>
 </body>
