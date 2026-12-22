@@ -1590,14 +1590,47 @@
 
     // ===================== Stamina / Parry / Skills / Craft / Music / Touch =====================
     let rematch = null, savedFloor = 1, playerMeteors = [], skillFx = [];
+    // ===================== Pixel-art icons ของดรอปบอส (16x16, วาดจากตารางตัวอักษร) =====================
+    // แก้หน้าตาไอเทมได้ที่ PX_SPRITES : '.' = โปร่งใส, ตัวอักษรอื่น = สีใน p ของไอเทมนั้น
+    const PX_SPRITES = {"slime_core":{"r":["................","................",".....oooooo.....","....oggggggo....","...ogGGGGGggo...","..ogGhhGGGGggo..","..ogGhhGGGGGgo..","..ogGhGGGGGGgo..","..ogGGGGGGGGdo..","..oggGGGGGGddo..","..oggGGGGGdddo..","...ogggggdddo...","....oddddddo....",".....oooooo.....","................","................"],"p":{"o":"#140b12","g":"#22c55e","G":"#4ade80","h":"#ecfccb","d":"#15803d"}},"bone_shard":{"r":["................","..........oo.oo.",".........owwowwo",".........owwwwwo","........owwwwwo.",".......owwswwo..","......owwswwo...",".....owwswwo....","....owwswwo.....","...owwswwo......","..owwwwwo.......",".owwwwwo........",".owwowwo........","..oo.oo.........","................","................"],"p":{"o":"#140b12","w":"#f1ead6","s":"#b8ad8a"}},"venom_fang":{"r":["....oooooo......","...owwwwwwo.....","...owwwwwwwo....","...owwwwwwwo....","....owwwwwwo....","....owwwswwo....",".....owwswwo....",".....owwswo.....","......owswo.....","......owso......",".......owo......",".......owo......","........oo......",".......oVvo.....",".......oVVo.....","........oo......"],"p":{"o":"#140b12","w":"#efe6ff","s":"#a78bfa","V":"#84cc16","v":"#d9f99d"}},"magma_heart":{"r":["................","................","..oooo....oooo..",".orrYYo..orrrro.","orrYYrroorrrrrro","orYrrrrrrrrYrrro","orrrrYrrrrYYrrro","orrrrYYrrrrrrrdo",".orrrrrYrrrrrdo.",".orrrrrrrrrrddo.","..orrrrrrrrddo..","...orrrrrrddo...","....orrrrddo....",".....orrddo.....","......oddo......",".......oo......."],"p":{"o":"#140b12","r":"#ef4444","Y":"#fde047","d":"#991b1b"}},"shadow_essence":{"r":[".......oo.......","......oPPo......",".....oPPLPo.....","....oPPLLPPo....","...oPPLwLLPPo...","..oPPLLwwLLPPo..",".oPPMLLwLLLMPPo.",".oPMMLLLLLLMMPo.",".oPMMMLLLLMMMdo.","..oPMMMMMMMMdo..","...oPMMMMMMdo...","....oPMMMMdo....",".....oPMMdo.....","......oPdo......",".......oo.......","................"],"p":{"o":"#140b12","P":"#7e22ce","L":"#c084fc","w":"#fdf4ff","M":"#581c87","d":"#3b0764"}},"leviathan_scale":{"r":["................","....oooooooo....","..ooBBBBBBBBoo..",".oBBBbbbbbbBBBo.",".oBBbhhbbbbbBBo.","oBBbhhbbbbbbbBBo","oBBbhbbbbbbbbBBo","oBBbbbbbbbbbbddo",".oBBbbbbbbbbdBo.",".oBBBbbbbbbdBBo.","..oBBBdddddBBo..","...oBBBddBBBo...","....ooBBBBoo....","......oooo......","................","................"],"p":{"o":"#140b12","B":"#0e7490","b":"#22d3ee","h":"#ecfeff","d":"#164e63"}},"king_slime_fragment":{"r":["................",".....y..y..y....",".....yyyyyyy....",".....oyyyyyo....","....oogggggoo...","...ogGGGGGGggo..","..ogGhhGGGGGggo.","..ogGhGGGGGGggo.","..ogGGGGGGGgddo.","...ogGGGGGggdo..","...ogGGGGgdddo..","....ogggdddddo..",".....oodddddo...",".......oooo.....","................","................"],"p":{"o":"#140b12","g":"#16a34a","G":"#4ade80","h":"#f7fee7","d":"#14532d","y":"#facc15"}},"warlord_armor_shard":{"r":["................","...oooooooooo...","..osSSSSSSSSso..","..osSwwSSSSSso..","..osSwSSSSSSso..","..osSSSSSSSSso..","..osSSSrrSSSso..","...osSSrrSSso...","...osSSrrSSso...","....osSSSSso....","....osSSSdso....",".....osSdso.....","......osdo......",".......oo.......","................","................"],"p":{"o":"#140b12","s":"#475569","S":"#94a3b8","w":"#f1f5f9","r":"#dc2626","d":"#334155"}},"shadow_silk":{"r":["................","......o.o.......","...o..oPo..o....","....oPoPoPo.....",".....oPPoPo.....","..ooooPoPPoooo..",".oPPPPPLPPPPPPo.","..ooPPoPLPPoo...","....oPoPPoPo....","...oPPoPoPPo....","..oPo.oPo.oPo...","..oo..oPo..oo...","......oPo.......",".......o........","................","................"],"p":{"o":"#140b12","P":"#a855f7","L":"#f5d0fe"}},"molten_stone_shard":{"r":["................","................",".....ooooo......","....ossssso.....","...osSSSSSsoo...","..osSSOSSSSsso..","..osSOOSSSSSso..",".osSSOSSSOOSsso.",".osSSSSSSOSSsso.",".osSSSOOOOSSdso.","..osSSSOSSSddo..","..osSSSSSSdddo..","...ossddddddo...","....ooooooooo...","................","................"],"p":{"o":"#140b12","s":"#44403c","S":"#78716c","d":"#292524","O":"#fb923c"}},"dark_armor_shard":{"r":["................","..oooo....oooo..",".okKKkoooookKko.",".okKKKKkkKKKKko.",".okKKKKKKKKKKko.","..okKKvvvvKKko..","..okKKvVVvKKko..","..okKKvVVvKKko..","...okKKvvKKko...","...okKKKKKKko...","....okKKKKko....",".....okKKko.....","......okko......",".......oo.......","................","................"],"p":{"o":"#140b12","k":"#1f1b2e","K":"#3b3556","v":"#9333ea","V":"#e9d5ff"}},"leviathan_fin_shard":{"r":["................","........oo......",".......obbo.....","......obbbbo....",".....obhbbbbo...","....obhbbbbBBo..","...obhbbbbBBBo..","..obhbbbbBBBBo..","..obbbbbBBBBdo..",".obbbbbBBBBddo..",".obbbBBBBBddo...",".oBBBBBBBddo....",".oBBBBBdddo.....","..ooBBddoo......","....oooo........","................"],"p":{"o":"#140b12","b":"#38bdf8","B":"#0284c7","h":"#e0f2fe","d":"#0c4a6e"}},"royal_jelly":{"r":["................","....oooooooo....","...oBBBBBBBBo...","....oooooooo....","...oyyyyyyyyo...","..oyyhhyyyyyyo..",".oyyhhyyyyyyYyo.",".oyhyyyyyyyyYyo.",".oyyyyyyyyyYYyo.",".oyyyyyyyyYYYyo.",".oyyyyyyyyYYYyo.","..oyyyyyyYYYyo..","...oyyYYYYYyo...","....oooooooo....","................","................"],"p":{"o":"#140b12","B":"#92400e","y":"#fbbf24","Y":"#d97706","h":"#fffbeb"}},"king_bone":{"r":[".....y.yy.y.....",".....yyyyyy.....",".....oyyyyo.....","...ooowwwwooo...","..owwwwwwwwwwo..",".owwwwwwwwwwwwo.",".owwkkkwwkkkwwo.",".owwkkkwwkkkwwo.",".owwwkwwwwkwwwo.","..owwwwwoowwwo..","...owwwwwwwwo...","....owsowsowo...","....owsowsowo...",".....oooooooo...","................","................"],"p":{"o":"#140b12","w":"#f1ead6","s":"#b8ad8a","k":"#1c1917","y":"#facc15"}},"spider_queen_pearl":{"r":["................",".....oooooo.....","...ooPPPPPPoo...","..oPPpppppppPo..",".oPPpwwpWpppPPo.",".oPpwwpppWppppo.","oPPpwppppWpppPPo","oPpppppWWWWppppo","oPpppppppWppppPo",".oPppppWpWpppPo.",".oPPpWppWppppPo.","..oPPpppWpppPo..","...ooPPPPPPoo...",".....oooooo.....","................","................"],"p":{"o":"#140b12","P":"#7e22ce","p":"#d8b4fe","w":"#ffffff","W":"#6b21a8"}},"eternal_forge_core":{"r":[".......o........","......oYo.......","......oYYo..o...",".....oYYYo.oYo..","....ooYYYYooYo..","...oOYYwwYYYYo..","..oOOYwwwwYYYOo.","..oOYYwwwwYYYOo.","..oOOYYwwYYYOOo.","..oRROYYYYYOORo.","...oRROOOOOORo..","....oRRRRRRRo...",".....oooooooo...","................","................","................"],"p":{"o":"#140b12","R":"#b91c1c","O":"#f97316","Y":"#fde047","w":"#ffffff"}},"lord_seal":{"r":["................",".....oooooo.....","...ooRRRRRRoo...","..oRRrrrrrrRRo..",".oRrrrrrrrrrrRo.","oRrrroooooorrrRo","oRrroWWWWWWorrRo","oRrooWWKKWWoorRo","oRrroWWKKWWorrRo","oRrrrooooooorrRo",".oRrrrrrrrrrrRo.","..oRRrrrrrrRRo..","...ooRRRRRRoo...",".....oooooo.....","................","................"],"p":{"o":"#140b12","R":"#9f1239","r":"#f43f5e","W":"#fff1f2","K":"#18181b"}},"abyss_pearl":{"r":["................","....oooooooo....","..ooSSsSSsSSoo..",".oSSsSSsSSsSSSo.","oSSsSSsSSsSSsSSo",".oddddowwoddddo.","..ooooowhwoooo..","...oSSSowwoSSo..","..oSSsSSooSSsSo.",".oSSsSSsSSsSSsSo",".oSSSsSSsSSsSSdo","..oSSSSSSSSSSdo.","...ooddddddddo..",".....oooooooo...","................","................"],"p":{"o":"#140b12","S":"#1e40af","s":"#60a5fa","d":"#172554","w":"#67e8f9","h":"#ffffff"}}};
+    const PX_CV = {}, PX_URL = {};
+    (function () {
+        for (const id in PX_SPRITES) {
+            const s = PX_SPRITES[id], c = document.createElement('canvas'); c.width = c.height = 16;
+            const g = c.getContext('2d');
+            s.r.forEach((row, y) => { for (let x = 0; x < 16; x++) { const ch = row[x]; if (ch !== '.' && s.p[ch]) { g.fillStyle = s.p[ch]; g.fillRect(x, y, 1, 1); } } });
+            PX_CV[id] = c; PX_URL[id] = c.toDataURL('image/png');
+        }
+    })();
+    const pxIcon = (id) => `<img class="pxMat" src="${PX_URL[id]}" alt="" draggable="false">`;
     const MATERIALS = {
-        1: { id: 'slime_core', name: 'แกนเมือกราชา', icon: '🟢' },
-        2: { id: 'bone_shard', name: 'กระดูกขุนพล', icon: '🦴' },
-        3: { id: 'venom_fang', name: 'เขี้ยวพิษเงา', icon: '🕷️' },
-        4: { id: 'magma_heart', name: 'หัวใจลาวา', icon: '🌋' },
-        5: { id: 'shadow_essence', name: 'แก่นจอมมาร', icon: '🔮' },
-        6: { id: 'leviathan_scale', name: 'เกล็ดเลวีอาธาน', icon: '🐉' }
+        1: { id: 'slime_core', name: 'แกนเมือกราชา', icon: pxIcon('slime_core') },
+        2: { id: 'bone_shard', name: 'กระดูกขุนพล', icon: pxIcon('bone_shard') },
+        3: { id: 'venom_fang', name: 'เขี้ยวพิษเงา', icon: pxIcon('venom_fang') },
+        4: { id: 'magma_heart', name: 'หัวใจลาวา', icon: pxIcon('magma_heart') },
+        5: { id: 'shadow_essence', name: 'แก่นจอมมาร', icon: pxIcon('shadow_essence') },
+        6: { id: 'leviathan_scale', name: 'เกล็ดเลวีอาธาน', icon: pxIcon('leviathan_scale') }
     };
+    // ===== ของดรอปตามระดับความยาก : บอสแต่ละตัวดรอป 1 ชิ้น (ยาก = เศษ, นรก = ของหายาก) — ปรับชื่อ/ไอคอนที่นี่ที่เดียว =====
+    // TIER_REPLACES_BASE = true  → โหมดยาก/นรก ได้ของพิเศษ 1 ชิ้น "แทน" วัตถุดิบปกติ 3 ชิ้น
+    // TIER_REPLACES_BASE = false → ได้ของพิเศษ 1 ชิ้น "เพิ่มจาก" วัตถุดิบปกติ 3 ชิ้น (ค่าเริ่มต้น)
+    const TIER_REPLACES_BASE = false;
+    const TIER_MATS = {
+        1: { hard: { id: 'king_slime_fragment', name: 'เศษราชาสไลม์', icon: pxIcon('king_slime_fragment') }, hell: { id: 'royal_jelly', name: 'Royal Jelly', icon: pxIcon('royal_jelly') } },
+        2: { hard: { id: 'warlord_armor_shard', name: 'เศษเกราะขุนพล', icon: pxIcon('warlord_armor_shard') }, hell: { id: 'king_bone', name: 'กระดูกราชันย์', icon: pxIcon('king_bone') } },
+        3: { hard: { id: 'shadow_silk', name: 'ไหมพิษเงา', icon: pxIcon('shadow_silk') }, hell: { id: 'spider_queen_pearl', name: 'ไข่มุกแมงมุมราชินี', icon: pxIcon('spider_queen_pearl') } },
+        4: { hard: { id: 'molten_stone_shard', name: 'เศษหินหลอม', icon: pxIcon('molten_stone_shard') }, hell: { id: 'eternal_forge_core', name: 'แกนหลอมนิรันดร์', icon: pxIcon('eternal_forge_core') } },
+        5: { hard: { id: 'dark_armor_shard', name: 'เศษเกราะทมิฬ', icon: pxIcon('dark_armor_shard') }, hell: { id: 'lord_seal', name: 'ตราจอมมาร', icon: pxIcon('lord_seal') } },
+        6: { hard: { id: 'leviathan_fin_shard', name: 'เศษครีบเลวีอาธาน', icon: pxIcon('leviathan_fin_shard') }, hell: { id: 'abyss_pearl', name: 'ไข่มุกห้วงลึก', icon: pxIcon('abyss_pearl') } }
+    };
+    const TIER_STYLE = { hard: { rgb: '251,191,36', hex: '#fbbf24' }, hell: { rgb: '248,113,113', hex: '#f87171' } };
+    const TIER_LIST = Object.values(TIER_MATS).flatMap(t => [t.hard, t.hell]);
+    const ALL_MATS = [...Object.values(MATERIALS), ...TIER_LIST];
+    function tierMat() {   // ของดรอปตามความยากของบอสชั้นปัจจุบัน (ปกติ = ไม่มี)
+        if (diff !== 'hard' && diff !== 'hell') return null;
+        const t = TIER_MATS[Math.min(6, floor)]; if (!t) return null;
+        return Object.assign({ tierKey: diff }, t[diff], TIER_STYLE[diff]);
+    }
     const MAT_SELL = { slime_core: 40, bone_shard: 70, venom_fang: 110, magma_heart: 160, shadow_essence: 240, leviathan_scale: 320 };
     const RECIPES = [
         { id: 'c_slime_boots', gold: 150, need: { slime_core: 3 } },
@@ -2496,12 +2529,12 @@
     function renderForge() {
         const items = [...EQUIPMENT_CATALOG.weapons, ...EQUIPMENT_CATALOG.armor];
         const inLobby = wavePhase === 'lobby';
-        $id('forgeBody').innerHTML = `<div style="font-size:13px">🪙 ${player.gold} &nbsp; ${Object.values(MATERIALS).map(m => `${m.icon} ${player.mats[m.id] || 0}`).join(' &nbsp; ')}</div>
+        $id('forgeBody').innerHTML = `<div style="font-size:13px">🪙 ${player.gold} &nbsp; ${ALL_MATS.filter(m => MATERIALS[1] === m || Object.values(MATERIALS).includes(m) || (player.mats[m.id] || 0) > 0).map(m => `${m.icon} ${player.mats[m.id] || 0}`).join(' &nbsp; ')}</div>
           ${inLobby ? '' : '<div style="color:#fca5a5;font-size:12px;margin-top:6px">Craft ได้เฉพาะตอนอยู่ Lobby</div>'}
           <h4>สูตร</h4>` + RECIPES.map(r => {
             const it = items.find(x => x.id === r.id), own = player.ownedItems.includes(r.id);
             const ok = inLobby && !own && player.gold >= r.gold && Object.entries(r.need).every(([k, v]) => (player.mats[k] || 0) >= v);
-            const need = Object.entries(r.need).map(([k, v]) => { const m = Object.values(MATERIALS).find(x => x.id === k), h = player.mats[k] || 0; return `<span style="color:${h >= v ? '#4ade80' : '#f87171'}">${m.icon} ${m.name} ${h}/${v}</span>`; }).join(' • ');
+            const need = Object.entries(r.need).map(([k, v]) => { const m = ALL_MATS.find(x => x.id === k), h = player.mats[k] || 0; return `<span style="color:${h >= v ? '#4ade80' : '#f87171'}">${m.icon} ${m.name} ${h}/${v}</span>`; }).join(' • ');
             return `<div class="sysCard"><span style="font-size:26px">${it.icon}</span><div class="g"><b>${it.name}</b><small>${it.desc}</small><small>${need} • 🪙 ${r.gold}</small></div>
               <button class="btn-fantasy" data-craft="${r.id}" ${ok ? '' : 'disabled'}>${own ? 'มีแล้ว' : 'Craft'}</button></div>`;
           }).join('') + `<div style="margin-top:12px;font-size:12px;color:#a1a1aa">วัตถุดิบไม่พอ? ไปท้าบอสซ้ำที่ <b style="color:#fda4af">แก่นพลัง</b> กลางแคมป์</div>`;
@@ -2529,76 +2562,188 @@
         const px = (c, a) => a.map(([x, y]) => `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`).join('');
         return `<svg class="gSword" viewBox="0 0 9 9" shape-rendering="crispEdges">${px('#dfe6ee', [[8, 0], [7, 1], [6, 2], [5, 3], [4, 4]])}${px('#8e9bb0', [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]])}${px('#f6d36b', [[1, 3], [2, 4], [3, 5], [4, 6], [5, 7], [0, 8]])}${px('#7a4a2a', [[2, 6], [1, 7]])}</svg>`;
     })();
-    function gateSelect(f) {
-        gateSel = f;
-        document.querySelectorAll('#gateBody .gCard').forEach(c => c.classList.toggle('sel', +c.dataset.f === f));
-        const c = document.querySelector(`#gateBody .gCard[data-f="${f}"]`);
-        if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest', inline: 'center' });
-    }
+    // ---------- แก่นพลัง : เม็ดแก่น pixel art (กริด 12x11 ลงสีตามบอส) ----------
+    const PC_GRID = ['....oooo....','...ohhllo...','..ohhllmmo..','.ohhllllmmo.','ohhllllllmdo','ohllllllmmdo','.ollllmmmdo.','..ollmmmdo..','...olmmdo...','....omdo....','.....oo.....'];
+    const PC_PAL = {
+        1: { o: '#0a3d1f', h: '#eafff0', l: '#86efac', m: '#4ade80', d: '#16a34a' },
+        2: { o: '#0f2f5c', h: '#f0f8ff', l: '#bfdbfe', m: '#93c5fd', d: '#3b82f6' },
+        3: { o: '#2e1065', h: '#f5e8ff', l: '#d8b4fe', m: '#c084fc', d: '#7e22ce' },
+        4: { o: '#4a1d03', h: '#fff4dc', l: '#fdba74', m: '#fb923c', d: '#c2410c' },
+        5: { o: '#4c0519', h: '#ffe4e9', l: '#fda4af', m: '#f43f5e', d: '#9f1239' }
+    };
+    const pcPix = (rows, pal) => { let r = ''; rows.forEach((row, y) => [...row].forEach((c, x) => { if (pal[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[c]}"/>`; })); return r; };
+    const pcGem = f => `<svg viewBox="0 0 12 11" shape-rendering="crispEdges" aria-hidden="true">${pcPix(PC_GRID, PC_PAL[f])}</svg>`;
+    const PC_ICON = `<svg class="pcIco" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${pcPix(['...oo...', '..ohho..', '.ohhlmo.', 'ohhlmmdo', '.olmmdo.', '..omdo..', '...oo...', '........'], { o: '#0e5a66', h: '#d9fffa', l: '#5ee0d0', m: '#2bb5ab', d: '#177f84' })}</svg>`;
+    // ---------- แท่นแก่นพลัง : เลขพิกเซล + อักขระรูนประจำบอส ----------
+    const PC_DIG = { '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'], '3': ['111', '001', '111', '001', '111'], '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'], '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '001', '010', '010'], '8': ['111', '101', '111', '101', '111'], '9': ['111', '101', '111', '001', '111'], '/': ['001', '001', '010', '100', '100'] };
+    const pcNum = (txt, px) => {
+        let x = 0, r = '';
+        for (const ch of String(txt)) { const g = PC_DIG[ch]; if (!g) continue; g.forEach((row, y) => [...row].forEach((c, i) => { if (c === '1') r += `<rect x="${x + i}" y="${y}" width="1" height="1"/>`; })); x += 4; }
+        const w = x - 1;
+        return `<svg class="pcNum" viewBox="0 0 ${w} 5" width="${w * px}" height="${5 * px}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${r}</svg>`;
+    };
+    const PC_RUNES = {
+        1: ['...#...', '..#.#..', '.#...#.', '#..#..#', '.#...#.', '..#.#..', '...#...'],
+        2: ['..#....', '..##...', '..#.#..', '..#..#.', '..#.#..', '..##...', '..#....'],
+        3: ['#..#..#', '#..#..#', '.#.#.#.', '..###..', '...#...', '...#...', '...#...'],
+        4: ['#.....#', '##...##', '#.#.#.#', '#..#..#', '#.....#', '.#...#.', '..###..'],
+        5: ['#.....#', '##...##', '#.#.#.#', '#.###.#', '.#####.', '..#.#..', '...#...']
+    };
+    const pcRune = f => { let r = ''; PC_RUNES[f].forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; })); return `<svg viewBox="0 0 7 7" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${r}</svg>`; };
     let pcOpen = false;   // แผงรายละเอียดแก่นพลัง (ป๊อปอัปทับการ์ด ไม่ดันเลย์เอาต์)
+    // ---------- ฉากแท่นแก่นพลัง : พื้นลานหินวงกลม + ลายรูน + แท่นบอส 5 แท่น (Pixel Art วาดด้วยโค้ด 224x126) ----------
+    const AL_DC = { 1: [83, 45], 2: [139, 45], 3: [66, 77], 4: [156, 77], 5: [111, 93] };   // จุดกึ่งกลางแท่นของบอสแต่ละตัว (พิกัดฉาก)
+    const AL_CYC = [1, 2, 4, 5, 3];                                                           // ลำดับรอบวง (ใช้ลากดาวห้าแฉก)
+    function altarSceneBuild(W, H) {
+        const buf = new Uint8ClampedArray(W * H * 4);
+        const CC = {}, col = h => CC[h] || (CC[h] = [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+        const put = (x, y, c) => {
+            x = Math.floor(x); y = Math.floor(y);
+            if (x < 0 || y < 0 || x >= W || y >= H) return;
+            const i = (y * W + x) * 4, k = typeof c === 'string' ? col(c) : c;
+            buf[i] = k[0]; buf[i + 1] = k[1]; buf[i + 2] = k[2]; buf[i + 3] = 255;
+        };
+        const hs = (x, y, s) => { let h = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 1274126177)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+        const vn = (x, y, s) => {
+            const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+            const a = hs(xi, yi, s), b = hs(xi + 1, yi, s), c = hs(xi, yi + 1, s), d = hs(xi + 1, yi + 1, s);
+            return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+        };
+        const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+        const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+        const rect = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) put(x + i, y + j, c); };
+        const ell = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) { const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y / ry) * (y / ry)))); for (let x = -hw; x <= hw; x++) put(cx + x, cy + y, c); } };
+        const line = (x0, y0, x1, y1, c) => {
+            x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1);
+            const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let er = dx + dy;
+            for (; ;) { put(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * er; if (e2 >= dy) { er += dy; x0 += sx; } if (e2 <= dx) { er += dx; y0 += sy; } }
+        };
+        const DARK = [[30, 33, 44], [35, 38, 50], [27, 29, 40]], SLAB = [[64, 68, 82], [72, 76, 90], [58, 62, 76], [78, 82, 96]];
+        const CY = [38, 120, 138];
+        const PX = 111, PY = 66;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            // พื้นห้องมืดนอกลาน
+            const off = (Math.floor(y / 8) % 2) * 8, gx = Math.floor((x + off) / 16), gy = Math.floor(y / 8), lx = (x + off) % 16, ly = y % 8;
+            let c = DARK[(hs(gx, gy, 1) * 3) | 0];
+            if (lx === 0 || ly === 0) c = mul(c, 0.62); else if (lx === 1 || ly === 1) c = mul(c, 1.18);
+            if (hs(x, y, 9) > 0.992) c = [52, 76, 46];
+            // ลานหินวงกลม
+            const ex = (x - PX) / 98, ey = (y - PY) / 56, d2 = ex * ex + ey * ey, nz = (vn(x / 9, y / 9, 5) - 0.5) * 0.05;
+            if (d2 + nz < 1) {
+                const r = Math.sqrt(d2), a = Math.atan2(ey, ex), k = Math.floor(r * 6), n = 8 + k * 6, an = (a + Math.PI) / (2 * Math.PI) * n, idx = Math.floor(an);
+                const fr = r * 6 - k, fa = an - idx;
+                c = SLAB[(hs(k, idx, 2) * 4) | 0];
+                c = mul(c, 0.82 + 0.3 * (1 - r));
+                if (fr < 0.1 || fa < 0.05) c = [24, 26, 36]; else if (fr < 0.2 || fa < 0.12) c = mix(c, [118, 124, 142], 0.22);
+                if (hs(x, y, 6) > 0.97) c = mul(c, 0.78);
+                if (d2 + nz > 0.9) c = mul(c, 0.72);
+                const rr = Math.sqrt(((x - PX) / 50) ** 2 + ((y - PY) / 29) ** 2);
+                if (Math.abs(rr - 1) < 0.045) c = [34, 108, 126];
+                else if (Math.abs(rr - 1.19) < 0.03) c = [28, 84, 100];
+                else if (Math.abs(rr - 0.78) < 0.025) c = [26, 74, 90];
+            } else {
+                const v = Math.hypot(ex, ey * 1.3); c = mul(c, Math.max(0.35, 1 - 0.22 * v * v));
+            }
+            put(x, y, c);
+        }
+        // รูนรอบวงแหวน
+        const G = [['#.#', '###', '#.#'], ['###', '.#.', '###'], ['#..', '###', '..#'], ['.#.', '#.#', '.#.'], ['##.', '.#.', '.##'], ['#.#', '.#.', '#.#']];
+        for (let i = 0; i < 26; i++) {
+            const t = i / 26 * Math.PI * 2, gx = Math.round(PX + Math.cos(t) * 50 * 1.095), gy = Math.round(PY + Math.sin(t) * 29 * 1.095), g = G[(hs(i, 3, 7) * G.length) | 0];
+            g.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch === '#') put(gx - 1 + xx, gy - 1 + yy, '#3f9bb0'); }));
+        }
+        // ร่องดาวห้าแฉก (ไฟวิ่งทับด้วย SVG ตอนเล่น)
+        for (let k = 0; k < 5; k++) { const a = AL_DC[AL_CYC[k]], b = AL_DC[AL_CYC[(k + 2) % 5]]; line(a[0], a[1], b[0], b[1], '#161a24'); line(a[0], a[1] + 1, b[0], b[1] + 1, '#2b3140'); }
+        // ฐานแท่นบอส
+        const RIM = { 1: '#2f7a46', 2: '#4a78a8', 3: '#6a3fa0', 4: '#a8561c', 5: '#a02848' };
+        Object.keys(AL_DC).forEach(f => {
+            const [cx, cy] = AL_DC[f];
+            ell(cx, cy + 2, 21, 9, '#0b0d13'); ell(cx, cy + 1, 19, 8, '#2f3442'); ell(cx, cy, 19, 7, RIM[f]); ell(cx, cy, 17, 6, '#4a5164'); ell(cx, cy - 1, 15, 5, '#5f677c'); ell(cx, cy, 9, 3, '#20242f');
+            for (let x = -14; x <= 14; x += 4) put(cx + x, cy - 5 + Math.round(Math.abs(x) * 0.12), '#7f88a0');
+        });
+        // เทียนไข 2 กอง
+        const candle = (x, y, h) => { rect(x, y - h, 5, h, '#e8dcc0'); rect(x, y - h, 2, h, '#fff4d6'); rect(x + 4, y - h, 1, h, '#b8a888'); rect(x - 1, y, 7, 1, '#2a1c10'); put(x + 2, y - h - 1, '#2a1c10'); };
+        candle(36, 112, 13); candle(45, 115, 8); candle(52, 113, 5); candle(176, 110, 12); candle(184, 113, 7); candle(169, 114, 5);
+        // กรอบ : เสาไม้ซ้าย-ขวา ผนังอิฐด้านบน แผ่นไม้ด้านล่าง
+        for (let y = 0; y < H; y++) for (const x0 of [0, W - 9]) for (let x = 0; x < 9; x++) {
+            const g = hs(x + x0, y >> 2, 4); put(x0 + x, y, x === 0 || x === 8 ? '#2a1a0e' : g > 0.66 ? '#6b4629' : g > 0.33 ? '#5a3b22' : '#46301c');
+        }
+        for (let y = 0; y < 9; y++) for (let x = 9; x < W - 9; x++) { const off = (Math.floor(y / 4) % 2) * 6; const m = y % 4 === 0 || (x + off) % 12 === 0; put(x, y, m ? '#23262f' : hs(Math.floor((x + off) / 12), y >> 2, 3) > 0.5 ? '#4a4f5e' : '#3f4352'); }
+        for (let x = 9; x < W - 9; x++) put(x, 9, '#14161c');
+        [[16, 50], [150, 184]].forEach(([a, b]) => { rect(a + 8, 1, 32, 6, '#555b6c'); rect(a + 8, 1, 32, 1, '#7b8296'); for (const dx of [11, 20, 29, 38]) put(a + dx - 2, 4, '#161820'); });
+        for (let y = H - 9; y < H; y++) for (let x = 9; x < W - 9; x++) put(x, y, y === H - 9 ? '#14161c' : (x % 14 === 0 ? '#2a1a0e' : hs(x >> 3, y, 8) > 0.5 ? '#5a3b22' : '#6b4629'));
+        [[0, 0], [W - 9, 0], [0, H - 9], [W - 9, H - 9]].forEach(([x, y]) => { rect(x, y, 9, 9, '#555b6c'); rect(x, y, 9, 1, '#8a91a6'); rect(x + 3, y + 3, 3, 3, '#e0b84a'); });
+        [[0, 52], [W - 9, 52]].forEach(([x, y]) => { rect(x, y, 9, 22, '#555b6c'); rect(x, y, 9, 1, '#8a91a6'); rect(x + 3, y + 8, 3, 6, '#e0b84a'); });
+        // เถาวัลย์
+        for (let i = 0; i < 70; i++) {
+            const left = i % 2 === 0, x = left ? 9 + ((hs(i, 1, 11) * 5) | 0) : W - 10 - ((hs(i, 2, 12) * 5) | 0), y = 10 + hs(i, 3, 13) * 100;
+            put(x, y, '#3f7a3a'); put(x + (left ? 1 : -1), y + 1, '#2c5a2a'); if (hs(i, 4, 14) > 0.7) put(x + (left ? 2 : -2), y, '#6fbf58');
+        }
+        return buf;
+    }
+
+    // ---------- หน้าแก่นพลัง : แท่นห้าแฉก BOSS CORE RESONANCE (แท่นบอส 5 แท่น + ดาวห้าแฉกเรืองแสงตามเศษแก่นที่ใส่) ----------
+    let alBgBuf = null, gateTouched = false;
+    const AL_TAG = { 1: { l: 18.6, t: 22, w: 15.4 }, 2: { l: 67.3, t: 22.5, w: 17 }, 3: { l: 9.4, t: 48.5, w: 15 }, 4: { l: 75.6, t: 48.5, w: 15 }, 5: { l: 41.6, t: 80, w: 16.8 } };
+    const AL_PEDW = { 1: 12.5, 2: 12.5, 3: 15, 4: 14, 5: 14 };
+    const AL_FLAME = [[17.2, 77], [21.2, 82.5], [24.3, 83.3], [79.7, 75.4], [83.3, 81.7], [76.6, 84]];
+    function gateSelect(f) { gateSel = f; gateTouched = true; renderGate(); }
     function renderGate() {
-        const inLobby = wavePhase === 'lobby';
-        const bt = beatState();
-        if (!bt[gateSel] || gateSel < 1) gateSel = [1, 2, 3, 4, 5].find(f => bt[f]) || 1;
-        const cards = [1, 2, 3, 4, 5].map(f => {
-            const open = !!bt[f], G = GATE_INFO[f], m = MATERIALS[f], stars = f;
-            const tc = GATE_THREAT_COL[G.threat];
-            return `<div class="gCard${open ? '' : ' locked'}${f === gateSel ? ' sel' : ''}" data-f="${f}" style="--th:${G.th};--th2:${G.th2};--bg:${G.bg};--gem:${G.gem}">
-              <i class="gGem a"></i><i class="gGem b"></i><i class="gGem c"></i><i class="gGem d"></i>
-              <div class="gName">${G.en}</div>
-              <div class="gThai">${BOSS_NAMES[f]}</div>
-              <div class="gPort"><canvas class="gCv" data-f="${f}"></canvas>${open ? '' : `<div class="gLock">🔒<small>ต้องปราบบอสนี้ที่ทางเข้าดันเจี้ยนก่อน</small></div>`}</div>
-              <div class="gThreat">THREAT: <b style="color:${tc}">${G.threat}</b></div>
-              <div class="gStars">${[1, 2, 3, 4, 5].map(n => gatePxStar(n <= stars)).join('')}</div>
-              <div class="gTag">${open ? G.tag : '? ? ?'}</div>
-              <div class="gDrop">${open ? `ดรอป ${m.icon} ${m.name}` : ''}</div>
-              <div class="gShardSt" style="color:${CORE_SHARDS[f].col}">💠 ${coreState().put[f] ? 'ใส่แก่นแล้ว' : coreState().own[f] ? 'มีเศษแก่นแล้ว' : 'เศษแก่น: ยาก/นรก'}</div>
-              <button class="btn-fantasy gGo" data-hunt="${f}" ${open && inLobby ? '' : 'disabled'}>${open ? 'ท้าสู้' : '🔒'}</button>
-              <span class="gCur">${GATE_SWORD}</span>
-            </div>`;
+        const inLobby = wavePhase === 'lobby', bt = beatState(), c = coreState();
+        if (!gateTouched && !bt[gateSel]) gateSel = [1, 2, 3, 4, 5].find(f => bt[f]) || 1;
+        if (gateSel < 1 || gateSel > 5) gateSel = 1;
+        const sel = gateSel, G = GATE_INFO[sel], m = MATERIALS[sel], openSel = !!bt[sel];
+        const put = coreCount('put'), pend = corePending(), done = leviOpen(), lit = pend > 0 && !done;
+        const stOf = f => c.put[f] ? 'put' : c.own[f] ? 'own' : 'none';
+        const peds = [1, 2, 3, 4, 5].map(f => {
+            const open = !!bt[f], st = stOf(f), d = AL_DC[f];
+            return `<div class="alPed st-${st}${open ? '' : ' lock'}${f === sel ? ' sel' : ''}" data-f="${f}" style="left:${(d[0] / 224 * 100).toFixed(2)}%;top:${((d[1] - 2) / 126 * 100).toFixed(2)}%;width:${AL_PEDW[f]}%;--c:${CORE_SHARDS[f].col}">
+              <i class="alAura"></i><div class="alSpr"><canvas class="alCv" data-f="${f}"></canvas>${open ? '' : '<span class="alLk">?</span>'}</div><span class="alGem">${pcGem(f)}</span></div>`;
         }).join('');
+        const defs = AL_CYC.map((f, k) => { const g = AL_CYC[(k + 2) % 5], a = AL_DC[f], b = AL_DC[g]; return `<linearGradient id="alg${k}" gradientUnits="userSpaceOnUse" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"><stop offset="0" stop-color="${CORE_SHARDS[f].col}"/><stop offset="1" stop-color="${CORE_SHARDS[g].col}"/></linearGradient>`; }).join('');
+        const lns = AL_CYC.map((f, k) => {
+            const g = AL_CYC[(k + 2) % 5], a = AL_DC[f], b = AL_DC[g], sa = stOf(f), sb = stOf(g);
+            const cls = sa === 'put' && sb === 'put' ? 'lit' : (sa !== 'none' || sb !== 'none') ? 'half' : 'off';
+            const xy = `x1="${a[0]}" y1="${a[1] - 1}" x2="${b[0]}" y2="${b[1] - 1}"`;
+            return (cls === 'lit' ? `<line class="alLg" ${xy} stroke="url(#alg${k})"/>` : '') + `<line class="alL ${cls}" ${xy} stroke="url(#alg${k})"/>`;
+        }).join('');
+        const tags = [1, 2, 3, 4, 5].map(f => {
+            const g = GATE_INFO[f], P = AL_TAG[f], open = !!bt[f], st = stOf(f);
+            const stTxt = !open ? '? ? ?' : st === 'put' ? 'ใส่แก่นแล้ว' : st === 'own' ? 'พร้อมใส่แก่น!' : 'ยังไม่มีเศษแก่น';
+            return `<div class="alTag st-${st}${open ? '' : ' lock'}${f === sel ? ' sel' : ''}" data-f="${f}" style="left:${P.l}%;top:${P.t}%;width:${P.w}%;--c:${g.th};--c2:${g.th2};--bg:${g.bg}"><b>${g.en}</b><span>${open ? BOSS_NAMES[f] : 'ยังไม่ได้ปราบ'}</span><em><i class="alDot"></i>${stTxt}</em></div>`;
+        }).join('');
+        const flames = AL_FLAME.map(([x, y], i) => `<i class="alFlame" style="left:${x}%;top:${y}%;animation-delay:${i * 0.17}s"></i>`).join('');
+        const info = openSel
+            ? `<b style="color:${G.th}">${G.en}</b> • ${BOSS_NAMES[sel]} • THREAT: <b style="color:${GATE_THREAT_COL[G.threat]}">${G.threat}</b> • ดรอป ${m.icon} ${m.name} x3`
+            : `ต้องปราบ <b style="color:${G.th}">${BOSS_NAMES[sel]}</b> ที่ทางเข้าดันเจี้ยนก่อน จึงจะท้าซ้ำได้`;
         $id('gateBody').innerHTML = `
-          <div class="gBrick"></div>
-          <div class="gTorch l"><i></i><b></b></div><div class="gTorch r"><i></i><b></b></div>
-          <div class="gBanner"><span>BOSS SELECT</span><small>🌀 แก่นพลัง • ท้าบอสซ้ำ</small></div>
-          ${(() => {
-            const c = coreState(), put = coreCount('put'), pend = corePending(), done = leviOpen();
-            const gems = [1, 2, 3, 4, 5].map(f => `<i class="${c.put[f] ? 'in' : c.own[f] ? 'own' : ''}" style="--c:${CORE_SHARDS[f].col}"></i>`).join('');
-            const slots = [1, 2, 3, 4, 5].map(f => {
-                const st = c.put[f] ? 'in' : c.own[f] ? 'own' : '';
-                const lb = st === 'in' ? 'ใส่แล้ว ✔' : st === 'own' ? 'พร้อมใส่!' : 'ยังไม่มี';
-                return `<div class="pcSlot ${st}" style="--c:${CORE_SHARDS[f].col}"><i class="pcGem"></i><b>${CORE_SHARDS[f].name.replace('เศษแก่น', '')}</b><small><span class="pcFl">ชั้น ${f} • </span>${lb}</small></div>`;
-            }).join('');
-            const msg = done ? '🌊 ผนึกแตกแล้ว • ประตูเลวีอาธานเปิด' : pend ? `มีเศษแก่นพร้อมใส่ ${pend} ชิ้น!` : 'เก็บเศษแก่นจากบอสชั้น 1–5 (ตกเฉพาะโหมดยาก/นรก) มาใส่ที่นี่';
-            const lit = pend && !done;
-            return `<div class="pcWrap">
-              <div class="pcBar${lit ? ' pend' : ''}${done ? ' done' : ''}">
-                <button class="pcToggle" data-pctoggle aria-expanded="${pcOpen}" title="ดูรายละเอียดแก่นพลัง">💠 <span class="pcLbl">แก่นพลัง</span><span class="pcMini">${gems}</span><b>${put}/5</b><em>${pcOpen ? '▴' : '▾'}</em></button>
-                ${lit ? `<button class="btn-fantasy gIns pcQuick" data-coreins>ใส่เศษแก่น (${pend})</button>` : ''}
-              </div>
-              ${pcOpen ? `<div class="pcPop"><div class="gCores pc${lit ? ' pend' : ''}${done ? ' done' : ''}">
-                <div class="pcHead"><span class="pcTitle">💠 แก่นพลัง <small>POWER CORE</small></span><span class="pcCount"><b>${put}</b> / 5</span></div>
-                <div class="pcSocks">${slots}</div>
-                <div class="pcFoot"><span class="pcMsg">${msg}</span>${lit ? `<button class="btn-fantasy gIns pcIns" data-coreins>💠 ใส่เศษแก่น (${pend})</button>` : ''}</div>
-              </div></div>` : ''}
-            </div>`;
-          })()}
-          <div class="gMats">${Object.values(MATERIALS).map(m => `<span>${m.icon} ${player.mats[m.id] || 0}</span>`).join('')}</div>
-          <div class="gRow">${cards}</div>
+          <div class="gBanner"><span>BOSS CORE RESONANCE</span><small>แก่นพลัง • ท้าบอสซ้ำ</small></div>
+          <div class="gMats">${Object.values(MATERIALS).map(x => `<span>${x.icon} ${player.mats[x.id] || 0}</span>`).join('')}</div>
+          <div class="alStage">
+            <canvas id="alBg" width="224" height="126"></canvas>
+            <svg class="alLines" viewBox="0 0 224 126" preserveAspectRatio="none" aria-hidden="true"><defs>${defs}</defs>${lns}</svg>
+            ${peds}${tags}${flames}
+            <div class="alCenter${done ? ' done' : ''}">${pcNum(put + '/5', 4)}<small>${done ? 'ผนึกแตกแล้ว' : 'แก่นพลัง'}</small></div>
+          </div>
+          <div class="alInfo">${info}</div>
+          <div class="alBtns">
+            <button class="btn-fantasy gIns alB" data-coreins ${lit ? '' : 'disabled'}>${PC_ICON} ใส่เศษแก่น${pend ? ` (${pend})` : ''}</button>
+            <button class="btn-fantasy gGo alGo" data-hunt="${sel}" ${openSel && inLobby ? '' : 'disabled'}>${openSel ? 'ท้าสู้ ' + G.en : 'ล็อก'}</button>
+            <button class="btn-fantasy alB" data-close>ปิด</button>
+          </div>
           <div class="gHelp"><span><kbd>◀</kbd><kbd>▶</kbd> เลือกบอส</span><span><kbd>Enter</kbd> ท้าสู้</span><span><kbd>Esc</kbd> ย้อนกลับ</span></div>
-          <div class="gNote">ท้าซ้ำได้เมื่อเคยปราบบอสตัวนั้นที่ทางเข้าดันเจี้ยนแล้ว • ได้วัตถุดิบ 3 ชิ้นต่อครั้ง • ${leviOpen() ? '🌊 บอสลับ <b style="color:#67e8f9">เลวีอาธาน</b> อยู่ที่ประตูสีฟ้า (ทิศเหนือของ Lobby)' : '🔒 มีประตูผนึกลึกลับทางเหนือของ Lobby... เก็บเศษแก่นจากบอสทั้ง 5 มาใส่ที่แก่นพลังเพื่อปลดผนึก'}</div>`;
-        // วาด sprite บอสลงการ์ด (ขยายเป็นจำนวนเต็มเท่า ไม่ให้พิกเซลเบลอ)
-        document.querySelectorAll('#gateBody .gCv').forEach(cv => {
-            const spr = gateSprite(+cv.dataset.f), sc = Math.max(1, Math.floor(Math.min(150 / spr.width, 150 / spr.height)));
+          <div class="gNote">${done ? 'ผนึกแตกแล้ว • ประตูเลวีอาธานอยู่ทางเหนือของ Lobby' : 'เศษแก่นตกเฉพาะโหมดยาก/นรก ครบห้าชิ้นจึงปลดผนึกเลวีอาธาน'} • ท้าซ้ำได้เมื่อเคยปราบบอสตัวนั้นที่ทางเข้าดันเจี้ยนแล้ว • ได้วัตถุดิบ 3 ชิ้นต่อครั้ง</div>`;
+        document.querySelectorAll('#gateBody .alCv').forEach(cv => {
+            const spr = gateSprite(+cv.dataset.f), sc = Math.max(1, Math.floor(Math.min(120 / spr.width, 120 / spr.height)));
             cv.width = spr.width * sc; cv.height = spr.height * sc;
             const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(spr, 0, 0, cv.width, cv.height);
         });
+        const bg = $id('alBg');
+        if (bg) { if (!alBgBuf) alBgBuf = altarSceneBuild(224, 126); const g = bg.getContext('2d'), id = g.createImageData(224, 126); id.data.set(alBgBuf); g.putImageData(id, 0, 0); }
     }
     // คลิกการ์ด = เลือก / คีย์บอร์ด ← → Enter
     $id('gateBody').addEventListener('click', ev => {
-        if (ev.target.closest('[data-pctoggle]')) { pcOpen = !pcOpen; renderGate(); return; }
-        if (pcOpen && !ev.target.closest('.pcWrap')) { pcOpen = false; renderGate(); }
-        const c = ev.target.closest('.gCard'); if (c && !ev.target.closest('button')) gateSelect(+c.dataset.f);
+        const t = ev.target.closest('[data-f]'); if (t && !ev.target.closest('button')) gateSelect(+t.dataset.f);
     });
     window.addEventListener('keydown', ev => {
         if ($id('gateModal').classList.contains('hidden') || !player) return;
@@ -4005,7 +4150,7 @@
     function giveMat(id, n = 1) { if (!player) return; if (!player.mats) player.mats = {}; player.mats[id] = (player.mats[id] || 0) + n; }
     function flushLoot() {
         // grant anything still on the ground / not yet dropped, then clear
-        dyingBosses.forEach(d => { if (!d.noLoot) giveMat(d.mat.id, 3); });
+        dyingBosses.forEach(d => { if (!d.noLoot) { if (!(TIER_REPLACES_BASE && d.tier)) giveMat(d.mat.id, 3); if (d.tier) giveMat(d.tier.id, 1); } });
         lootDrops.forEach(l => { if (!l.core) giveMat(l.id, 1); });
         // เศษแก่นที่ยังไม่ได้เก็บ ไม่หายอีกแล้ว: เข้ากระเป๋าให้อัตโนมัติตอนออกจากด่าน
         let autoCore = 0;
@@ -4016,14 +4161,17 @@
         dyingBosses = []; lootDrops = [];
     }
     function startBossDeath(e, mat, onDone) {
-        dyingBosses.push({ e, t: 0, mat, onDone, nextBurst: 0 });
+        dyingBosses.push({ e, t: 0, mat, tier: tierMat(), onDone, nextBurst: 0 });
         hitstopTimer = Math.max(hitstopTimer, 0.28);
         screenShake = Math.max(screenShake, 16);
         AudioEngine.playTone('sawtooth', 220, 50, 0.6, 0.22);
         spawnText(e.x, e.y - e.radius - 20, 'พ่ายแพ้แล้ว...', '#fde68a', 22, -20);
     }
-    function dropLoot(e, mat) {
-        for (let k = 0; k < 3; k++) {
+    function dropLoot(e, mat, tier) {
+        if (tier) {   // ของพิเศษตามความยาก : ตก 1 ชิ้น ลอยขึ้นตรงกลาง สีตามระดับ
+            lootDrops.push({ x: e.x, y: e.y, vx: 0, vy: -30, id: tier.id, icon: tier.icon, name: tier.name, rgb: tier.rgb, hex: tier.hex, tier: tier.tierKey, age: 0 });
+        }
+        for (let k = 0; k < (TIER_REPLACES_BASE && tier ? 0 : 3); k++) {
             const a = -Math.PI / 2 + (k - 1) * 0.9 + (Math.random() - 0.5) * 0.3, sp = 140 + Math.random() * 60;
             lootDrops.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * 0.7, id: mat.id, icon: mat.icon, name: mat.name, age: 0 });
         }
@@ -4044,8 +4192,8 @@
         }
         giveMat(l.id, 1);
         AudioEngine.coin();
-        spawnParticles(l.x, l.y, '#7dd3fc', 12, 120);
-        spawnText(l.x, l.y - 18, `${l.icon} +1 ${l.name}`, '#7dd3fc', 15, -35);
+        spawnParticles(l.x, l.y, l.hex || '#7dd3fc', l.tier ? 20 : 12, l.tier ? 170 : 120);
+        spawnText(l.x, l.y - 18, `+1 ${l.name}`, l.hex || '#7dd3fc', l.tier ? 18 : 15, -35);
         if (lootDrops.length === 1) { showToast(`เก็บของเข้ากระเป๋าครบแล้ว`, 'text-sky-300'); }
     }
     function updateDeathLoot(dt) {
@@ -4069,7 +4217,7 @@
                 AudioEngine.playTone('sawtooth', 320, 30, 1.0, 0.28);
                 AudioEngine.levelUp();
                 dyingBosses.splice(i, 1);
-                if (!d.noLoot) dropLoot(e, d.mat);
+                if (!d.noLoot) dropLoot(e, d.mat, d.tier);
                 if (d.onDone) d.onDone();
             }
         }
@@ -4128,13 +4276,19 @@
             ctx.save();
             ctx.globalAlpha = a;
             ctx.globalCompositeOperation = 'lighter';
-            glow(l.x, l.y, 52, '125,211,252', 0.4 + 0.12 * Math.sin(t * 0.006 + i));
-            const bg = ctx.createLinearGradient(0, l.y - 60, 0, l.y); bg.addColorStop(0, 'rgba(125,211,252,0)'); bg.addColorStop(1, 'rgba(125,211,252,0.35)');
+            glow(l.x, l.y, l.tier ? 70 : 52, l.rgb || '125,211,252', 0.4 + 0.12 * Math.sin(t * 0.006 + i));
+            const bg = ctx.createLinearGradient(0, l.y - 60, 0, l.y); bg.addColorStop(0, `rgba(${l.rgb || '125,211,252'},0)`); bg.addColorStop(1, `rgba(${l.rgb || '125,211,252'},0.35)`);
             ctx.fillStyle = bg; ctx.fillRect(l.x - 5, l.y - 60, 10, 60);
             ctx.globalCompositeOperation = 'source-over';
             ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(l.x, l.y + 12, 11, 4, 0, 0, TAU); ctx.fill();
-            ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(l.icon, l.x, l.y - 4 + bob);
+            if (PX_CV[l.id]) {   // pixel-art : ขยายเต็มเท่า (2x / ของพิเศษ 3x) ปิด smoothing ให้ขอบคม
+                const sz = l.tier ? 48 : 32, px = Math.round(l.x - sz / 2), py = Math.round(l.y - 4 + bob - sz / 2);
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(PX_CV[l.id], px, py, sz, sz);
+            } else {
+                ctx.font = '26px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(l.icon, l.x, l.y - 4 + bob);
+            }
             ctx.restore();
         });
     }
@@ -6125,7 +6279,7 @@
             saveGame();
             leviClones.forEach(c => dyingBosses.push({ e: c, t: 0, mat: { id: 'leviathan_scale', icon: '', name: '' }, onDone: null, nextBurst: 0, noLoot: true }));
             startBossDeath(e, bossMat, () => {
-                showToast(`${bossMat.icon} ${bossMat.name} x3 ตกอยู่บนพื้น เดินไปเก็บ`, 'text-sky-300');
+                { const tl = lootDrops.find(l => l.tier); if (!(TIER_REPLACES_BASE && tl)) showToast(`${bossMat.name} x3 ตกอยู่บนพื้น เดินไปเก็บ`, 'text-sky-300'); if (tl) showToast(`${tl.icon} ${tl.name} ตกอยู่บนพื้น เดินไปเก็บ!`, tl.tier === 'hell' ? 'text-rose-300' : 'text-amber-300'); }
                 const cl = lootDrops.find(l => l.core); if (cl) showToast(`${cl.name} ตกอยู่บนพื้น ต้องเดินไปเก็บเอง เก็บก่อนออกจากด่านนะ ไม่งั้นหาย`, 'text-cyan-300');
                 else if (coreDropToast < 0) { const cf = -coreDropToast; coreDropToast = 0; setTimeout(() => showToast(`${CORE_SHARDS[cf].name} ตกเฉพาะโหมดยากกับนรก`, 'text-slate-300'), 1800); }
             if (rematch) {
@@ -9909,7 +10063,7 @@
         const listEl = document.getElementById('charInventoryList');
         if (!listEl || !player) return;
         cwExtra(); drawPortrait(performance.now());
-        { const mb = document.getElementById('cwMats'); if (mb) mb.innerHTML = Object.values(MATERIALS).map(m => `<span title="${m.name}" style="padding:2px 8px;border-radius:8px;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.12);opacity:${(player.mats && player.mats[m.id]) ? 1 : 0.45}">${m.icon} ${m.name} <b>${(player.mats && player.mats[m.id]) || 0}</b></span>`).join('') + (() => { const c = coreState(); return Object.keys(CORE_SHARDS).filter(f => c.own[f] && !c.put[f]).map(f => `<span title="เศษแก่นพลัง : เอาไปใส่ที่แก่นพลังกลางแคมป์" style="padding:2px 8px;border-radius:8px;background:rgba(8,47,73,.85);border:1px solid ${CORE_SHARDS[f].col}"><span style="color:${CORE_SHARDS[f].col}">💠</span> ${CORE_SHARDS[f].name} <b>1</b></span>`).join(''); })(); }
+        { const mb = document.getElementById('cwMats'); if (mb) mb.innerHTML = ALL_MATS.filter(m => Object.values(MATERIALS).includes(m) || (player.mats && player.mats[m.id] > 0)).map(m => `<span title="${m.name}" style="padding:2px 8px;border-radius:8px;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.12);opacity:${(player.mats && player.mats[m.id]) ? 1 : 0.45}">${m.icon} ${m.name} <b>${(player.mats && player.mats[m.id]) || 0}</b></span>`).join('') + (() => { const c = coreState(); return Object.keys(CORE_SHARDS).filter(f => c.own[f] && !c.put[f]).map(f => `<span title="เศษแก่นพลัง : เอาไปใส่ที่แก่นพลังกลางแคมป์" style="padding:2px 8px;border-radius:8px;background:rgba(8,47,73,.85);border:1px solid ${CORE_SHARDS[f].col}"><span style="color:${CORE_SHARDS[f].col}">💠</span> ${CORE_SHARDS[f].name} <b>1</b></span>`).join(''); })(); }
 
         if (!Array.isArray(player.inventorySlots) || player.inventorySlots.length < 12) {
             player.inventorySlots = Array(20).fill(null);
@@ -10134,7 +10288,7 @@
                     const price = n * (MAT_SELL[id] || 30), m = Object.values(MATERIALS).find(x => x.id === id);
                     player.mats[id] -= n; player.gold += price;
                     AudioEngine.coin();
-                    showToast(`ขาย ${m.icon} ${m.name} x${n} ได้ +${price}🪙`, 'text-amber-300');
+                    showToast(`ขาย ${m.name} x${n} ได้ +${price}🪙`, 'text-amber-300');
                     gsSay('sold');
                     updateHud();
                     saveGame();
@@ -10880,66 +11034,129 @@ body.touch #btnUsePotion{margin:0 0 20px calc(env(safe-area-inset-left,0px) + 30
 .cw-head #btnTree:hover{background:rgba(251,191,36,.25)}
 </style>
 <style id="powerCore">
-/* ===== แผงแก่นพลังขนาดใหญ่ ในหน้าเลือกบอส ===== */
-.gCores.pc{display:block;position:relative;z-index:3;width:min(100%,780px);margin:4px auto 6px;padding:12px 16px 12px;font-size:13px;
-  background:linear-gradient(#0d2a33,#06151b);box-shadow:0 0 0 3px #0a0705,0 0 0 6px #4fc9b8,0 0 24px rgba(79,201,184,.35)}
-.gCores.pc.pend{animation:pcGlow 1.1s ease-in-out infinite;box-shadow:0 0 0 3px #0a0705,0 0 0 6px #facc15,0 0 28px rgba(250,204,21,.6)}
-.gCores.pc.done{box-shadow:0 0 0 3px #0a0705,0 0 0 6px #67e8f9,0 0 30px rgba(103,232,249,.6)}
-@keyframes pcGlow{50%{box-shadow:0 0 0 3px #0a0705,0 0 0 6px #fde68a,0 0 44px rgba(250,204,21,.95)}}
-.pcHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.pcTitle{font-size:24px;font-weight:700;letter-spacing:1px;color:#7fe8c8;text-shadow:2px 2px 0 #000}
-.pcTitle small{font-size:11px;color:#4fc9b8;letter-spacing:2px;margin-left:6px}
-.pcCount{font-size:16px;color:#cfe9ee;text-shadow:2px 2px 0 #000}.pcCount b{font-size:34px;color:#fde68a}
-.pcSocks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.pcSlot{min-width:0;text-align:center;padding:8px 4px 6px;background:rgba(0,0,0,.35);border:2px solid #1d3a43}
-.pcSlot b{display:block;margin-top:6px;font-size:13px;color:#cfe9ee;text-shadow:1px 1px 0 #000}
-.pcSlot small{display:block;margin-top:2px;font-size:10.5px;color:#7d8c92}
-.pcGem{display:block;width:48px;height:48px;margin:0 auto;background:#0b0f12;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:inset 0 0 0 4px #1f2a30}
-.pcSlot.own{border-color:var(--c);background:rgba(255,255,255,.06)}
-.pcSlot.own .pcGem{background:var(--c);opacity:.55;animation:pcPulse .8s ease-in-out infinite}
-.pcSlot.own small{color:#fde68a;font-weight:700}
-.pcSlot.in{border-color:var(--c)}
-.pcSlot.in .pcGem{background:var(--c);filter:drop-shadow(0 0 8px var(--c));box-shadow:inset 5px 5px 0 rgba(255,255,255,.55),inset -5px -5px 0 rgba(0,0,0,.3)}
-.pcSlot.in small{color:#86efac}
-@keyframes pcPulse{50%{opacity:1;filter:drop-shadow(0 0 10px var(--c))}}
-.pcFoot{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:10px}
-.pcMsg{font-size:14px;font-weight:700;color:#e8e2cf;text-shadow:1px 1px 0 #000}
+/* ===== แท่นแก่นพลัง : หินสลักรูน + ช่องฝังเม็ด (Pixel Art) ===== */
+.pcIco{width:22px;height:22px;image-rendering:pixelated;vertical-align:-4px;flex:none}
+.pcTiny{display:inline-block;width:14px;height:13px;vertical-align:-2px}.pcTiny svg{width:100%;height:100%;display:block}
+.pcNum{display:block;image-rendering:pixelated;color:#ffd84a;filter:drop-shadow(2px 2px 0 #6b4a00)}
+.gCores.pc{--glow:#3fa99b;position:relative;z-index:3;display:block;width:min(100%,780px);margin:8px auto 10px;padding:18px 24px 14px;font-size:13px;
+  background-color:#18232c;
+  background-image:
+    linear-gradient(var(--glow),var(--glow)) left 9px top 9px/8px 8px no-repeat,
+    linear-gradient(var(--glow),var(--glow)) right 9px top 9px/8px 8px no-repeat,
+    linear-gradient(var(--glow),var(--glow)) left 9px bottom 9px/8px 8px no-repeat,
+    linear-gradient(var(--glow),var(--glow)) right 9px bottom 9px/8px 8px no-repeat,
+    radial-gradient(ellipse at 50% 62%,rgba(79,201,184,.2) 0,transparent 62%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='32' shape-rendering='crispEdges'><rect width='48' height='32' fill='%231b2630'/><path d='M0 15h48M0 31h48M23 0v16M47 16v16M0 16v16' stroke='%230f171e' stroke-width='2'/><path d='M2 2h20M26 2h20M2 18h44' stroke='%23243340' stroke-width='2'/></svg>");
+  background-size:auto,auto,auto,auto,auto,96px 64px;image-rendering:pixelated;
+  box-shadow:0 -3px 0 0 #0a0705,0 3px 0 0 #0a0705,-3px 0 0 0 #0a0705,3px 0 0 0 #0a0705,
+    0 -6px 0 0 #5d6b7a,0 6px 0 0 #5d6b7a,-6px 0 0 0 #5d6b7a,6px 0 0 0 #5d6b7a,
+    0 -9px 0 0 #0a0705,0 9px 0 0 #0a0705,-9px 0 0 0 #0a0705,9px 0 0 0 #0a0705,
+    inset 0 0 0 3px #0a0705,inset 0 0 0 5px var(--glow),inset 0 0 0 7px #0a0705,inset 0 0 60px rgba(0,0,0,.55)}
+.gCores.pc.pend{--glow:#facc15}
+.gCores.pc.done{--glow:#67e8f9;background-size:auto,auto,auto,auto,auto,96px 64px}
+.gCores.pc.pend{animation:pcGlow 1s steps(1) infinite}
+@keyframes pcGlow{50%{filter:brightness(1.2)}}
+.pcHead{position:relative;display:flex;justify-content:center;align-items:center;margin:2px 0 18px}
+.pcTitle{display:inline-flex;align-items:center;gap:10px;font-size:25px;font-weight:700;letter-spacing:2px;color:#bff5e8;text-shadow:0 3px 0 #000,0 -1px 0 #0008}
+.pcTitle small{font-size:11px;color:#4fc9b8;letter-spacing:3px;margin-left:2px;text-shadow:1px 1px 0 #000}
+.pcTitle::before,.pcTitle::after{content:'';display:block;width:70px;height:4px;background:repeating-linear-gradient(90deg,var(--glow) 0 8px,transparent 8px 12px);opacity:.75}
+.pcCount{position:absolute;right:0;top:50%;transform:translateY(-50%);padding:6px 8px 6px;background:#0a1218;box-shadow:0 -3px 0 0 #000,0 3px 0 0 #000,-3px 0 0 0 #000,3px 0 0 0 #000,0 -5px 0 0 #3d4956,0 5px 0 0 #3d4956,-5px 0 0 0 #3d4956,5px 0 0 0 #3d4956}
+.pcSocks{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;padding-top:6px}
+.pcSlot{--c:#58727a;position:relative;min-width:0;text-align:center;padding:30px 4px 10px;
+  background:linear-gradient(#2b3844,#1d2731);
+  box-shadow:0 -3px 0 0 #0a0705,0 3px 0 0 #0a0705,-3px 0 0 0 #0a0705,3px 0 0 0 #0a0705,
+    0 -6px 0 0 #46545f,0 6px 0 0 #46545f,-6px 0 0 0 #46545f,6px 0 0 0 #46545f,
+    inset 3px 3px 0 0 rgba(255,255,255,.07),inset -3px -3px 0 0 rgba(0,0,0,.5)}
+.pcSlot::after{content:'';position:absolute;left:-12px;right:-12px;bottom:-16px;height:6px;background:#1d2731;box-shadow:0 0 0 3px #0a0705,inset 0 3px 0 #3d4956;pointer-events:none}
+.pcSock{--rim:#3d4956;position:relative;display:block;width:64px;height:64px;margin:0 auto;background:#060c11;
+  box-shadow:0 -3px 0 0 #000,0 3px 0 0 #000,-3px 0 0 0 #000,3px 0 0 0 #000,
+    0 -6px 0 0 var(--rim),0 6px 0 0 var(--rim),-6px 0 0 0 var(--rim),6px 0 0 0 var(--rim),
+    inset 0 6px 0 0 rgba(0,0,0,.75),inset 0 -3px 0 0 #16242e}
+.pcSlot.own .pcSock,.pcSlot.in .pcSock{--rim:var(--c)}
+.pcSlot.in .pcSock::before{content:'';position:absolute;left:50%;bottom:100%;width:20px;height:20px;margin:0 0 6px -10px;background:linear-gradient(to top,var(--c),transparent);opacity:.5;pointer-events:none}
+.pcGem{position:absolute;left:8px;top:10px;width:48px;height:44px}
+.pcGem svg,.pcMini svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.pcSlot .pcGem svg{filter:grayscale(1) brightness(.22) contrast(1.3)}
+.pcSlot.own .pcGem svg{filter:brightness(.65);animation:pcPulse .8s steps(2) infinite}
+.pcSlot.in .pcGem svg{filter:drop-shadow(0 0 5px var(--c));animation:pcBob 1.2s steps(2) infinite}
+@keyframes pcPulse{50%{filter:brightness(1.15) drop-shadow(0 0 6px var(--c))}}
+@keyframes pcBob{50%{transform:translateY(-3px)}}
+.pcRune{display:block;width:21px;height:21px;margin:16px auto 2px;color:#2b3b47;filter:drop-shadow(0 1px 0 #3d4956)}
+.pcRune svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+.pcSlot.own .pcRune{color:var(--c);opacity:.55;animation:pcRn .8s steps(2) infinite}
+.pcSlot.in .pcRune{color:var(--c);filter:drop-shadow(0 0 4px var(--c))}
+@keyframes pcRn{50%{opacity:1}}
+.pcSlot b{display:block;margin-top:6px;font-size:14px;color:#dbe9ec;text-shadow:0 2px 0 #000}
+.pcSlot small{display:block;margin-top:2px;font-size:10.5px;color:#7d8c92;text-shadow:1px 1px 0 #000}
+.pcSlot.own small{color:#fde68a;font-weight:700}.pcSlot.in small{color:#86efac}
+.pcFoot{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:26px}
+.pcMsg{font-size:14px;font-weight:700;color:#e8e2cf;text-shadow:2px 2px 0 #000}
 .gCores.pend .pcMsg{color:#fde68a}.gCores.done .pcMsg{color:#67e8f9}
-.pcIns{padding:10px 26px !important;font-size:18px !important;color:#fef9c3 !important;animation:pcBtn .9s ease-in-out infinite}
-@keyframes pcBtn{50%{transform:scale(1.06)}}
-/* ครบแล้ว: ย่อให้เหลือแถบเตี้ยๆ */
-.gCores.pc.done{padding:8px 14px}.gCores.pc.done .pcHead{margin-bottom:6px}.gCores.pc.done .pcSlot small{display:none}.gCores.pc.done .pcSlot{padding:5px 2px 4px}.gCores.pc.done .pcGem{width:34px;height:34px}.gCores.pc.done .pcFoot{margin-top:6px}
-/* มือถือ / จอเตี้ย: 5 ช่องเรียงแถวเดียว ตัวเล็กลง ไม่ดันการ์ดบอสตกจอ */
+.pcIns{padding:10px 26px !important;font-size:18px !important;color:#fef9c3 !important;display:inline-flex;align-items:center;gap:8px;animation:pcBtn .9s steps(2) infinite}
+@keyframes pcBtn{50%{transform:translateY(-2px)}}
+/* ปลดผนึกครบ : รูนทุกตัวสว่าง + ประกายลอยขึ้น */
+.gCores.pc.done .pcSlot.in .pcSock::before{opacity:.8;height:30px}
+.gCores.pc.done::after{content:'';position:absolute;left:12%;bottom:34%;width:4px;height:4px;background:#cffafe;pointer-events:none;
+  box-shadow:120px -30px 0 #cffafe,250px 10px 0 #a5f3fc,380px -40px 0 #cffafe,520px 0 0 #a5f3fc,600px -26px 0 #cffafe;animation:pcRise 2.4s steps(6) infinite}
+@keyframes pcRise{0%{transform:translateY(0);opacity:0}30%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+.gCores.pc.done{padding-bottom:12px}.gCores.pc.done .pcSlot small{display:none}.gCores.pc.done .pcFoot{margin-top:22px}
 @media (max-width:600px),(max-height:620px){
-  .gCores.pc{padding:8px 8px 8px;margin:2px auto 4px}
-  .pcHead{margin-bottom:6px}.pcTitle{font-size:16px}.pcTitle small{display:none}.pcCount{font-size:12px}.pcCount b{font-size:22px}
-  .pcSocks{gap:4px}.pcSlot{padding:4px 1px 3px}.pcGem{width:28px;height:28px}
-  .pcSlot b{font-size:10px;margin-top:3px}.pcSlot small{font-size:9px;margin-top:1px}.pcFl{display:none}
-  .gCores.pc.done .pcGem{width:24px}.gCores.pc.done .pcSlot b{font-size:9px}
-  .pcFoot{margin-top:6px;gap:8px}.pcMsg{font-size:11.5px}.pcIns{font-size:14px !important;padding:7px 16px !important}
+  .gCores.pc{padding:12px 12px 10px;margin:4px auto 6px}
+  .pcHead{margin-bottom:10px}.pcTitle{font-size:16px}.pcTitle small,.pcTitle::before,.pcTitle::after{display:none}.pcIco{width:16px;height:16px}
+  .pcCount{padding:3px 5px}.pcCount .pcNum{width:auto;height:14px}
+  .pcSocks{gap:12px;padding-top:2px}.pcSlot{padding:16px 1px 6px}.pcSlot::after{display:none}
+  .pcSock{width:34px;height:34px}.pcGem{left:4px;top:5px;width:26px;height:24px}
+  .pcSlot.in .pcSock::before{width:10px;height:12px;margin-left:-5px}
+  .pcRune{width:12px;height:12px;margin-top:9px}.pcSlot b{font-size:10px;margin-top:3px}.pcSlot small{font-size:9px}.pcFl{display:none}
+  .pcFoot{margin-top:12px;gap:8px}.pcMsg{font-size:11.5px}.pcIns{font-size:14px !important;padding:7px 16px !important}
 }
-@media (prefers-reduced-motion:reduce){.gCores.pc.pend,.pcSlot.own .pcGem,.pcIns{animation:none}}
+@media (prefers-reduced-motion:reduce){.gCores.pc.pend,.pcSlot.own .pcGem svg,.pcSlot.in .pcGem svg,.pcSlot.own .pcRune,.pcIns,.gCores.pc.done::after{animation:none}}
 </style>
 <style id="powerCoreBar">
-/* แถบแก่นพลังบรรทัดเดียว (ไม่กินที่) + ป๊อปอัปรายละเอียดลอยทับการ์ด */
+/* แถบแท่นแก่นพลัง (ย่อ) : แผ่นหินสองชั้น + คบเพลิงเพลิงฟ้า + ช่องฝังเม็ดต่อด้วยเส้นรูน */
 .pcWrap{position:relative;z-index:8;width:100%;display:flex;flex-direction:column;align-items:center}
-.pcBar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
-.pcToggle{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;color:#7fe8c8;cursor:pointer;
-  background:#0d2a33;border:0;box-shadow:0 0 0 2px #0a0705,0 0 0 4px #4fc9b8;text-shadow:1px 1px 0 #000}
-.pcToggle:hover{background:#12414d}
-.pcToggle b{color:#fde68a;font-size:16px}.pcToggle em{font-style:normal;color:#4fc9b8;font-size:12px}
-.pcMini{display:inline-flex;gap:4px}
-.pcMini i{display:block;width:12px;height:12px;background:#0b0f12;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:inset 0 0 0 2px #2a3a40}
-.pcMini i.own{background:var(--c);opacity:.6;animation:pcPulse .8s ease-in-out infinite}
-.pcMini i.in{background:var(--c);filter:drop-shadow(0 0 4px var(--c))}
-.pcBar.pend .pcToggle{box-shadow:0 0 0 2px #0a0705,0 0 0 4px #facc15,0 0 14px rgba(250,204,21,.7);animation:pcGlow2 1.1s ease-in-out infinite}
-.pcBar.done .pcToggle{box-shadow:0 0 0 2px #0a0705,0 0 0 4px #67e8f9}
-@keyframes pcGlow2{50%{box-shadow:0 0 0 2px #0a0705,0 0 0 4px #fde68a,0 0 24px rgba(250,204,21,1)}}
-.pcBar .pcQuick{min-height:40px;padding:6px 16px !important;font-size:15px !important;font-weight:700;color:#fef9c3 !important;animation:pcBtn .9s ease-in-out infinite}
-.pcPop{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);width:min(100%,780px);z-index:40;box-shadow:0 12px 40px #000c}
+.pcBar{--ring:#5d6b7a;--fl:#5ee0d0;--fl2:#1fa6a0;--line:#7fe8ff;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.pcBar.pend{--ring:#facc15;--fl:#ffd23a;--fl2:#ff7a1a}
+.pcBar.done{--ring:#67e8f9;--fl:#d4fcff;--fl2:#4fd8e8}
+.pcToggle{position:relative;display:inline-flex;align-items:center;gap:14px;min-height:46px;padding:7px 34px;margin:22px 22px 24px;font:inherit;font-size:15px;font-weight:700;color:#e2eef0;cursor:pointer;border:0;
+  background:linear-gradient(#313d49,#232d38);text-shadow:0 2px 0 #000,0 -1px 0 #6d7e8f66;
+  box-shadow:0 -3px 0 0 #0a0705,0 3px 0 0 #0a0705,-3px 0 0 0 #0a0705,3px 0 0 0 #0a0705,
+    0 -6px 0 0 var(--ring),0 6px 0 0 var(--ring),-6px 0 0 0 var(--ring),6px 0 0 0 var(--ring),
+    inset 3px 3px 0 0 #4b5967,inset -3px -3px 0 0 #1a222b}
+.pcToggle::after,.pcToggle::before{content:'';position:absolute;background:#222c36;box-shadow:0 0 0 3px #0a0705,inset 0 3px 0 #3d4956,inset 0 -3px 0 #151c23;pointer-events:none}
+.pcToggle::after{left:-14px;right:-14px;bottom:-16px;height:7px}
+.pcToggle::before{left:-26px;right:-26px;bottom:-26px;height:7px}
+.pcToggle:hover{filter:brightness(1.15)}
+.pcToggle:active{transform:translateY(2px)}
+.pcToggle:focus-visible{outline:3px dashed #fff;outline-offset:10px}
+.pcLbl{font-size:17px;letter-spacing:1px}
+.pcMini{display:inline-flex;gap:14px;align-items:center}
+.pcMini i{--rim:#3d4956;position:relative;display:block;width:26px;height:25px;padding:3px;background:#060c11;
+  box-shadow:0 -2px 0 0 #000,0 2px 0 0 #000,-2px 0 0 0 #000,2px 0 0 0 #000,0 -4px 0 0 var(--rim),0 4px 0 0 var(--rim),-4px 0 0 0 var(--rim),4px 0 0 0 var(--rim),inset 0 3px 0 0 rgba(0,0,0,.7)}
+.pcMini i.own,.pcMini i.in{--rim:var(--c)}
+.pcMini i+i::before{content:'';position:absolute;left:-14px;top:50%;width:10px;height:4px;margin-top:-2px;background:#2b3a46}
+.pcMini i.in+i.in::before{background:var(--line);box-shadow:0 0 6px var(--line)}
+.pcMini i svg{filter:grayscale(1) brightness(.22) contrast(1.3)}
+.pcMini i.own svg{filter:brightness(.65);animation:pcPulse .8s steps(2) infinite}
+.pcMini i.in svg{filter:drop-shadow(0 0 3px var(--c))}
+.pcChev{width:12px;height:8px;background:#9fb0c0;clip-path:polygon(0 0,100% 0,100% 25%,83% 25%,83% 50%,66% 50%,66% 75%,50% 75%,50% 100%,50% 100%,50% 75%,33% 75%,33% 50%,16% 50%,16% 25%,0 25%)}
+.pcChev.up{transform:scaleY(-1)}
+.pcBraz{position:absolute;top:-30px;width:16px;height:26px;pointer-events:none}
+.pcBraz.l{left:12px}.pcBraz.r{right:12px}
+.pcBraz::after{content:'';position:absolute;left:0;bottom:0;width:16px;height:8px;background:#46545f;box-shadow:0 0 0 2px #0a0705,inset 0 2px 0 #6d7e8f}
+.pcBraz i{position:absolute;left:2px;bottom:8px;width:12px;height:17px;background:var(--fl);transform-origin:bottom;clip-path:polygon(50% 0,72% 32%,100% 58%,86% 100%,14% 100%,0 58%,28% 32%);box-shadow:inset 0 -6px 0 var(--fl2);animation:pcFlame .5s steps(1) infinite}
+@keyframes pcFlame{50%{transform:scaleY(.82) scaleX(1.14)}}
+.pcBar.pend .pcToggle{animation:pcGlow2 1s steps(1) infinite}
+@keyframes pcGlow2{50%{filter:brightness(1.25)}}
+.pcBar .pcQuick{min-height:42px;padding:6px 16px !important;font-size:15px !important;font-weight:700;color:#fef9c3 !important;display:inline-flex;align-items:center;gap:8px;animation:pcBtn .9s steps(2) infinite}
+.pcPop{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:min(100%,780px);z-index:40;filter:drop-shadow(0 12px 0 rgba(0,0,0,.55))}
 .pcPop .gCores.pc{margin:0;width:100%}
-@media (max-width:600px){.pcLbl{display:none}.pcToggle{padding:6px 10px}.pcBar .pcQuick{font-size:13px !important;padding:6px 10px !important}}
-@media (prefers-reduced-motion:reduce){.pcBar.pend .pcToggle,.pcBar .pcQuick{animation:none}}
+@media (max-width:600px),(max-height:620px){
+  .pcLbl{display:none}.pcToggle{padding:6px 14px;margin:6px 8px 8px;gap:8px}.pcToggle::before,.pcToggle::after,.pcBraz{display:none}
+  .pcMini{gap:10px}.pcMini i{width:20px;height:19px;padding:2px}.pcMini i+i::before{left:-10px;width:6px}
+  .pcBar .pcQuick{font-size:13px !important;padding:6px 10px !important}
+}
+@media (prefers-reduced-motion:reduce){.pcBar.pend .pcToggle,.pcBar .pcQuick,.pcMini i.own svg,.pcBraz i{animation:none}}
 </style>
 <style id="shopNpcUI">
 .gs-top{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}
@@ -10953,6 +11170,202 @@ body.touch #btnUsePotion{margin:0 0 20px calc(env(safe-area-inset-left,0px) + 30
 .gs-big-btn{padding:18px 8px;font-size:19px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px}
 .gs-big-btn small{font-size:10px;color:#a1a1aa;font-weight:400}
 @media (max-width:480px){.gs-portrait{width:133px}.gs-menu{grid-template-columns:1fr}}
+.pxMat{width:20px;height:20px;image-rendering:pixelated;vertical-align:-5px;display:inline-block;margin-right:2px;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.6))}
+.gMats .pxMat{width:24px;height:24px;vertical-align:-7px}
 </style>
+<style id="altarPixel">
+/* ===== v64 : แท่นแก่นพลัง (BOSS CORE RESONANCE) ===== */
+#gateModal .gateBox{max-width:1040px}
+.alStage{position:relative;z-index:2;width:100%;aspect-ratio:16/9;container-type:inline-size;background:#14161c;overflow:hidden;
+  box-shadow:0 -3px 0 0 #0a0705,0 3px 0 0 #0a0705,-3px 0 0 0 #0a0705,3px 0 0 0 #0a0705,0 -6px 0 0 #8a6d3b,0 6px 0 0 #8a6d3b,-6px 0 0 0 #8a6d3b,6px 0 0 0 #8a6d3b}
+#alBg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+.alLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.alL{fill:none;stroke-width:1.1;shape-rendering:crispEdges}
+.alL.off{stroke:#3a4150;opacity:.5;stroke-dasharray:1.5 3}
+.alL.half{opacity:.5}
+.alL.lit{stroke-dasharray:5 2;animation:alDash .8s steps(7) infinite}
+.alLg{fill:none;stroke-width:3.2;opacity:.2;shape-rendering:crispEdges}
+@keyframes alDash{to{stroke-dashoffset:-7}}
+
+/* แท่นบอส */
+.alPed{position:absolute;transform:translate(-50%,-100%);cursor:pointer;z-index:3}
+.alSpr{position:relative;animation:alBob 1.6s steps(2) infinite}
+@keyframes alBob{50%{transform:translateY(-4%)}}
+.alCv{display:block;width:100%;height:auto;image-rendering:pixelated;filter:drop-shadow(0 .5cqw 0 rgba(0,0,0,.45))}
+.alPed.lock .alCv{filter:brightness(0) opacity(.6)}
+.alLk{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:3cqw;font-weight:700;color:#e5d3a1;text-shadow:2px 2px 0 #000}
+.alAura{position:absolute;left:-28%;right:-28%;top:-8%;bottom:-18%;z-index:-1;opacity:0;pointer-events:none;background:var(--c);
+  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.alAura::after{content:'';position:absolute;inset:18%;background:var(--c);opacity:.5;clip-path:inherit}
+.alPed.st-put .alAura{opacity:.22}
+.alPed.st-own .alAura{animation:alPulse 1s steps(1) infinite}
+@keyframes alPulse{0%{opacity:.06}50%{opacity:.22}}
+.alGem{position:absolute;left:50%;bottom:-16%;width:36%;transform:translateX(-50%);filter:drop-shadow(1px 1px 0 #000)}
+.alGem svg{display:block;width:100%;height:auto}
+.alPed.st-none .alGem{filter:grayscale(1) brightness(.35) drop-shadow(1px 1px 0 #000)}
+.alPed.st-own .alGem{animation:alBlink 1s steps(1) infinite}
+.alPed.sel::before{content:'';position:absolute;left:50%;top:-14%;width:16%;aspect-ratio:1;transform:translateX(-50%);background:#f6d36b;
+  clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(1px 1px 0 #000);animation:alBob 1s steps(2) infinite}
+@keyframes alBlink{50%{opacity:.35}}
+
+/* ป้ายข้อมูลบอส (ซ้าย/ขวา/ล่าง) */
+.alTag{position:absolute;z-index:4;padding:.7cqw 1cqw;font-size:max(8px,1.15cqw);line-height:1.32;color:#e8e2cf;background:var(--bg);cursor:pointer;text-shadow:1px 1px 0 #000;
+  box-shadow:0 -2px 0 0 #0a0705,0 2px 0 0 #0a0705,-2px 0 0 0 #0a0705,2px 0 0 0 #0a0705,0 -4px 0 0 var(--c2),0 4px 0 0 var(--c2),-4px 0 0 0 var(--c2),4px 0 0 0 var(--c2),inset 2px 2px 0 0 rgba(255,255,255,.12)}
+.alTag b{display:block;color:var(--c);font-size:1.05em;letter-spacing:.3px;overflow-wrap:anywhere}
+.alTag span{display:block}
+.alTag em{display:flex;align-items:center;gap:.5em;font-style:normal;font-size:.92em;color:#aaa595}
+.alDot{flex:none;width:.7em;height:.7em;background:currentColor;box-shadow:0 0 0 1px #000}
+.alTag.st-put em{color:#86efac}
+.alTag.st-own em{color:#fde68a;animation:alBlink 1s steps(1) infinite}
+.alTag.sel{--c2:#f6d36b;z-index:5}
+.alTag.sel::after{content:'';position:absolute;inset:-7px;pointer-events:none;box-shadow:0 0 0 2px #f6d36b}
+.alTag.lock{filter:grayscale(.75) brightness(.8)}
+@container (max-width:620px){.alTag span,.alTag em{display:none}.alTag{padding:.5cqw .7cqw}}
+
+/* ศูนย์กลางดาว + เปลวเทียน */
+.alCenter{position:absolute;left:49.6%;top:49.5%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:.5cqw;
+  padding:.8cqw 1.4cqw;color:#cfeff5;background:rgba(8,12,20,.85);
+  box-shadow:0 -2px 0 0 #0a0705,0 2px 0 0 #0a0705,-2px 0 0 0 #0a0705,2px 0 0 0 #0a0705,0 -4px 0 0 #2a6a7c,0 4px 0 0 #2a6a7c,-4px 0 0 0 #2a6a7c,4px 0 0 0 #2a6a7c}
+.alCenter small{font-size:max(7px,.95cqw);color:#7ad0e0;white-space:nowrap}
+.alCenter.done{color:#fde68a}.alCenter.done small{color:#fde68a}
+.alFlame{position:absolute;z-index:3;width:1.4cqw;height:2.4cqw;transform:translate(-50%,-100%);background:#ffd23a;pointer-events:none;
+  clip-path:polygon(50% 0,80% 40%,100% 70%,80% 100%,20% 100%,0 70%,20% 40%);box-shadow:inset 0 -.7cqw 0 #ff7a1a;animation:gFlame .5s steps(1) infinite}
+
+/* ข้อมูลบอสที่เลือก + ปุ่ม */
+.alInfo{position:relative;z-index:2;width:100%;text-align:center;font-size:13px;line-height:1.5;color:#e8e2cf;text-shadow:1px 1px 0 #000;padding:6px 12px;background:#1b1f27;margin-top:6px;
+  box-shadow:0 -2px 0 0 #0a0705,0 2px 0 0 #0a0705,-2px 0 0 0 #0a0705,2px 0 0 0 #0a0705,0 -4px 0 0 #4a5164,0 4px 0 0 #4a5164,-4px 0 0 0 #4a5164,4px 0 0 0 #4a5164}
+.alBtns{position:relative;z-index:2;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+#gateModal .alB{padding:8px 20px;font-size:15px;font-weight:700;color:#e5d3a1;cursor:pointer}
+#gateModal .alB .pcIco{width:16px;height:16px;vertical-align:-3px}
+#gateModal .alGo{padding:8px 34px;font-size:18px;font-weight:700;letter-spacing:.5px;color:#f3e6bd;cursor:pointer;margin-top:0;background:#1f6a86 !important;text-shadow:2px 2px 0 #000;
+  box-shadow:0 -3px 0 0 #0a0705,0 3px 0 0 #0a0705,-3px 0 0 0 #0a0705,3px 0 0 0 #0a0705,0 -6px 0 0 #f6d36b,0 6px 0 0 #f6d36b,-6px 0 0 0 #f6d36b,6px 0 0 0 #f6d36b,
+    inset 3px 3px 0 0 #4fa3c0,inset -3px -3px 0 0 #134256 !important}
+#gateModal .alGo:hover:not(:disabled){background:#2a86a8 !important}
+#gateModal .alGo:disabled{background:#2a3a40 !important;color:#7d8c92;filter:grayscale(.6);box-shadow:0 -3px 0 0 #0a0705,0 3px 0 0 #0a0705,-3px 0 0 0 #0a0705,3px 0 0 0 #0a0705,0 -6px 0 0 #5a6068,0 6px 0 0 #5a6068,-6px 0 0 0 #5a6068,6px 0 0 0 #5a6068 !important}
+#gateModal .alB:disabled{opacity:.5}
+@media (max-width:720px){.alInfo{font-size:11px}#gateModal .alGo{font-size:15px;padding:7px 20px}#gateModal .alB{padding:7px 12px;font-size:13px}.alBtns{gap:12px}}
+@media (prefers-reduced-motion:reduce){.alSpr,.alL.lit,.alFlame,.alPed.sel::before,.alPed.st-own .alAura{animation:none}}
+
+/* ===== v65 : เวทีแท่นกินพื้นที่ตามความสูงจอด้วย (จอกว้างแต่เตี้ย เช่น แท็บเล็ตแนวนอน / โน้ตบุ๊กย่อหน้าต่าง) ===== */
+#gateModal .gateBox{max-height:96vh;max-height:96dvh}
+.alStage{--alR:270px;width:min(100%,calc((100vh - var(--alR)) * 16 / 9));width:min(100%,calc((100dvh - var(--alR)) * 16 / 9));margin-left:auto;margin-right:auto}
+@media (max-height:760px){.alStage{--alR:215px}#gateModal .gBanner span{font-size:26px}#gateModal .gBanner{padding:5px 40px 4px}.gNote{display:none}}
+@media (max-height:620px){.alStage{--alR:165px}.gMats,.gHelp,.gBanner small{display:none}#gateModal .gBanner span{font-size:20px}#gateModal .alB{padding:5px 14px;font-size:13px}#gateModal .alGo{padding:5px 22px;font-size:14px}.alInfo{font-size:11px;padding:3px 10px;margin-top:4px}.alBtns{margin-top:4px;gap:12px}}
+@media (max-height:460px){.alStage{--alR:135px}}
+
+/* ===== v66 : เลื่อนขึ้นลงในหน้าต่างแก่นพลังได้ (เดิมถูก overflow:hidden ปิดการเลื่อนไว้) ===== */
+#gateModal .gateBox{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#8a6d3b #1b1510}
+#gateModal .gateBox::-webkit-scrollbar{width:10px}
+#gateModal .gateBox::-webkit-scrollbar-track{background:#1b1510}
+#gateModal .gateBox::-webkit-scrollbar-thumb{background:#8a6d3b;box-shadow:inset -2px -2px 0 #4a3820,inset 2px 2px 0 #c9a45a}
+</style>
+<style id="mobaControls">
+/* ปุ่มมือถือแบบ MOBA : ปุ่มโจมตีใหญ่มุมขวาล่าง สกิลเรียงเป็นวงโค้งรอบนิ้วโป้ง */
+body.touch{--k:min(1px,.25vmin);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
+@media (orientation:portrait){body.touch{--k:.66px}}
+body.touch #skillBar#skillBar{position:absolute !important;inset:0 !important;transform:none !important;pointer-events:none;display:block}
+body.touch #skillBar#skillBar.hidden{display:none !important}
+body.touch #skillBar#skillBar .skSlot[data-skill="0"]{position:absolute !important;right:calc(var(--sr) + 138*var(--k)) !important;bottom:calc(var(--sb) + 38*var(--k)) !important;left:auto !important;top:auto !important;width:calc(64*var(--k)) !important;height:calc(64*var(--k)) !important;border-radius:50% !important;font-size:calc(28*var(--k)) !important;margin:0 !important}
+body.touch #skillBar#skillBar .skSlot[data-skill="1"]{position:absolute !important;right:calc(var(--sr) + 112*var(--k)) !important;bottom:calc(var(--sb) + 112*var(--k)) !important;left:auto !important;top:auto !important;width:calc(64*var(--k)) !important;height:calc(64*var(--k)) !important;border-radius:50% !important;font-size:calc(28*var(--k)) !important;margin:0 !important}
+body.touch #skillBar#skillBar .skSlot[data-skill="2"]{position:absolute !important;right:calc(var(--sr) + 38*var(--k)) !important;bottom:calc(var(--sb) + 138*var(--k)) !important;left:auto !important;top:auto !important;width:calc(64*var(--k)) !important;height:calc(64*var(--k)) !important;border-radius:50% !important;font-size:calc(28*var(--k)) !important;margin:0 !important}
+body.touch #skillBar#skillBar .skSlot[data-skill="3"]{position:absolute !important;right:calc(var(--sr) + 109*var(--k)) !important;bottom:calc(var(--sb) + 195*var(--k)) !important;left:auto !important;top:auto !important;width:calc(58*var(--k)) !important;height:calc(58*var(--k)) !important;border-radius:50% !important;font-size:calc(28*var(--k)) !important;margin:0 !important}
+body.touch #touchUI .tb[data-act="attack"]{position:absolute !important;right:calc(var(--sr) + 22*var(--k)) !important;bottom:calc(var(--sb) + 22*var(--k)) !important;left:auto !important;top:auto !important;width:calc(108*var(--k)) !important;height:calc(108*var(--k)) !important;border-radius:50% !important;font-size:calc(44*var(--k)) !important;margin:0 !important}
+body.touch #touchUI .tb[data-act="dash"]{position:absolute !important;right:calc(var(--sr) + 207*var(--k)) !important;bottom:calc(var(--sb) + 39*var(--k)) !important;left:auto !important;top:auto !important;width:calc(58*var(--k)) !important;height:calc(58*var(--k)) !important;border-radius:50% !important;font-size:calc(26*var(--k)) !important;margin:0 !important}
+body.touch #touchUI .tb[data-act="parry"]{position:absolute !important;right:calc(var(--sr) + 195*var(--k)) !important;bottom:calc(var(--sb) + 111*var(--k)) !important;left:auto !important;top:auto !important;width:calc(58*var(--k)) !important;height:calc(58*var(--k)) !important;border-radius:50% !important;font-size:calc(26*var(--k)) !important;margin:0 !important}
+body.touch #touchUI .tb[data-act="interact"]{position:absolute !important;right:calc(var(--sr) + 20*var(--k)) !important;bottom:calc(var(--sb) + 224*var(--k)) !important;left:auto !important;top:auto !important;width:calc(52*var(--k)) !important;height:calc(52*var(--k)) !important;border-radius:50% !important;font-size:calc(18*var(--k)) !important;margin:0 !important}
+body.touch #skillBar#skillBar .skSlot{pointer-events:auto;touch-action:none;overflow:hidden;display:flex;align-items:center;justify-content:center}
+body.touch #skillBar#skillBar .skSlot b{display:none}
+body.touch #skillBar#skillBar .skSlot em{left:0;right:0;bottom:6px;text-align:center;font-size:12px}
+body.touch #joy,body.touch #knob{border-radius:50% !important}
+body.touch #touchUI .tb:active,body.touch #skillBar .skSlot:active{filter:brightness(1.5)}
+body.touch #touchUI #btnUsePotion{position:absolute !important;right:calc(var(--sr) + 182*var(--k)) !important;bottom:calc(var(--sb) + 196*var(--k)) !important;left:auto !important;top:auto !important;height:44px;margin:0 !important;pointer-events:auto;touch-action:manipulation;white-space:nowrap;font-size:12px !important;color:#fda4af !important}
+</style>
+<script>
+// โหมดมือถือ : ย้ายปุ่มยาจากใต้จอยไปฝั่งขวา (โหมดคอมกลับที่เดิม)
+(() => {
+    const pot = document.getElementById('btnUsePotion'), ui = document.getElementById('touchUI');
+    if (!pot || !ui) return;
+    const home = document.createComment('potion'); pot.before(home);
+    const place = () => {
+        const touch = document.body.classList.contains('touch');
+        if (touch && pot.parentNode !== ui) ui.appendChild(pot);
+        else if (!touch && pot.parentNode === ui) home.after(pot);
+    };
+    new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    place();
+})();
+</script>
+<style>
+body.editpad #touchUI#touchUI,body.editpad #skillBar#skillBar#skillBar{display:block !important;z-index:200}
+body.editpad #joy,body.editpad #touchUI .tb,body.editpad #skillBar .skSlot,body.editpad #btnUsePotion{outline:3px dashed #fde047 !important;outline-offset:2px;touch-action:none}
+#padBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:300;display:none;gap:8px;align-items:center;padding:8px 12px;background:#241b12;border:2px solid #fde047;color:#fde68a;font-size:13px;white-space:nowrap}
+#padBar button{padding:8px 14px;background:#4a3826;color:#fff;border:1px solid #8a6d3b}
+body.editpad #padBar{display:flex}
+</style>
+<script>
+// จัดตำแหน่งปุ่มเอง : ลากวางได้ แยกบันทึกแนวตั้ง/แนวนอน
+(() => {
+    const SEL = '#joy,#touchUI .tb,#skillBar .skSlot,#btnUsePotion';
+    const PROPS = ['left', 'top', 'right', 'bottom'];
+    const key = () => 'sd_pad_' + (innerWidth > innerHeight ? 'land' : 'port');
+    const id = el => el.id || el.dataset.act || 'skill' + el.dataset.skill;
+    let saved = {}, drag = null;
+    const load = () => { try { saved = JSON.parse(localStorage.getItem(key())) || {}; } catch (e) { saved = {}; } };
+    const store = () => { try { localStorage.setItem(key(), JSON.stringify(saved)); } catch (e) {} };
+    const set = (el, p) => {
+        const v = [`calc(${p[0]}% - ${el.dataset.hw || 0}px)`, `calc(${p[1]}% - ${el.dataset.hh || 0}px)`, 'auto', 'auto'];
+        PROPS.forEach((k, i) => el.style.setProperty(k, v[i], 'important'));
+    };
+    const apply = () => {
+        const touch = document.body.classList.contains('touch');
+        document.querySelectorAll(SEL).forEach(el => {
+            const p = touch && saved[id(el)];
+            if (p) { el.dataset.hw = p[2]; el.dataset.hh = p[3]; set(el, p); }
+            else if (el.dataset.hw) { PROPS.forEach(k => el.style.removeProperty(k)); delete el.dataset.hw; delete el.dataset.hh; if (el.classList.contains('tb')) el.style.cssText = el.dataset.orig; }
+        });
+    };
+    document.querySelectorAll('#touchUI .tb').forEach(el => el.dataset.orig = el.style.cssText);
+
+    const bar = document.createElement('div'); bar.id = 'padBar';
+    bar.innerHTML = 'ลากปุ่มเพื่อย้าย <button data-p="reset">ค่าเริ่มต้น</button><button data-p="done">เสร็จ</button>';
+    document.body.appendChild(bar);
+    bar.addEventListener('click', e => {
+        const a = e.target.dataset.p;
+        if (a === 'reset') { saved = {}; store(); apply(); }
+        if (a === 'done') { drag = null; document.body.classList.remove('editpad'); }
+    });
+    const open = document.createElement('button');
+    open.className = 'btn-fantasy'; open.textContent = '✥ จัดปุ่ม';
+    open.addEventListener('click', () => {
+        if (!document.body.classList.contains('touch')) return;
+        document.body.classList.add('editpad');
+    });
+    document.getElementById('sysBtns')?.appendChild(open);
+
+    // ระหว่างจัดปุ่ม ดักการแตะไว้ก่อน จะได้ไม่โจมตี/ใช้ยา
+    ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'mousedown', 'click'].forEach(type => {
+        window.addEventListener(type, e => {
+            if (!document.body.classList.contains('editpad') || bar.contains(e.target)) return;
+            const el = e.target.closest?.(SEL);
+            if (!el && !drag) return;
+            e.stopImmediatePropagation();
+            if (e.cancelable) e.preventDefault();
+            if (type === 'pointerdown' && el) {
+                const r = el.getBoundingClientRect();
+                drag = { el, dx: e.clientX - r.left - r.width / 2, dy: e.clientY - r.top - r.height / 2 };
+            } else if (type === 'pointermove' && drag) {
+                const n = drag.el, box = n.offsetParent.getBoundingClientRect(), hw = n.offsetWidth / 2, hh = n.offsetHeight / 2;
+                const x = Math.max(hw, Math.min(box.width - hw, e.clientX - drag.dx - box.left));
+                const y = Math.max(hh, Math.min(box.height - hh, e.clientY - drag.dy - box.top));
+                const p = [x / box.width * 100, y / box.height * 100, hw, hh];
+                saved[id(n)] = p; n.dataset.hw = hw; n.dataset.hh = hh; set(n, p);
+            } else if ((type === 'pointerup' || type === 'pointercancel') && drag) { drag = null; store(); }
+        }, { capture: true, passive: false });
+    });
+    addEventListener('resize', () => { load(); apply(); });
+    new MutationObserver(apply).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    load(); apply();
+})();
+</script>
 </body>
 </html>
