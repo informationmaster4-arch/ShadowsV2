@@ -314,7 +314,7 @@
                     </div>
                     <div class="cw-info" id="cwInfo"></div>
                     <div class="cw-attr">
-                        <div class="pt"><span>แต้มอัปเกรดคงเหลือ</span><b id="modalStatPoints">0</b></div>
+                        <div class="pt"><span>แต้มอัปเกรดคงเหลือ</span><b id="modalStatPoints">0</b><button id="btnResetStat" type="button" style="margin-left:8px;padding:2px 10px;border:2px solid #b45309;background:#3b1d08;color:#fde68a;font-weight:700;font-size:12px;cursor:pointer">↺ รีเซ็ต</button></div>
                         <div class="ar"><span style="color:#fca5a5">STR <b id="valStr" style="color:#fff">1</b><small>โจมตี +3 และแรงกระแทก</small></span><button data-stat="str" class="btn-upgrade-stat">+</button></div>
                         <div class="ar"><span style="color:#6ee7b7">AGI <b id="valAgi" style="color:#fff">1</b><small>ความเร็ว & คูลดาวน์พุ่ง</small></span><button data-stat="agi" class="btn-upgrade-stat">+</button></div>
                         <div class="ar"><span style="color:#7dd3fc">VIT <b id="valVit" style="color:#fff">1</b><small>Max HP +20 & ป้องกัน</small></span><button data-stat="vit" class="btn-upgrade-stat">+</button></div>
@@ -771,7 +771,7 @@
         hideBossCountdown();
         flushLoot();
         if (rematch) { floor = savedFloor; rematch = null; }
-        playerMeteors = []; skillFx = []; if (player) { player.flurry = null; player.slimeArmor = 0; }
+        playerMeteors = []; skillFx = []; if (player) { player.flurry = null; player.slimeArmor = 0; player.waterShield = 0; }
         wavePhase = 'lobby';
         syncWorld(true);
         enemies = [];
@@ -1867,7 +1867,7 @@
         { id: 'c_magma_armor', gold: 650, need: { magma_heart: 3, venom_fang: 2 } },
         { id: 'c_night_staff', gold: 900, need: { shadow_essence: 3, venom_fang: 3 } },
         { id: 'c_lord_crown', gold: 1200, need: { shadow_essence: 4, magma_heart: 3 } },
-        { id: 'c_tide_blade', gold: 1800, need: { leviathan_scale: 3, shadow_essence: 2 } },
+        { id: 'c_tide_blade', gold: 1800, need: { leviathan_scale: 5, leviathan_fin_shard: 1 } },
         { id: 'c_tide_armor', gold: 2200, need: { leviathan_scale: 4, magma_heart: 2 } },
         { id: 'c_slime_cannon', gold: 0, need: { slime_core: 10, king_slime_fragment: 5 } },
         { id: 'c_hero_sword', gold: 6000, need: { hero_hilt: 1, hero_guard: 1, hero_blade: 1 } },
@@ -1877,7 +1877,7 @@
         { id: 'c_bone_blade', craft: true, base: 'greatsword', name: 'ดาบกระดูกขุนพล', desc: 'ดาบใหญ่ ATK +34, ใช้ Stamina ตอนตีน้อยลง 30% • [Q] หอกกระดูกสังหาร', cost: 0, atkBonus: 34, icon: '🦴' },
         { id: 'c_venom_bow', craft: true, base: 'bow', name: 'ธนูเขี้ยวพิษ', desc: 'ธนู ATK +32, ดูดเลือด 5% ของดาเมจ • [Q] หมอกพิษเขี้ยวงู', cost: 0, atkBonus: 32, icon: '🏹' },
         { id: 'c_night_staff', craft: true, base: 'staff', name: 'ไม้เท้าราตรี', desc: 'ไม้เท้า ATK +48, ดาเมจเวททุกชนิด +35% (รวมอุกกาบาต) • [Q] หลุมดำราตรี', cost: 0, atkBonus: 48, icon: '🔮' },
-        { id: 'c_tide_blade', craft: true, base: 'greatsword', name: 'ดาบคลื่นสมุทร', desc: 'ดาบใหญ่ ATK +66 แรงที่สุดในเกม • [Q] สึนามิเลวีอาธาน', cost: 0, atkBonus: 66, icon: '🌊' },
+        { id: 'c_tide_blade', craft: true, base: 'greatsword', name: 'ดาบคลื่นสมุทร', desc: 'ดาบใหญ่ ATK +230 • Lv.10 คลื่นสามแฉก • Lv.30 หางเลวีอาธาน • Lv.50 ระบำคลื่น • [Q] โล่น้ำ', cost: 0, atkBonus: 230, icon: '🌊' },
         { id: 'c_slime_cannon', craft: true, base: 'cannon', name: 'ปืนใหญ่ Slime', desc: 'ปืนใหญ่ ATK +500, AGI -75 • กระสุนระเบิดเป็นวง • ปลดล็อก Active Lv.10/30/50', cost: 0, atkBonus: 500, icon: '💣' },
         { id: 'c_hero_sword', craft: true, base: 'hero', name: 'Hero Sword', desc: 'ดาบวีรบุรุษ ATK +1200, AGI +50, Stamina สูงสุด +1200, โอกาส 10% ดูดเลือด 5% ของดาเมจ • ตีบวกแยกเลเวลของตัวเอง ปลดล็อก Active Lv.10/30/50 • [Q] ดาบประกายแสง', cost: 0, atkBonus: 1200, icon: '⚜️' }
     );
@@ -2025,7 +2025,9 @@
         return 'ATK +3 ต่อเลเวล • ' + (nxt ? `สกิลถัดไปที่ Lv.${nxt.lv}: ${nxt.name ? nxt.name + ' + ' : ''}Active ${(activeList().find(a => a.lv === nxt.lv) || {}).name || ''}` : 'ปลดล็อกสกิลครบแล้ว');
     }
     function weaponShockwave(radius, mult, color, label, noKb = false) {
-        slashEffects.push({ x: player.x, y: player.y, angle: 0, radius, arc: Math.PI * 2, life: 0.4, maxLife: 0.4, colors: ['#fff', color], isHeavy: true, type: 'arc' });
+        const water = wearing('c_tide_blade');
+        if (water) color = '#38bdf8';
+        slashEffects.push({ water, x: player.x, y: player.y, angle: 0, radius, arc: Math.PI * 2, life: 0.4, maxLife: 0.4, colors: ['#fff', color], isHeavy: true, type: 'arc' });
         shockwaves.push({ x: player.x, y: player.y, radius: 20, maxRadius: radius, color, life: 0.35, maxLife: 0.35 });
         if (label) spawnText(player.x, player.y - 48, label, color, 18);
         const dmg = Math.round(getPlayerAtk() * mult);
@@ -2077,7 +2079,17 @@
         { id: 'cn_armor', lv: 30, icon: '🟢', name: 'เมือกเกาะสไลม์', cd: 60, desc: 'เมือกเคลือบตัว ลดดาเมจที่ได้รับ 80% นาน 30 วิ' },
         { id: 'cn_charge', lv: 50, icon: '🔋', name: 'ชาร์จกระสุนยักษ์', cd: 18, desc: 'ชาร์จ 1.5 วิ แล้วยิงกระสุนขนาดใหญ่ ดาเมจ 800% ระเบิดกว้างมาก' }
     ];
-    const activeList = (base = weaponBase()) => WEAPON_ACTIVES[base] || [];
+    const activeList = (base = weaponBase(), wid = player && player.equippedWeapon) => {
+        const list = WEAPON_ACTIVES[base] || [];
+        if (base !== 'greatsword' || wid !== 'c_tide_blade') return list;
+        const tide = {
+            gs_wave: { name: 'คลื่นทะเลสามแฉก', desc: 'ปล่อยคลื่นทะเล 3 แฉกไปข้างหน้า ทะลุศัตรู แฉกละ พลังโจมตี +120' },
+            gs_slam: { name: 'หางเลวีอาธาน', desc: 'เรียกหางเลวีอาธานฟาดลงจุดที่เล็ง 400% แล้วน้ำกระจายเป็นคลื่นกระแทก 220%' },
+            gs_wave8: { name: 'ระบำคลื่นต่อเนื่อง', desc: 'ฟันต่อเนื่อง 6 ครั้ง ครั้งละ 150% และปล่อยคลื่นทะเลทุกครั้งที่ฟัน คลื่นละ 150%' }
+        };
+        const ic = { gs_wave: 'td_wave', gs_slam: 'td_tail', gs_wave8: 'td_combo' };
+        return list.map(a => tide[a.id] ? { ...a, ...tide[a.id], icon: skImg(ic[a.id]) } : a);
+    };
     const skillCd = id => (player && player.skCds && player.skCds[id]) || 0;
     const skTargets = () => enemies.filter(e => !(e.isBoss && (e.hide || (e.jumping && e.jumpPhase === 'hover'))));
     function skHit(e, mult, ang, heavy = true, noKb = false) {
@@ -2099,6 +2111,8 @@
             vx: Math.cos(ang) * 600, vy: Math.sin(ang) * 600,
             radius: 34, dmg: Math.round(getPlayerAtk() * mult), color, angle: ang, pierce: 99, life: 0.8
         });
+        // ดาบคลื่นสมุทร: เป็นคลื่นทะเลสีฟ้าที่แผ่กว้างขึ้นระหว่างพุ่ง
+        if (wearing('c_tide_blade')) Object.assign(projectiles[projectiles.length - 1], { sea: true, radius: 30, maxR: 110, life: 0.9 });
     }
     const staffMul = () => (weaponBase() === 'staff' && wearing('c_night_staff')) ? 1.35 : 1;
 
@@ -2122,11 +2136,25 @@
             spawnText(player.x, player.y - 52, 'ร้อยดาบสังหาร!', '#38bdf8', 20);
         },
         gs_wave(aim) {
+            if (wearing('c_tide_blade')) {
+                const dmg = getPlayerAtk() + 120;
+                for (let k = -1; k <= 1; k++) fireWave(aim + k * 0.38, dmg / getPlayerAtk(), '#38bdf8');
+                AudioEngine.playTone('sawtooth', 200, 520, 0.2, 0.1);
+                spawnText(player.x, player.y - 48, '🌊 คลื่นทะเลสามแฉก!', '#38bdf8', 18);
+                return;
+            }
             fireWave(aim, 2.6, '#fb923c');
             AudioEngine.playTone('sawtooth', 200, 520, 0.2, 0.1);
             spawnText(player.x, player.y - 48, 'คลื่นดาบ!', '#fb923c', 18);
         },
         gs_slam() {
+            if (wearing('c_tide_blade')) {
+                const pt = skAimPoint(300);
+                skillFx.push({ kind: 'tidetail', x: pt.x, y: pt.y, side: pt.x >= player.x ? 1 : -1, t: 1.5, max: 1.5, slam: false, R: 0, hit: [] });
+                AudioEngine.playTone('sine', 120, 420, 0.5, 0.12);
+                spawnText(player.x, player.y - 52, '🐉 หางเลวีอาธาน!', '#38bdf8', 20);
+                return;
+            }
             weaponShockwave(200, 3.2, '#f97316', '💥 ฟาดพื้นสะเทือน!');
             shockwaves.push({ x: player.x, y: player.y, radius: 30, maxRadius: 260, color: '#fde68a', life: 0.45, maxLife: 0.45 });
             screenShake = Math.max(screenShake, 16);
@@ -2136,6 +2164,28 @@
             });
         },
         gs_wave8(aim) {
+            if (wearing('c_tide_blade')) {
+                const N = 6, GAP = 0.22, FAN = [-0.45, 0.3, -0.15, 0.45, -0.3, 0];
+                player.attackCooldown = Math.max(player.attackCooldown, N * GAP + 0.1);
+                for (let n = 0; n < N; n++) {
+                    skillFx.push({ kind: 'call', t: n * GAP + 0.02, fn: () => {
+                        if (!player || gameState !== 'playing') return;
+                        const dir = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x), flip = n % 2 ? -1 : 1;
+                        player.angle = dir;
+                        player.swingTimer = player.swingDuration = 0.18; player.swingStartAngle = -1.5 * flip; player.swingEndAngle = 1.5 * flip;
+                        AudioEngine.swing();
+                        screenShake = Math.max(screenShake, n === N - 1 ? 14 : 6);
+                        slashEffects.push({ water: true, x: player.x, y: player.y, angle: dir, radius: 135, arc: Math.PI * 1.1, life: 0.2, maxLife: 0.2, startOff: -1.5 * flip, endOff: 1.5 * flip, colors: ['#fff', '#38bdf8'], isHeavy: true, type: 'arc' });
+                        skTargets().forEach(e => {
+                            const a = Math.atan2(e.y - player.y, e.x - player.x);
+                            if (Math.hypot(e.x - player.x, e.y - player.y) < 150 + e.radius && Math.cos(a - dir) > 0) skHit(e, 1.5, a, true, n < N - 1);
+                        });
+                        fireWave(dir + FAN[n], 1.5, '#38bdf8');
+                    } });
+                }
+                spawnText(player.x, player.y - 52, 'ระบำคลื่นต่อเนื่อง!', '#38bdf8', 20);
+                return;
+            }
             for (let k = 0; k < 8; k++) fireWave(aim + k * Math.PI / 4, 2.2, '#fbbf24');
             shockwaves.push({ x: player.x, y: player.y, radius: 20, maxRadius: 150, color: '#fbbf24', life: 0.35, maxLife: 0.35 });
             screenShake = Math.max(screenShake, 10);
@@ -2253,12 +2303,14 @@
         c_venom_bow: { id: 'cq_venom', icon: '☠️', name: 'หมอกพิษเขี้ยวงู', cd: 16, desc: 'หมอกพิษบริเวณที่เล็ง 5 วิ (70% ทุก 0.5 วิ) ดูดเลือดตามดาเมจ' },
         c_night_staff: { id: 'cq_void', icon: '🌑', name: 'หลุมดำราตรี', cd: 18, desc: 'ดึงศัตรูเข้าหาจุดที่เล็ง 1.4 วิ แล้วระเบิด 600% (ได้โบนัส +35% ของไม้เท้า)' },
         c_hero_sword: { id: 'cq_hero', icon: '🌟', name: 'ดาบสุริยะผ่าปฐพี', cd: 20, desc: 'ยกดาบแล้วฟันลงพื้น ปล่อยคลื่นเปลวไฟสีทองขนาดใหญ่ไปข้างหน้า ทะลุทุกตัว ดาเมจ 1020% ของพลังโจมตี (520% + 500%)' },
-        c_tide_blade: { id: 'cq_tide', icon: '🌊', name: 'สึนามิเลวีอาธาน', cd: 22, desc: 'คลื่นยักษ์ 7 ลูกพุ่งเป็นรูปพัด ลูกละ 300% พร้อมคลื่นกระแทกรอบตัว 150% และโล่ 1.5 วิ' }
+        c_tide_blade: { id: 'cq_tide', icon: '🌊', name: 'โล่น้ำมหาสมุทร', cd: 50, desc: 'สร้างโล่น้ำรอบตัว ลดดาเมจที่ได้รับ 90% นาน 60 วิ' }
     };
     const SKILL_URL = {"sw_whirl": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2314324a%22/%3E%3Cpath%20fill%3D%22%238fe3ff%22%20d%3D%22M14%208h1v1h-1zM14%209h1v1h-1zM13%208h1v1h-1zM13%209h1v1h-1zM13%2010h1v1h-1zM14%2010h1v1h-1zM13%2011h1v1h-1zM14%2011h1v1h-1zM12%2011h1v1h-1zM12%2012h1v1h-1zM13%2012h1v1h-1zM12%2013h1v1h-1zM13%2013h1v1h-1zM11%2012h1v1h-1zM11%2013h1v1h-1zM10%2013h1v1h-1zM10%2014h1v1h-1zM11%2014h1v1h-1zM9%2013h1v1h-1zM9%2014h1v1h-1zM8%2013h1v1h-1zM8%2014h1v1h-1zM7%2013h1v1h-1zM7%2014h1v1h-1zM6%2013h1v1h-1zM6%2014h1v1h-1zM5%2013h1v1h-1zM5%2014h1v1h-1zM4%2012h1v1h-1zM4%2013h1v1h-1zM5%2012h1v1h-1zM3%2012h1v1h-1zM3%2013h1v1h-1zM3%2011h1v1h-1zM4%2011h1v1h-1zM2%208h1v1h-1zM2%209h1v1h-1zM3%208h1v1h-1zM3%209h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM4%205h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM5%204h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM6%203h1v1h-1zM7%202h1v1h-1zM7%203h1v1h-1zM8%202h1v1h-1zM8%203h1v1h-1zM9%202h1v1h-1zM9%203h1v1h-1zM10%202h1v1h-1zM10%203h1v1h-1zM11%202h1v1h-1zM11%203h1v1h-1zM11%204h1v1h-1zM12%203h1v1h-1zM12%204h1v1h-1zM13%203h1v1h-1zM13%204h1v1h-1zM12%205h1v1h-1zM13%205h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%234a9fd8%22%20d%3D%22M8%2010h1v1h-1zM7%2010h1v1h-1zM6%2010h1v1h-1zM5%2010h1v1h-1zM5%209h1v1h-1zM5%208h1v1h-1zM4%208h1v1h-1zM5%207h1v1h-1zM5%206h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM7%204h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M7%207h1v1h-1zM7%208h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1z%22/%3E%3C/svg%3E", "sw_dash": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%233a2a0c%22/%3E%3Cpath%20fill%3D%22%23ffe45c%22%20d%3D%22M10%201h1v1h-1zM10%202h1v1h-1zM11%201h1v1h-1zM11%202h1v1h-1zM9%202h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM8%203h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM7%204h1v1h-1zM7%205h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM6%205h1v1h-1zM6%206h1v1h-1zM6%207h1v1h-1zM7%207h1v1h-1zM5%207h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM4%208h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM7%208h1v1h-1zM7%209h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM9%208h1v1h-1zM9%209h1v1h-1zM10%208h1v1h-1zM10%209h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1zM8%2011h1v1h-1zM9%2011h1v1h-1zM7%2010h1v1h-1zM7%2011h1v1h-1zM7%2012h1v1h-1zM8%2012h1v1h-1zM7%2013h1v1h-1zM8%2013h1v1h-1zM6%2012h1v1h-1zM6%2013h1v1h-1zM6%2014h1v1h-1zM7%2014h1v1h-1zM5%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23c98a14%22%20d%3D%22M1%204h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM1%2012h1v1h-1zM2%2012h1v1h-1zM3%2012h1v1h-1z%22/%3E%3C/svg%3E", "sw_flurry": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%233a1420%22/%3E%3Cpath%20fill%3D%22%23eef4ff%22%20d%3D%22M2%209h1v1h-1zM2%2010h1v1h-1zM3%209h1v1h-1zM3%2010h1v1h-1zM3%208h1v1h-1zM4%208h1v1h-1zM4%209h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM5%208h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM6%207h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM7%206h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM8%205h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM9%204h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM10%203h1v1h-1zM4%2012h1v1h-1zM4%2013h1v1h-1zM5%2012h1v1h-1zM5%2013h1v1h-1zM5%2011h1v1h-1zM6%2011h1v1h-1zM6%2012h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM7%2011h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM8%2010h1v1h-1zM8%208h1v1h-1zM9%208h1v1h-1zM9%209h1v1h-1zM9%207h1v1h-1zM10%207h1v1h-1zM10%208h1v1h-1zM10%206h1v1h-1zM11%206h1v1h-1zM11%207h1v1h-1zM11%205h1v1h-1zM12%205h1v1h-1zM12%206h1v1h-1zM12%204h1v1h-1zM13%204h1v1h-1zM13%205h1v1h-1zM7%2014h1v1h-1zM8%2014h1v1h-1zM8%2013h1v1h-1zM9%2013h1v1h-1zM9%2014h1v1h-1zM9%2012h1v1h-1zM10%2012h1v1h-1zM10%2013h1v1h-1zM10%2011h1v1h-1zM11%2011h1v1h-1zM11%2012h1v1h-1zM11%2010h1v1h-1zM12%2010h1v1h-1zM12%2011h1v1h-1zM12%209h1v1h-1zM13%209h1v1h-1zM13%2010h1v1h-1zM13%208h1v1h-1zM14%208h1v1h-1zM14%209h1v1h-1zM14%207h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ff6b7a%22%20d%3D%22M2%2013h1v1h-1zM3%2012h1v1h-1zM4%2011h1v1h-1zM1%206h1v1h-1zM2%205h1v1h-1zM3%204h1v1h-1z%22/%3E%3C/svg%3E", "gs_wave": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%230e2c44%22/%3E%3Cpath%20fill%3D%22%23bff3ff%22%20d%3D%22M7%201h1v1h-1zM8%201h1v1h-1zM9%201h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%201h1v1h-1zM10%202h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM11%202h1v1h-1zM11%203h1v1h-1zM10%204h1v1h-1zM11%204h1v1h-1zM11%205h1v1h-1zM12%204h1v1h-1zM12%205h1v1h-1zM11%206h1v1h-1zM12%206h1v1h-1zM12%207h1v1h-1zM13%206h1v1h-1zM13%207h1v1h-1zM12%208h1v1h-1zM13%208h1v1h-1zM12%209h1v1h-1zM13%209h1v1h-1zM12%2010h1v1h-1zM13%2010h1v1h-1zM12%2011h1v1h-1zM13%2011h1v1h-1zM11%2011h1v1h-1zM11%2012h1v1h-1zM12%2012h1v1h-1zM11%2013h1v1h-1zM12%2013h1v1h-1zM10%2013h1v1h-1zM10%2014h1v1h-1zM11%2014h1v1h-1zM9%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%233fbfe8%22%20d%3D%22M5%202h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM7%205h1v1h-1zM8%206h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM8%2010h1v1h-1zM7%2011h1v1h-1zM7%2012h1v1h-1zM6%2012h1v1h-1zM6%2013h1v1h-1zM5%2013h1v1h-1zM5%2014h1v1h-1z%22/%3E%3C/svg%3E", "gs_slam": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%233a1c0c%22/%3E%3Cpath%20fill%3D%22%23ffb347%22%20d%3D%22M7%201h1v1h-1zM7%202h1v1h-1zM8%201h1v1h-1zM8%202h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM7%2011h1v1h-1zM6%2010h1v1h-1zM6%209h1v1h-1zM5%209h1v1h-1zM5%208h1v1h-1zM4%208h1v1h-1zM4%207h1v1h-1zM3%206h1v1h-1zM8%2011h1v1h-1zM9%2010h1v1h-1zM9%209h1v1h-1zM10%209h1v1h-1zM10%208h1v1h-1zM11%208h1v1h-1zM11%207h1v1h-1zM12%206h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%238a5a2b%22%20d%3D%22M1%2012h1v1h-1zM1%2013h1v1h-1zM2%2012h1v1h-1zM2%2013h1v1h-1zM3%2012h1v1h-1zM3%2013h1v1h-1zM4%2012h1v1h-1zM4%2013h1v1h-1zM5%2012h1v1h-1zM5%2013h1v1h-1zM6%2012h1v1h-1zM6%2013h1v1h-1zM7%2012h1v1h-1zM7%2013h1v1h-1zM8%2012h1v1h-1zM8%2013h1v1h-1zM9%2012h1v1h-1zM9%2013h1v1h-1zM10%2012h1v1h-1zM10%2013h1v1h-1zM11%2012h1v1h-1zM11%2013h1v1h-1zM12%2012h1v1h-1zM12%2013h1v1h-1zM13%2012h1v1h-1zM13%2013h1v1h-1zM14%2012h1v1h-1zM14%2013h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M4%2014h1v1h-1zM3%2014h1v1h-1zM2%2014h1v1h-1zM11%2014h1v1h-1zM12%2014h1v1h-1zM13%2014h1v1h-1z%22/%3E%3C/svg%3E", "gs_wave8": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%232c0f3a%22/%3E%3Cpath%20fill%3D%22%23ff8ad8%22%20d%3D%22M7%201h1v1h-1zM7%202h1v1h-1zM8%201h1v1h-1zM8%202h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM7%2011h1v1h-1zM8%2011h1v1h-1zM7%2012h1v1h-1zM8%2012h1v1h-1zM7%2013h1v1h-1zM8%2013h1v1h-1zM7%2014h1v1h-1zM8%2014h1v1h-1zM1%207h1v1h-1zM1%208h1v1h-1zM2%207h1v1h-1zM2%208h1v1h-1zM3%207h1v1h-1zM3%208h1v1h-1zM4%207h1v1h-1zM4%208h1v1h-1zM5%207h1v1h-1zM5%208h1v1h-1zM10%207h1v1h-1zM10%208h1v1h-1zM11%207h1v1h-1zM11%208h1v1h-1zM12%207h1v1h-1zM12%208h1v1h-1zM13%207h1v1h-1zM13%208h1v1h-1zM14%207h1v1h-1zM14%208h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M7%206h1v1h-1zM8%206h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM6%207h1v1h-1zM6%208h1v1h-1zM9%207h1v1h-1zM9%208h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23a94be0%22%20d%3D%22M3%203h1v1h-1zM4%204h1v1h-1zM5%205h1v1h-1zM6%206h1v1h-1zM9%209h1v1h-1zM10%2010h1v1h-1zM11%2011h1v1h-1zM12%2012h1v1h-1zM3%2012h1v1h-1zM4%2011h1v1h-1zM5%2010h1v1h-1zM6%209h1v1h-1zM9%206h1v1h-1zM10%205h1v1h-1zM11%204h1v1h-1zM12%203h1v1h-1z%22/%3E%3C/svg%3E", "bw_power": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%233a1010%22/%3E%3Cpath%20fill%3D%22%23ff5a4f%22%20d%3D%22M14%208h1v1h-1zM14%209h1v1h-1zM14%2010h1v1h-1zM13%2011h1v1h-1zM13%2012h1v1h-1zM12%2012h1v1h-1zM12%2013h1v1h-1zM11%2013h1v1h-1zM10%2014h1v1h-1zM9%2014h1v1h-1zM8%2014h1v1h-1zM7%2014h1v1h-1zM6%2014h1v1h-1zM5%2013h1v1h-1zM4%2013h1v1h-1zM4%2012h1v1h-1zM3%2011h1v1h-1zM2%2010h1v1h-1zM2%209h1v1h-1zM2%208h1v1h-1zM2%207h1v1h-1zM2%206h1v1h-1zM3%205h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM11%203h1v1h-1zM12%203h1v1h-1zM12%204h1v1h-1zM13%204h1v1h-1zM13%205h1v1h-1zM14%206h1v1h-1zM14%207h1v1h-1zM7%207h1v1h-1zM7%209h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM9%207h1v1h-1zM9%208h1v1h-1zM9%209h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M3%2012h1v1h-1zM5%2010h1v1h-1zM7%208h1v1h-1zM1%2014h1v1h-1zM2%2013h1v1h-1zM4%2011h1v1h-1zM6%209h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23eeeeee%22%20d%3D%22M12%208h1v1h-1zM12%209h1v1h-1zM12%2010h1v1h-1zM11%2010h1v1h-1zM11%2011h1v1h-1zM10%2011h1v1h-1zM10%2012h1v1h-1zM9%2012h1v1h-1zM8%2012h1v1h-1zM7%2012h1v1h-1zM6%2012h1v1h-1zM6%2011h1v1h-1zM5%2011h1v1h-1zM4%2010h1v1h-1zM4%209h1v1h-1zM4%208h1v1h-1zM4%207h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM10%205h1v1h-1zM11%205h1v1h-1zM11%206h1v1h-1zM12%206h1v1h-1zM12%207h1v1h-1z%22/%3E%3C/svg%3E", "bw_rain": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%23152448%22/%3E%3Cpath%20fill%3D%22%23e8f0ff%22%20d%3D%22M3%201h1v1h-1zM3%202h1v1h-1zM3%203h1v1h-1zM3%204h1v1h-1zM3%205h1v1h-1zM3%206h1v1h-1zM3%207h1v1h-1zM3%208h1v1h-1zM8%204h1v1h-1zM8%205h1v1h-1zM8%206h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM8%2010h1v1h-1zM8%2011h1v1h-1zM8%2012h1v1h-1zM12%201h1v1h-1zM12%202h1v1h-1zM12%203h1v1h-1zM12%204h1v1h-1zM12%205h1v1h-1zM12%206h1v1h-1zM12%207h1v1h-1zM12%208h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%237fb2ff%22%20d%3D%22M1%207h1v1h-1zM2%208h1v1h-1zM3%209h1v1h-1zM5%207h1v1h-1zM4%208h1v1h-1zM6%2011h1v1h-1zM7%2012h1v1h-1zM8%2013h1v1h-1zM10%2011h1v1h-1zM9%2012h1v1h-1zM10%207h1v1h-1zM11%208h1v1h-1zM12%209h1v1h-1zM14%207h1v1h-1zM13%208h1v1h-1z%22/%3E%3C/svg%3E", "bw_homing": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%231c1440%22/%3E%3Cpath%20fill%3D%22%23b08cff%22%20d%3D%22M4%2014h1v1h-1zM5%2014h1v1h-1zM3%2014h1v1h-1zM3%2013h1v1h-1zM4%2013h1v1h-1zM2%2012h1v1h-1zM2%2013h1v1h-1zM3%2012h1v1h-1zM2%2011h1v1h-1zM3%2011h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM4%208h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM5%207h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM6%206h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM7%205h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM8%204h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23fff2a0%22%20d%3D%22M9%203h1v1h-1zM9%204h1v1h-1zM10%203h1v1h-1zM10%204h1v1h-1zM11%203h1v1h-1zM11%204h1v1h-1zM12%203h1v1h-1zM12%204h1v1h-1zM13%203h1v1h-1zM13%204h1v1h-1zM14%203h1v1h-1zM14%204h1v1h-1zM13%205h1v1h-1zM14%205h1v1h-1zM13%206h1v1h-1zM14%206h1v1h-1zM13%207h1v1h-1zM14%207h1v1h-1zM13%208h1v1h-1zM14%208h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM9%208h1v1h-1zM9%209h1v1h-1zM9%207h1v1h-1zM10%207h1v1h-1zM10%208h1v1h-1zM10%206h1v1h-1zM11%206h1v1h-1zM11%207h1v1h-1zM11%205h1v1h-1zM12%205h1v1h-1zM12%206h1v1h-1z%22/%3E%3C/svg%3E", "st_bigfire": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%233a0e08%22/%3E%3Cpath%20fill%3D%22%23ff7a1f%22%20d%3D%22M3%208h1v1h-1zM3%209h1v1h-1zM3%2010h1v1h-1zM3%2011h1v1h-1zM4%206h1v1h-1zM4%207h1v1h-1zM4%208h1v1h-1zM4%209h1v1h-1zM4%2010h1v1h-1zM4%2011h1v1h-1zM4%2012h1v1h-1zM4%2013h1v1h-1zM5%206h1v1h-1zM5%207h1v1h-1zM5%208h1v1h-1zM5%2013h1v1h-1zM6%205h1v1h-1zM6%206h1v1h-1zM6%207h1v1h-1zM6%2014h1v1h-1zM7%205h1v1h-1zM7%206h1v1h-1zM7%207h1v1h-1zM7%2014h1v1h-1zM8%205h1v1h-1zM8%206h1v1h-1zM8%207h1v1h-1zM8%2014h1v1h-1zM9%205h1v1h-1zM9%206h1v1h-1zM9%207h1v1h-1zM9%2014h1v1h-1zM10%206h1v1h-1zM10%207h1v1h-1zM10%208h1v1h-1zM10%2013h1v1h-1zM11%206h1v1h-1zM11%207h1v1h-1zM11%208h1v1h-1zM11%209h1v1h-1zM11%2010h1v1h-1zM11%2011h1v1h-1zM11%2012h1v1h-1zM11%2013h1v1h-1zM12%208h1v1h-1zM12%209h1v1h-1zM12%2010h1v1h-1zM12%2011h1v1h-1zM7%201h1v1h-1zM7%202h1v1h-1zM7%203h1v1h-1zM8%201h1v1h-1zM8%202h1v1h-1zM8%203h1v1h-1zM9%201h1v1h-1zM9%202h1v1h-1zM9%203h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM6%202h1v1h-1zM6%203h1v1h-1zM6%204h1v1h-1zM5%204h1v1h-1zM5%205h1v1h-1zM11%203h1v1h-1zM11%204h1v1h-1zM12%203h1v1h-1zM12%204h1v1h-1zM11%205h1v1h-1zM12%205h1v1h-1zM12%206h1v1h-1zM10%205h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffd23f%22%20d%3D%22M5%209h1v1h-1zM5%2010h1v1h-1zM5%2011h1v1h-1zM5%2012h1v1h-1zM6%208h1v1h-1zM6%209h1v1h-1zM6%2010h1v1h-1zM6%2011h1v1h-1zM6%2012h1v1h-1zM6%2013h1v1h-1zM7%208h1v1h-1zM7%209h1v1h-1zM7%2010h1v1h-1zM7%2013h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM8%2010h1v1h-1zM8%2013h1v1h-1zM9%208h1v1h-1zM9%209h1v1h-1zM9%2010h1v1h-1zM9%2011h1v1h-1zM9%2012h1v1h-1zM9%2013h1v1h-1zM10%209h1v1h-1zM10%2010h1v1h-1zM10%2011h1v1h-1zM10%2012h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M7%2011h1v1h-1zM7%2012h1v1h-1zM8%2011h1v1h-1zM8%2012h1v1h-1z%22/%3E%3C/svg%3E", "st_barrier": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%230c2848%22/%3E%3Cpath%20fill%3D%22%236fd6ff%22%20d%3D%22M3%202h1v1h-1zM3%203h1v1h-1zM4%202h1v1h-1zM4%203h1v1h-1zM5%202h1v1h-1zM5%203h1v1h-1zM6%202h1v1h-1zM6%203h1v1h-1zM7%202h1v1h-1zM7%203h1v1h-1zM8%202h1v1h-1zM8%203h1v1h-1zM9%202h1v1h-1zM9%203h1v1h-1zM10%202h1v1h-1zM10%203h1v1h-1zM11%202h1v1h-1zM11%203h1v1h-1zM12%202h1v1h-1zM12%203h1v1h-1zM13%202h1v1h-1zM13%203h1v1h-1zM2%202h1v1h-1zM2%203h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM14%202h1v1h-1zM14%203h1v1h-1zM13%204h1v1h-1zM14%204h1v1h-1zM13%205h1v1h-1zM14%205h1v1h-1zM13%206h1v1h-1zM14%206h1v1h-1zM13%207h1v1h-1zM14%207h1v1h-1zM13%208h1v1h-1zM14%208h1v1h-1zM13%209h1v1h-1zM14%209h1v1h-1zM3%2010h1v1h-1zM4%209h1v1h-1zM4%2010h1v1h-1zM4%2011h1v1h-1zM5%2010h1v1h-1zM5%2011h1v1h-1zM4%2012h1v1h-1zM5%2012h1v1h-1zM6%2011h1v1h-1zM6%2012h1v1h-1zM5%2013h1v1h-1zM6%2013h1v1h-1zM6%2014h1v1h-1zM7%2013h1v1h-1zM7%2014h1v1h-1zM8%2014h1v1h-1zM12%209h1v1h-1zM12%2010h1v1h-1zM13%2010h1v1h-1zM11%2010h1v1h-1zM11%2011h1v1h-1zM12%2011h1v1h-1zM11%2012h1v1h-1zM12%2012h1v1h-1zM10%2011h1v1h-1zM10%2012h1v1h-1zM10%2013h1v1h-1zM11%2013h1v1h-1zM9%2013h1v1h-1zM9%2014h1v1h-1zM10%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%232a7fc4%22%20d%3D%22M7%204h1v1h-1zM7%205h1v1h-1zM8%204h1v1h-1zM8%205h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM7%2011h1v1h-1zM8%2011h1v1h-1zM7%2012h1v1h-1zM8%2012h1v1h-1zM5%206h1v1h-1zM5%207h1v1h-1zM6%206h1v1h-1zM6%207h1v1h-1zM9%206h1v1h-1zM9%207h1v1h-1zM10%206h1v1h-1zM10%207h1v1h-1zM11%206h1v1h-1zM11%207h1v1h-1z%22/%3E%3C/svg%3E", "st_meteors": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%232a0c1c%22/%3E%3Cpath%20fill%3D%22%23ff8c2b%22%20d%3D%22M7%2011h1v1h-1zM8%209h1v1h-1zM8%2010h1v1h-1zM8%2011h1v1h-1zM8%2012h1v1h-1zM8%2013h1v1h-1zM9%209h1v1h-1zM9%2010h1v1h-1zM9%2012h1v1h-1zM9%2013h1v1h-1zM10%208h1v1h-1zM10%209h1v1h-1zM10%2013h1v1h-1zM10%2014h1v1h-1zM11%209h1v1h-1zM11%2010h1v1h-1zM11%2012h1v1h-1zM11%2013h1v1h-1zM12%209h1v1h-1zM12%2010h1v1h-1zM12%2011h1v1h-1zM12%2012h1v1h-1zM12%2013h1v1h-1zM13%2011h1v1h-1zM2%201h1v1h-1zM2%202h1v1h-1zM3%201h1v1h-1zM3%202h1v1h-1zM3%203h1v1h-1zM4%202h1v1h-1zM4%203h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%203h1v1h-1zM5%204h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM5%206h1v1h-1zM6%205h1v1h-1zM6%206h1v1h-1zM6%207h1v1h-1zM7%206h1v1h-1zM7%207h1v1h-1zM6%208h1v1h-1zM7%208h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1zM7%209h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffd86b%22%20d%3D%22M9%2011h1v1h-1zM10%2010h1v1h-1zM10%2011h1v1h-1zM10%2012h1v1h-1zM11%2011h1v1h-1zM9%202h1v1h-1zM10%203h1v1h-1zM11%204h1v1h-1zM12%205h1v1h-1zM13%206h1v1h-1zM2%208h1v1h-1zM3%209h1v1h-1zM4%2010h1v1h-1zM5%2011h1v1h-1z%22/%3E%3C/svg%3E", "hr_waves": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%233a300c%22/%3E%3Cpath%20fill%3D%22%23fff6b0%22%20d%3D%22M4%203h1v1h-1zM4%204h1v1h-1zM5%203h1v1h-1zM5%204h1v1h-1zM6%203h1v1h-1zM6%204h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%204h1v1h-1zM7%205h1v1h-1zM6%206h1v1h-1zM7%206h1v1h-1zM7%207h1v1h-1zM8%206h1v1h-1zM8%207h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM7%2011h1v1h-1zM8%2011h1v1h-1zM6%2011h1v1h-1zM6%2012h1v1h-1zM7%2012h1v1h-1zM6%2013h1v1h-1zM7%2013h1v1h-1zM5%2012h1v1h-1zM5%2013h1v1h-1zM5%2014h1v1h-1zM6%2014h1v1h-1zM4%2013h1v1h-1zM4%2014h1v1h-1zM11%201h1v1h-1zM11%202h1v1h-1zM12%201h1v1h-1zM12%202h1v1h-1zM11%203h1v1h-1zM12%203h1v1h-1zM13%202h1v1h-1zM13%203h1v1h-1zM12%204h1v1h-1zM13%204h1v1h-1zM14%203h1v1h-1zM14%204h1v1h-1zM13%205h1v1h-1zM14%205h1v1h-1zM13%206h1v1h-1zM14%206h1v1h-1zM14%207h1v1h-1zM14%208h1v1h-1zM14%209h1v1h-1zM14%2010h1v1h-1zM14%2011h1v1h-1zM14%2012h1v1h-1zM13%2011h1v1h-1zM13%2012h1v1h-1zM13%2013h1v1h-1zM14%2013h1v1h-1zM13%2014h1v1h-1zM14%2014h1v1h-1zM12%2013h1v1h-1zM12%2014h1v1h-1zM11%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffc21f%22%20d%3D%22M8%202h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM10%205h1v1h-1zM11%206h1v1h-1zM11%207h1v1h-1zM11%208h1v1h-1zM11%209h1v1h-1zM11%2010h1v1h-1zM10%2011h1v1h-1zM10%2012h1v1h-1zM9%2012h1v1h-1zM9%2013h1v1h-1zM8%2013h1v1h-1zM8%2014h1v1h-1z%22/%3E%3C/svg%3E", "hr_sweep": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%233a220a%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M13%204h1v1h-1zM11%2010h1v1h-1zM10%2010h1v1h-1zM10%2011h1v1h-1zM9%2011h1v1h-1zM8%2011h1v1h-1zM8%2012h1v1h-1zM7%2011h1v1h-1zM6%2011h1v1h-1zM5%2011h1v1h-1zM5%2010h1v1h-1zM4%2010h1v1h-1zM4%209h1v1h-1zM4%208h1v1h-1zM4%207h1v1h-1zM4%206h1v1h-1zM7%207h1v1h-1zM7%208h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1zM8%206h1v1h-1zM9%206h1v1h-1zM9%207h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM10%206h1v1h-1zM11%205h1v1h-1zM11%206h1v1h-1zM10%204h1v1h-1zM11%204h1v1h-1zM12%204h1v1h-1zM12%205h1v1h-1zM12%203h1v1h-1zM13%203h1v1h-1zM13%202h1v1h-1zM14%202h1v1h-1zM14%203h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffe066%22%20d%3D%22M13%205h1v1h-1zM14%204h1v1h-1zM14%205h1v1h-1zM13%206h1v1h-1zM14%206h1v1h-1zM13%207h1v1h-1zM14%207h1v1h-1zM13%208h1v1h-1zM14%208h1v1h-1zM14%209h1v1h-1zM13%209h1v1h-1zM13%2010h1v1h-1zM14%2010h1v1h-1zM13%2011h1v1h-1zM14%2011h1v1h-1zM12%2011h1v1h-1zM12%2012h1v1h-1zM13%2012h1v1h-1zM12%2013h1v1h-1zM13%2013h1v1h-1zM11%2012h1v1h-1zM11%2013h1v1h-1zM10%2013h1v1h-1zM10%2014h1v1h-1zM11%2014h1v1h-1zM9%2013h1v1h-1zM9%2014h1v1h-1zM8%2013h1v1h-1zM8%2014h1v1h-1zM7%2013h1v1h-1zM7%2014h1v1h-1zM6%2013h1v1h-1zM6%2014h1v1h-1zM5%2013h1v1h-1zM5%2014h1v1h-1zM4%2012h1v1h-1zM4%2013h1v1h-1zM5%2012h1v1h-1zM3%2012h1v1h-1zM3%2013h1v1h-1zM3%2011h1v1h-1zM4%2011h1v1h-1zM2%2010h1v1h-1zM2%2011h1v1h-1zM3%2010h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM4%205h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM5%204h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM6%203h1v1h-1z%22/%3E%3C/svg%3E", "hr_slash6": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%233a2a08%22/%3E%3Cpath%20fill%3D%22%23fffbe0%22%20d%3D%22M2%202h1v1h-1zM3%203h1v1h-1zM4%204h1v1h-1zM5%205h1v1h-1zM6%206h1v1h-1zM9%209h1v1h-1zM10%2010h1v1h-1zM11%2011h1v1h-1zM12%2012h1v1h-1zM13%2013h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM10%208h1v1h-1zM11%208h1v1h-1zM12%208h1v1h-1zM12%209h1v1h-1zM13%209h1v1h-1zM14%209h1v1h-1zM6%201h1v1h-1zM6%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM7%204h1v1h-1zM7%205h1v1h-1zM8%2010h1v1h-1zM8%2011h1v1h-1zM8%2012h1v1h-1zM9%2012h1v1h-1zM9%2013h1v1h-1zM9%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M7%207h1v1h-1zM8%208h1v1h-1zM8%207h1v1h-1zM7%208h1v1h-1zM6%207h1v1h-1zM9%208h1v1h-1zM9%207h1v1h-1zM6%208h1v1h-1zM7%206h1v1h-1zM8%209h1v1h-1zM8%206h1v1h-1zM7%209h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffd23f%22%20d%3D%22M13%202h1v1h-1zM12%203h1v1h-1zM11%204h1v1h-1zM10%205h1v1h-1zM9%206h1v1h-1zM6%209h1v1h-1zM5%2010h1v1h-1zM4%2011h1v1h-1zM3%2012h1v1h-1zM2%2013h1v1h-1zM14%205h1v1h-1zM13%205h1v1h-1zM13%206h1v1h-1zM12%206h1v1h-1zM11%206h1v1h-1zM10%206h1v1h-1zM10%207h1v1h-1zM5%208h1v1h-1zM5%209h1v1h-1zM4%209h1v1h-1zM3%209h1v1h-1zM2%209h1v1h-1zM2%2010h1v1h-1zM1%2010h1v1h-1zM10%201h1v1h-1zM10%202h1v1h-1zM9%202h1v1h-1zM9%203h1v1h-1zM9%204h1v1h-1zM9%205h1v1h-1zM8%205h1v1h-1zM7%2010h1v1h-1zM6%2010h1v1h-1zM6%2011h1v1h-1zM6%2012h1v1h-1zM6%2013h1v1h-1zM5%2013h1v1h-1zM5%2014h1v1h-1z%22/%3E%3C/svg%3E", "cn_barrage": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%23123420%22/%3E%3Cpath%20fill%3D%22%23b6f7c6%22%20d%3D%22M10%203h1v1h-1zM11%202h1v1h-1zM11%203h1v1h-1zM11%204h1v1h-1zM12%201h1v1h-1zM12%202h1v1h-1zM12%203h1v1h-1zM12%204h1v1h-1zM12%205h1v1h-1zM13%202h1v1h-1zM13%203h1v1h-1zM13%204h1v1h-1zM14%203h1v1h-1zM11%208h1v1h-1zM12%207h1v1h-1zM12%208h1v1h-1zM12%209h1v1h-1zM13%206h1v1h-1zM13%207h1v1h-1zM13%208h1v1h-1zM13%209h1v1h-1zM13%2010h1v1h-1zM14%207h1v1h-1zM14%208h1v1h-1zM14%209h1v1h-1zM10%2013h1v1h-1zM11%2012h1v1h-1zM11%2013h1v1h-1zM11%2014h1v1h-1zM12%2011h1v1h-1zM12%2012h1v1h-1zM12%2013h1v1h-1zM12%2014h1v1h-1zM13%2012h1v1h-1zM13%2013h1v1h-1zM13%2014h1v1h-1zM14%2013h1v1h-1zM1%208h1v1h-1zM1%209h1v1h-1zM1%2010h1v1h-1zM2%208h1v1h-1zM2%209h1v1h-1zM2%2010h1v1h-1zM3%208h1v1h-1zM3%209h1v1h-1zM3%2010h1v1h-1zM4%208h1v1h-1zM4%209h1v1h-1zM4%2010h1v1h-1zM5%208h1v1h-1zM5%209h1v1h-1zM5%2010h1v1h-1zM6%208h1v1h-1zM6%209h1v1h-1zM6%2010h1v1h-1zM7%208h1v1h-1zM7%209h1v1h-1zM7%2010h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM8%2010h1v1h-1zM9%208h1v1h-1zM9%209h1v1h-1zM9%2010h1v1h-1zM10%208h1v1h-1zM10%209h1v1h-1zM10%2010h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%233fd46f%22%20d%3D%22M7%203h1v1h-1zM7%204h1v1h-1zM7%205h1v1h-1zM8%203h1v1h-1zM8%204h1v1h-1zM8%205h1v1h-1zM9%203h1v1h-1zM9%204h1v1h-1zM9%205h1v1h-1zM7%2011h1v1h-1zM7%2012h1v1h-1zM7%2013h1v1h-1zM8%2011h1v1h-1zM8%2012h1v1h-1zM8%2013h1v1h-1zM9%2011h1v1h-1zM9%2012h1v1h-1zM9%2013h1v1h-1z%22/%3E%3C/svg%3E", "cn_armor": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%230c3020%22/%3E%3Cpath%20fill%3D%22%2352d07c%22%20d%3D%22M2%209h1v1h-1zM3%206h1v1h-1zM3%207h1v1h-1zM3%208h1v1h-1zM3%209h1v1h-1zM3%2010h1v1h-1zM3%2011h1v1h-1zM3%2012h1v1h-1zM4%205h1v1h-1zM4%209h1v1h-1zM4%2010h1v1h-1zM4%2011h1v1h-1zM4%2012h1v1h-1zM4%2013h1v1h-1zM5%205h1v1h-1zM5%209h1v1h-1zM5%2010h1v1h-1zM5%2011h1v1h-1zM5%2012h1v1h-1zM5%2013h1v1h-1zM6%204h1v1h-1zM6%205h1v1h-1zM6%209h1v1h-1zM6%2010h1v1h-1zM6%2011h1v1h-1zM6%2012h1v1h-1zM6%2013h1v1h-1zM6%2014h1v1h-1zM7%204h1v1h-1zM7%205h1v1h-1zM7%206h1v1h-1zM7%207h1v1h-1zM7%208h1v1h-1zM7%209h1v1h-1zM7%2010h1v1h-1zM7%2011h1v1h-1zM7%2012h1v1h-1zM7%2013h1v1h-1zM7%2014h1v1h-1zM8%204h1v1h-1zM8%205h1v1h-1zM8%206h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM8%2010h1v1h-1zM8%2011h1v1h-1zM8%2012h1v1h-1zM8%2013h1v1h-1zM8%2014h1v1h-1zM9%204h1v1h-1zM9%205h1v1h-1zM9%206h1v1h-1zM9%207h1v1h-1zM9%208h1v1h-1zM9%2010h1v1h-1zM9%2011h1v1h-1zM9%2012h1v1h-1zM9%2013h1v1h-1zM9%2014h1v1h-1zM10%205h1v1h-1zM10%206h1v1h-1zM10%207h1v1h-1zM10%2011h1v1h-1zM10%2012h1v1h-1zM10%2013h1v1h-1zM11%205h1v1h-1zM11%206h1v1h-1zM11%207h1v1h-1zM11%208h1v1h-1zM11%2010h1v1h-1zM11%2011h1v1h-1zM11%2012h1v1h-1zM11%2013h1v1h-1zM12%206h1v1h-1zM12%207h1v1h-1zM12%208h1v1h-1zM12%209h1v1h-1zM12%2010h1v1h-1zM12%2011h1v1h-1zM12%2012h1v1h-1zM13%209h1v1h-1zM2%2013h1v1h-1zM2%2014h1v1h-1zM3%2013h1v1h-1zM3%2014h1v1h-1zM4%2014h1v1h-1zM5%2014h1v1h-1zM10%2014h1v1h-1zM11%2014h1v1h-1zM12%2013h1v1h-1zM12%2014h1v1h-1zM13%2013h1v1h-1zM13%2014h1v1h-1zM14%2013h1v1h-1zM14%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23c4ffd4%22%20d%3D%22M4%206h1v1h-1zM4%207h1v1h-1zM4%208h1v1h-1zM5%206h1v1h-1zM5%207h1v1h-1zM5%208h1v1h-1zM6%206h1v1h-1zM6%207h1v1h-1zM6%208h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M9%209h1v1h-1zM10%208h1v1h-1zM10%209h1v1h-1zM10%2010h1v1h-1zM11%209h1v1h-1z%22/%3E%3C/svg%3E", "cn_charge": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2316324a%22/%3E%3Cpath%20fill%3D%22%232a8a4c%22%20d%3D%22M3%208h1v1h-1zM4%205h1v1h-1zM4%206h1v1h-1zM4%207h1v1h-1zM4%208h1v1h-1zM4%209h1v1h-1zM4%2010h1v1h-1zM4%2011h1v1h-1zM5%204h1v1h-1zM5%205h1v1h-1zM5%206h1v1h-1zM5%2010h1v1h-1zM5%2011h1v1h-1zM5%2012h1v1h-1zM6%204h1v1h-1zM6%205h1v1h-1zM6%2011h1v1h-1zM6%2012h1v1h-1zM7%204h1v1h-1zM7%2012h1v1h-1zM8%203h1v1h-1zM8%204h1v1h-1zM8%2012h1v1h-1zM8%2013h1v1h-1zM9%204h1v1h-1zM9%2012h1v1h-1zM10%204h1v1h-1zM10%205h1v1h-1zM10%2011h1v1h-1zM10%2012h1v1h-1zM11%204h1v1h-1zM11%205h1v1h-1zM11%206h1v1h-1zM11%2010h1v1h-1zM11%2011h1v1h-1zM11%2012h1v1h-1zM12%205h1v1h-1zM12%206h1v1h-1zM12%207h1v1h-1zM12%208h1v1h-1zM12%209h1v1h-1zM12%2010h1v1h-1zM12%2011h1v1h-1zM13%208h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%237cff9a%22%20d%3D%22M5%207h1v1h-1zM5%208h1v1h-1zM5%209h1v1h-1zM6%206h1v1h-1zM6%207h1v1h-1zM6%208h1v1h-1zM6%209h1v1h-1zM6%2010h1v1h-1zM7%205h1v1h-1zM7%206h1v1h-1zM7%2010h1v1h-1zM7%2011h1v1h-1zM8%205h1v1h-1zM8%206h1v1h-1zM8%2010h1v1h-1zM8%2011h1v1h-1zM9%205h1v1h-1zM9%206h1v1h-1zM9%2010h1v1h-1zM9%2011h1v1h-1zM10%206h1v1h-1zM10%207h1v1h-1zM10%208h1v1h-1zM10%209h1v1h-1zM10%2010h1v1h-1zM11%207h1v1h-1zM11%208h1v1h-1zM11%209h1v1h-1zM1%201h1v1h-1zM2%202h1v1h-1zM3%203h1v1h-1zM14%201h1v1h-1zM13%202h1v1h-1zM12%203h1v1h-1zM1%2014h1v1h-1zM2%2013h1v1h-1zM3%2012h1v1h-1zM14%2014h1v1h-1zM13%2013h1v1h-1zM12%2012h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M7%207h1v1h-1zM7%208h1v1h-1zM7%209h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM9%207h1v1h-1zM9%208h1v1h-1zM9%209h1v1h-1z%22/%3E%3C/svg%3E", "c_bone_blade": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%232e2618%22/%3E%3Cpath%20fill%3D%22%23fff3d6%22%20d%3D%22M2%2013h1v1h-1zM2%2014h1v1h-1zM3%2013h1v1h-1zM3%2014h1v1h-1zM3%2012h1v1h-1zM4%2012h1v1h-1zM4%2013h1v1h-1zM4%2011h1v1h-1zM5%2011h1v1h-1zM5%2012h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM6%2011h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM7%2010h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM8%207h1v1h-1zM9%207h1v1h-1zM9%208h1v1h-1zM9%206h1v1h-1zM10%206h1v1h-1zM10%207h1v1h-1zM10%205h1v1h-1zM11%206h1v1h-1zM1%2012h1v1h-1zM1%2013h1v1h-1zM1%2014h1v1h-1zM2%2012h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23b09a6a%22%20d%3D%22M11%205h1v1h-1zM11%204h1v1h-1zM12%204h1v1h-1zM12%205h1v1h-1zM9%202h1v1h-1zM9%203h1v1h-1zM10%202h1v1h-1zM10%203h1v1h-1zM10%204h1v1h-1zM11%203h1v1h-1zM12%206h1v1h-1zM13%205h1v1h-1zM13%206h1v1h-1zM13%207h1v1h-1zM14%206h1v1h-1zM14%207h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M12%203h1v1h-1zM13%202h1v1h-1zM14%201h1v1h-1z%22/%3E%3C/svg%3E", "c_venom_bow": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%231c3014%22/%3E%3Cpath%20fill%3D%22%238fe04a%22%20d%3D%22M2%208h1v1h-1zM2%209h1v1h-1zM2%2010h1v1h-1zM3%207h1v1h-1zM3%208h1v1h-1zM3%209h1v1h-1zM3%2010h1v1h-1zM3%2011h1v1h-1zM4%206h1v1h-1zM4%207h1v1h-1zM4%208h1v1h-1zM4%209h1v1h-1zM4%2010h1v1h-1zM4%2011h1v1h-1zM4%2012h1v1h-1zM5%206h1v1h-1zM5%207h1v1h-1zM5%209h1v1h-1zM5%2010h1v1h-1zM5%2011h1v1h-1zM5%2012h1v1h-1zM6%207h1v1h-1zM6%208h1v1h-1zM6%209h1v1h-1zM6%2010h1v1h-1zM6%2011h1v1h-1zM6%2012h1v1h-1zM7%208h1v1h-1zM7%209h1v1h-1zM7%2010h1v1h-1zM7%2011h1v1h-1zM8%2010h1v1h-1zM8%2011h1v1h-1zM9%2011h1v1h-1zM10%204h1v1h-1zM10%205h1v1h-1zM10%207h1v1h-1zM10%208h1v1h-1zM10%2010h1v1h-1zM10%2011h1v1h-1zM10%2012h1v1h-1zM11%205h1v1h-1zM11%206h1v1h-1zM11%207h1v1h-1zM11%208h1v1h-1zM11%209h1v1h-1zM11%2010h1v1h-1zM11%2011h1v1h-1zM12%205h1v1h-1zM12%206h1v1h-1zM12%207h1v1h-1zM12%208h1v1h-1zM12%209h1v1h-1zM12%2010h1v1h-1zM12%2011h1v1h-1zM13%206h1v1h-1zM13%207h1v1h-1zM13%208h1v1h-1zM13%209h1v1h-1zM13%2010h1v1h-1zM14%208h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M5%208h1v1h-1zM8%209h1v1h-1zM9%208h1v1h-1zM9%209h1v1h-1zM9%2010h1v1h-1zM10%209h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23b96cff%22%20d%3D%22M6%206h1v1h-1zM7%207h1v1h-1zM8%208h1v1h-1zM7%206h1v1h-1zM8%205h1v1h-1zM8%206h1v1h-1zM8%207h1v1h-1zM9%205h1v1h-1zM9%206h1v1h-1zM9%207h1v1h-1zM10%206h1v1h-1zM7%205h1v1h-1zM8%204h1v1h-1zM11%2013h1v1h-1zM12%2012h1v1h-1zM12%2013h1v1h-1zM12%2014h1v1h-1zM13%2013h1v1h-1z%22/%3E%3C/svg%3E", "c_night_staff": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%230c0818%22/%3E%3Cpath%20fill%3D%22%239b6bff%22%20d%3D%22M13%2010h1v1h-1zM12%2011h1v1h-1zM12%2012h1v1h-1zM11%2012h1v1h-1zM10%2013h1v1h-1zM9%2013h1v1h-1zM8%2013h1v1h-1zM8%2014h1v1h-1zM7%2013h1v1h-1zM6%2013h1v1h-1zM5%2013h1v1h-1zM4%2012h1v1h-1zM3%2012h1v1h-1zM3%2011h1v1h-1zM2%2010h1v1h-1zM2%209h1v1h-1zM2%208h1v1h-1zM2%207h1v1h-1zM2%206h1v1h-1zM2%205h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM11%203h1v1h-1zM12%203h1v1h-1zM12%204h1v1h-1zM6%206h1v1h-1zM6%207h1v1h-1zM6%208h1v1h-1zM6%209h1v1h-1zM7%206h1v1h-1zM7%207h1v1h-1zM7%208h1v1h-1zM7%209h1v1h-1zM8%206h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM9%206h1v1h-1zM9%207h1v1h-1zM9%208h1v1h-1zM9%209h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23d8c4ff%22%20d%3D%22M4%208h1v1h-1zM4%207h1v1h-1zM4%206h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM10%205h1v1h-1zM11%205h1v1h-1zM11%206h1v1h-1zM11%207h1v1h-1zM12%207h1v1h-1zM11%208h1v1h-1zM11%209h1v1h-1zM11%2010h1v1h-1zM10%2010h1v1h-1zM10%2011h1v1h-1zM9%2011h1v1h-1zM8%2011h1v1h-1zM8%2012h1v1h-1zM7%2011h1v1h-1zM6%2011h1v1h-1z%22/%3E%3C/svg%3E", "c_tide_blade": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%230c2440%22/%3E%3Cpath%20fill%3D%22%233fbfe8%22%20d%3D%22M1%2012h1v1h-1zM2%2012h1v1h-1zM3%2012h1v1h-1zM1%2011h1v1h-1zM2%2011h1v1h-1zM3%2011h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM3%2010h1v1h-1zM1%209h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM4%209h1v1h-1zM4%2010h1v1h-1zM4%2011h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM4%208h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM5%208h1v1h-1zM5%209h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM6%207h1v1h-1zM6%208h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM10%206h1v1h-1zM11%206h1v1h-1zM14%204h1v1h-1zM12%207h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23bff3ff%22%20d%3D%22M1%2013h1v1h-1zM1%2014h1v1h-1zM2%2013h1v1h-1zM2%2014h1v1h-1zM3%2013h1v1h-1zM3%2014h1v1h-1zM7%206h1v1h-1zM7%207h1v1h-1zM8%205h1v1h-1zM8%206h1v1h-1zM8%207h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM9%205h1v1h-1zM9%206h1v1h-1zM10%204h1v1h-1zM10%205h1v1h-1zM11%204h1v1h-1zM11%205h1v1h-1zM12%204h1v1h-1zM12%205h1v1h-1zM12%206h1v1h-1zM13%204h1v1h-1zM13%205h1v1h-1zM13%206h1v1h-1zM14%205h1v1h-1zM14%206h1v1h-1zM13%207h1v1h-1zM14%207h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM13%208h1v1h-1zM14%208h1v1h-1zM13%209h1v1h-1zM14%209h1v1h-1zM12%209h1v1h-1zM12%2010h1v1h-1zM13%2010h1v1h-1zM12%2011h1v1h-1zM13%2011h1v1h-1zM4%2013h1v1h-1zM4%2014h1v1h-1zM5%2013h1v1h-1zM5%2014h1v1h-1zM6%2013h1v1h-1zM6%2014h1v1h-1zM7%2013h1v1h-1zM7%2014h1v1h-1zM8%2013h1v1h-1zM8%2014h1v1h-1zM9%2013h1v1h-1zM9%2014h1v1h-1zM10%2013h1v1h-1zM10%2014h1v1h-1zM11%2013h1v1h-1zM11%2014h1v1h-1zM12%2013h1v1h-1zM12%2014h1v1h-1zM13%2013h1v1h-1zM13%2014h1v1h-1zM14%2013h1v1h-1zM14%2014h1v1h-1z%22/%3E%3C/svg%3E", "c_hero_sword": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2340300a%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M7%201h1v1h-1zM7%202h1v1h-1zM8%201h1v1h-1zM8%202h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffd84a%22%20d%3D%22M7%2010h1v1h-1zM8%2010h1v1h-1zM7%2011h1v1h-1zM8%2011h1v1h-1zM7%2012h1v1h-1zM8%2012h1v1h-1zM4%2010h1v1h-1zM4%2011h1v1h-1zM5%2010h1v1h-1zM5%2011h1v1h-1zM6%2010h1v1h-1zM6%2011h1v1h-1zM9%2010h1v1h-1zM9%2011h1v1h-1zM10%2010h1v1h-1zM10%2011h1v1h-1zM11%2010h1v1h-1zM11%2011h1v1h-1zM12%2010h1v1h-1zM12%2011h1v1h-1zM7%2013h1v1h-1zM8%2013h1v1h-1zM7%2014h1v1h-1zM8%2014h1v1h-1zM1%202h1v1h-1zM2%203h1v1h-1zM3%204h1v1h-1zM14%202h1v1h-1zM13%203h1v1h-1zM12%204h1v1h-1zM1%208h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM14%208h1v1h-1zM13%208h1v1h-1zM12%208h1v1h-1z%22/%3E%3C/svg%3E", "passive": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%231c1c2c%22/%3E%3Cpath%20fill%3D%22%23ffe08a%22%20d%3D%22M7%202h1v1h-1zM7%203h1v1h-1zM8%202h1v1h-1zM8%203h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM7%2011h1v1h-1zM8%2011h1v1h-1zM7%2012h1v1h-1zM8%2012h1v1h-1zM7%2013h1v1h-1zM8%2013h1v1h-1zM7%2014h1v1h-1zM8%2014h1v1h-1zM2%207h1v1h-1zM2%208h1v1h-1zM3%207h1v1h-1zM3%208h1v1h-1zM4%207h1v1h-1zM4%208h1v1h-1zM5%207h1v1h-1zM5%208h1v1h-1zM10%207h1v1h-1zM10%208h1v1h-1zM11%207h1v1h-1zM11%208h1v1h-1zM12%207h1v1h-1zM12%208h1v1h-1zM13%207h1v1h-1zM13%208h1v1h-1zM14%207h1v1h-1zM14%208h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M7%206h1v1h-1zM8%206h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM6%207h1v1h-1zM6%208h1v1h-1zM9%207h1v1h-1zM9%208h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23b98bff%22%20d%3D%22M2%203h1v1h-1zM3%202h1v1h-1zM3%203h1v1h-1zM3%204h1v1h-1zM4%203h1v1h-1zM11%2012h1v1h-1zM12%2011h1v1h-1zM12%2012h1v1h-1zM12%2013h1v1h-1zM13%2012h1v1h-1z%22/%3E%3C/svg%3E"};
+    Object.assign(SKILL_URL, {"td_wave": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%230b2545%22%20d%3D%22M0%200h1v1h-1zM1%200h1v1h-1zM2%200h1v1h-1zM3%200h1v1h-1zM4%200h1v1h-1zM5%200h1v1h-1zM6%200h1v1h-1zM7%200h1v1h-1zM8%200h1v1h-1zM9%200h1v1h-1zM10%200h1v1h-1zM11%200h1v1h-1zM12%200h1v1h-1zM13%200h1v1h-1zM14%200h1v1h-1zM15%200h1v1h-1zM0%201h1v1h-1zM1%201h1v1h-1zM2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM11%201h1v1h-1zM12%201h1v1h-1zM13%201h1v1h-1zM14%201h1v1h-1zM15%201h1v1h-1zM0%202h1v1h-1zM1%202h1v1h-1zM2%202h1v1h-1zM3%202h1v1h-1zM12%202h1v1h-1zM13%202h1v1h-1zM14%202h1v1h-1zM15%202h1v1h-1zM0%203h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM13%203h1v1h-1zM14%203h1v1h-1zM15%203h1v1h-1zM0%204h1v1h-1zM1%204h1v1h-1zM14%204h1v1h-1zM15%204h1v1h-1zM0%205h1v1h-1zM15%205h1v1h-1zM0%206h1v1h-1zM15%206h1v1h-1zM0%207h1v1h-1zM15%207h1v1h-1zM0%208h1v1h-1zM15%208h1v1h-1zM0%209h1v1h-1zM15%209h1v1h-1zM0%2010h1v1h-1zM15%2010h1v1h-1zM0%2011h1v1h-1zM1%2011h1v1h-1zM14%2011h1v1h-1zM15%2011h1v1h-1zM0%2012h1v1h-1zM1%2012h1v1h-1zM2%2012h1v1h-1zM13%2012h1v1h-1zM14%2012h1v1h-1zM15%2012h1v1h-1zM0%2013h1v1h-1zM1%2013h1v1h-1zM2%2013h1v1h-1zM3%2013h1v1h-1zM12%2013h1v1h-1zM13%2013h1v1h-1zM14%2013h1v1h-1zM15%2013h1v1h-1zM0%2014h1v1h-1zM1%2014h1v1h-1zM2%2014h1v1h-1zM3%2014h1v1h-1zM11%2014h1v1h-1zM12%2014h1v1h-1zM13%2014h1v1h-1zM14%2014h1v1h-1zM15%2014h1v1h-1zM0%2015h1v1h-1zM1%2015h1v1h-1zM2%2015h1v1h-1zM3%2015h1v1h-1zM4%2015h1v1h-1zM5%2015h1v1h-1zM6%2015h1v1h-1zM7%2015h1v1h-1zM8%2015h1v1h-1zM9%2015h1v1h-1zM10%2015h1v1h-1zM11%2015h1v1h-1zM12%2015h1v1h-1zM13%2015h1v1h-1zM14%2015h1v1h-1zM15%2015h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%230f3460%22%20d%3D%22M5%201h1v1h-1zM4%202h1v1h-1zM3%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM11%204h1v1h-1zM12%204h1v1h-1zM13%204h1v1h-1zM3%205h1v1h-1zM12%205h1v1h-1zM1%208h1v1h-1zM13%208h1v1h-1zM14%208h1v1h-1zM1%209h1v1h-1zM13%209h1v1h-1zM14%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM12%2010h1v1h-1zM13%2010h1v1h-1zM14%2010h1v1h-1zM2%2011h1v1h-1zM3%2011h1v1h-1zM4%2011h1v1h-1zM11%2011h1v1h-1zM12%2011h1v1h-1zM13%2011h1v1h-1zM3%2012h1v1h-1zM4%2012h1v1h-1zM5%2012h1v1h-1zM9%2012h1v1h-1zM10%2012h1v1h-1zM11%2012h1v1h-1zM12%2012h1v1h-1zM4%2013h1v1h-1zM7%2013h1v1h-1zM10%2013h1v1h-1zM11%2013h1v1h-1zM5%2014h1v1h-1zM6%2014h1v1h-1zM7%2014h1v1h-1zM8%2014h1v1h-1zM9%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%230284c7%22%20d%3D%22M6%201h1v1h-1zM10%201h1v1h-1zM4%203h1v1h-1zM12%203h1v1h-1zM1%205h1v1h-1zM14%205h1v1h-1zM6%206h1v1h-1zM8%206h1v1h-1zM1%207h1v1h-1zM14%207h1v1h-1zM2%209h1v1h-1zM12%209h1v1h-1zM3%2010h1v1h-1zM4%2010h1v1h-1zM10%2010h1v1h-1zM11%2010h1v1h-1zM5%2013h1v1h-1zM9%2013h1v1h-1zM4%2014h1v1h-1zM10%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%2338bdf8%22%20d%3D%22M7%201h1v1h-1zM8%201h1v1h-1zM9%201h1v1h-1zM5%202h1v1h-1zM11%202h1v1h-1zM5%203h1v1h-1zM11%203h1v1h-1zM2%205h1v1h-1zM13%205h1v1h-1zM1%206h1v1h-1zM3%206h1v1h-1zM7%206h1v1h-1zM12%206h1v1h-1zM14%206h1v1h-1zM4%207h1v1h-1zM6%207h1v1h-1zM8%207h1v1h-1zM11%207h1v1h-1zM2%208h1v1h-1zM12%208h1v1h-1zM3%209h1v1h-1zM5%209h1v1h-1zM9%209h1v1h-1zM11%209h1v1h-1zM7%2012h1v1h-1zM6%2013h1v1h-1zM8%2013h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23bae6fd%22%20d%3D%22M6%202h1v1h-1zM10%202h1v1h-1zM2%206h1v1h-1zM13%206h1v1h-1zM3%207h1v1h-1zM12%207h1v1h-1zM4%208h1v1h-1zM10%208h1v1h-1zM7%2011h1v1h-1zM6%2012h1v1h-1zM8%2012h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM2%207h1v1h-1zM7%207h1v1h-1zM13%207h1v1h-1zM3%208h1v1h-1zM11%208h1v1h-1zM4%209h1v1h-1zM10%209h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23134074%22%20d%3D%22M5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM11%205h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM9%206h1v1h-1zM10%206h1v1h-1zM11%206h1v1h-1zM5%207h1v1h-1zM9%207h1v1h-1zM10%207h1v1h-1zM5%208h1v1h-1zM6%208h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM9%208h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1zM5%2011h1v1h-1zM6%2011h1v1h-1zM8%2011h1v1h-1zM9%2011h1v1h-1zM10%2011h1v1h-1z%22/%3E%3C/svg%3E", "td_tail": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%230b2545%22%20d%3D%22M0%200h1v1h-1zM1%200h1v1h-1zM2%200h1v1h-1zM3%200h1v1h-1zM4%200h1v1h-1zM5%200h1v1h-1zM6%200h1v1h-1zM7%200h1v1h-1zM8%200h1v1h-1zM9%200h1v1h-1zM10%200h1v1h-1zM11%200h1v1h-1zM12%200h1v1h-1zM13%200h1v1h-1zM14%200h1v1h-1zM15%200h1v1h-1zM0%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM11%201h1v1h-1zM12%201h1v1h-1zM15%201h1v1h-1zM0%202h1v1h-1zM15%202h1v1h-1zM0%203h1v1h-1zM15%203h1v1h-1zM0%204h1v1h-1zM1%204h1v1h-1zM14%204h1v1h-1zM15%204h1v1h-1zM0%205h1v1h-1zM15%205h1v1h-1zM0%206h1v1h-1zM15%206h1v1h-1zM0%207h1v1h-1zM15%207h1v1h-1zM0%208h1v1h-1zM15%208h1v1h-1zM0%209h1v1h-1zM15%209h1v1h-1zM0%2010h1v1h-1zM15%2010h1v1h-1zM0%2011h1v1h-1zM15%2011h1v1h-1zM0%2012h1v1h-1zM1%2012h1v1h-1zM14%2012h1v1h-1zM15%2012h1v1h-1zM0%2013h1v1h-1zM15%2013h1v1h-1zM0%2015h1v1h-1zM1%2015h1v1h-1zM14%2015h1v1h-1zM15%2015h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M1%201h1v1h-1zM2%201h1v1h-1zM13%201h1v1h-1zM14%201h1v1h-1zM2%2010h1v1h-1zM13%2010h1v1h-1zM3%2011h1v1h-1zM12%2011h1v1h-1zM3%2012h1v1h-1zM4%2012h1v1h-1zM5%2012h1v1h-1zM6%2012h1v1h-1zM7%2012h1v1h-1zM8%2012h1v1h-1zM9%2012h1v1h-1zM10%2012h1v1h-1zM11%2012h1v1h-1zM12%2012h1v1h-1zM6%2013h1v1h-1zM7%2013h1v1h-1zM8%2013h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%230f3460%22%20d%3D%22M5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM9%201h1v1h-1zM10%201h1v1h-1zM4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM11%202h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM1%205h1v1h-1zM2%205h1v1h-1zM13%205h1v1h-1zM14%205h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM12%206h1v1h-1zM13%206h1v1h-1zM14%206h1v1h-1zM1%207h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM12%207h1v1h-1zM13%207h1v1h-1zM14%207h1v1h-1zM1%208h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM12%208h1v1h-1zM13%208h1v1h-1zM14%208h1v1h-1zM1%209h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM12%209h1v1h-1zM13%209h1v1h-1zM14%209h1v1h-1zM1%2010h1v1h-1zM3%2010h1v1h-1zM12%2010h1v1h-1zM14%2010h1v1h-1zM2%2011h1v1h-1zM4%2011h1v1h-1zM11%2011h1v1h-1zM13%2011h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23bae6fd%22%20d%3D%22M1%202h1v1h-1zM14%202h1v1h-1zM8%206h1v1h-1zM8%207h1v1h-1zM8%208h1v1h-1zM8%209h1v1h-1zM7%2010h1v1h-1zM1%2011h1v1h-1zM7%2011h1v1h-1zM14%2011h1v1h-1zM2%2012h1v1h-1zM13%2012h1v1h-1zM3%2013h1v1h-1zM4%2013h1v1h-1zM5%2013h1v1h-1zM9%2013h1v1h-1zM10%2013h1v1h-1zM11%2013h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%2338bdf8%22%20d%3D%22M2%202h1v1h-1zM3%202h1v1h-1zM12%202h1v1h-1zM13%202h1v1h-1zM2%203h1v1h-1zM3%203h1v1h-1zM4%203h1v1h-1zM11%203h1v1h-1zM12%203h1v1h-1zM13%203h1v1h-1zM3%204h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM10%204h1v1h-1zM11%204h1v1h-1zM12%204h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM7%206h1v1h-1zM9%206h1v1h-1zM7%207h1v1h-1zM9%207h1v1h-1zM7%208h1v1h-1zM9%208h1v1h-1zM6%209h1v1h-1zM7%209h1v1h-1zM9%209h1v1h-1zM6%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1zM6%2011h1v1h-1zM8%2011h1v1h-1zM1%2013h1v1h-1zM2%2013h1v1h-1zM12%2013h1v1h-1zM13%2013h1v1h-1zM14%2013h1v1h-1zM2%2014h1v1h-1zM3%2014h1v1h-1zM4%2014h1v1h-1zM5%2014h1v1h-1zM6%2014h1v1h-1zM7%2014h1v1h-1zM8%2014h1v1h-1zM9%2014h1v1h-1zM10%2014h1v1h-1zM11%2014h1v1h-1zM12%2014h1v1h-1zM13%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%230284c7%22%20d%3D%22M1%203h1v1h-1zM14%203h1v1h-1zM2%204h1v1h-1zM13%204h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM11%205h1v1h-1zM12%205h1v1h-1zM5%206h1v1h-1zM6%206h1v1h-1zM10%206h1v1h-1zM6%207h1v1h-1zM10%207h1v1h-1zM6%208h1v1h-1zM10%208h1v1h-1zM5%209h1v1h-1zM10%209h1v1h-1zM5%2010h1v1h-1zM10%2010h1v1h-1zM5%2011h1v1h-1zM9%2011h1v1h-1zM0%2014h1v1h-1zM1%2014h1v1h-1zM14%2014h1v1h-1zM15%2014h1v1h-1zM2%2015h1v1h-1zM3%2015h1v1h-1zM4%2015h1v1h-1zM5%2015h1v1h-1zM6%2015h1v1h-1zM7%2015h1v1h-1zM8%2015h1v1h-1zM9%2015h1v1h-1zM10%2015h1v1h-1zM11%2015h1v1h-1zM12%2015h1v1h-1zM13%2015h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23134074%22%20d%3D%22M6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM4%206h1v1h-1zM11%206h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM11%207h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM11%208h1v1h-1zM4%209h1v1h-1zM11%209h1v1h-1zM4%2010h1v1h-1zM11%2010h1v1h-1zM10%2011h1v1h-1z%22/%3E%3C/svg%3E", "td_combo": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%230b2545%22%20d%3D%22M0%200h1v1h-1zM1%200h1v1h-1zM2%200h1v1h-1zM3%200h1v1h-1zM4%200h1v1h-1zM5%200h1v1h-1zM6%200h1v1h-1zM7%200h1v1h-1zM8%200h1v1h-1zM9%200h1v1h-1zM10%200h1v1h-1zM11%200h1v1h-1zM12%200h1v1h-1zM13%200h1v1h-1zM14%200h1v1h-1zM15%200h1v1h-1zM0%201h1v1h-1zM1%201h1v1h-1zM4%201h1v1h-1zM11%201h1v1h-1zM14%201h1v1h-1zM15%201h1v1h-1zM0%202h1v1h-1zM1%202h1v1h-1zM14%202h1v1h-1zM15%202h1v1h-1zM0%203h1v1h-1zM1%203h1v1h-1zM2%203h1v1h-1zM13%203h1v1h-1zM14%203h1v1h-1zM15%203h1v1h-1zM0%204h1v1h-1zM1%204h1v1h-1zM15%204h1v1h-1zM0%205h1v1h-1zM15%205h1v1h-1zM0%206h1v1h-1zM15%206h1v1h-1zM0%207h1v1h-1zM15%207h1v1h-1zM0%208h1v1h-1zM15%208h1v1h-1zM0%209h1v1h-1zM15%209h1v1h-1zM0%2010h1v1h-1zM15%2010h1v1h-1zM0%2011h1v1h-1zM15%2011h1v1h-1zM0%2012h1v1h-1zM15%2012h1v1h-1zM0%2013h1v1h-1zM1%2013h1v1h-1zM3%2013h1v1h-1zM12%2013h1v1h-1zM14%2013h1v1h-1zM15%2013h1v1h-1zM0%2014h1v1h-1zM1%2014h1v1h-1zM2%2014h1v1h-1zM3%2014h1v1h-1zM12%2014h1v1h-1zM13%2014h1v1h-1zM14%2014h1v1h-1zM15%2014h1v1h-1zM0%2015h1v1h-1zM1%2015h1v1h-1zM2%2015h1v1h-1zM3%2015h1v1h-1zM4%2015h1v1h-1zM5%2015h1v1h-1zM6%2015h1v1h-1zM7%2015h1v1h-1zM8%2015h1v1h-1zM9%2015h1v1h-1zM10%2015h1v1h-1zM11%2015h1v1h-1zM12%2015h1v1h-1zM13%2015h1v1h-1zM14%2015h1v1h-1zM15%2015h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M2%201h1v1h-1zM13%201h1v1h-1zM3%202h1v1h-1zM12%202h1v1h-1zM4%203h1v1h-1zM11%203h1v1h-1zM5%204h1v1h-1zM10%204h1v1h-1zM6%205h1v1h-1zM9%205h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM13%207h1v1h-1zM6%208h1v1h-1zM9%208h1v1h-1zM5%209h1v1h-1zM10%209h1v1h-1zM4%2010h1v1h-1zM11%2010h1v1h-1zM3%2011h1v1h-1zM12%2011h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23bae6fd%22%20d%3D%22M3%201h1v1h-1zM12%201h1v1h-1zM2%202h1v1h-1zM4%202h1v1h-1zM11%202h1v1h-1zM13%202h1v1h-1zM3%203h1v1h-1zM12%203h1v1h-1zM14%204h1v1h-1zM1%205h1v1h-1zM7%2013h1v1h-1zM8%2013h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%230f3460%22%20d%3D%22M5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM9%201h1v1h-1zM10%201h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM2%204h1v1h-1zM3%204h1v1h-1zM12%204h1v1h-1zM13%204h1v1h-1zM2%205h1v1h-1zM3%205h1v1h-1zM12%205h1v1h-1zM13%205h1v1h-1zM14%205h1v1h-1zM1%206h1v1h-1zM2%206h1v1h-1zM3%206h1v1h-1zM12%206h1v1h-1zM13%206h1v1h-1zM14%206h1v1h-1zM1%207h1v1h-1zM2%207h1v1h-1zM3%207h1v1h-1zM12%207h1v1h-1zM14%207h1v1h-1zM1%208h1v1h-1zM2%208h1v1h-1zM3%208h1v1h-1zM12%208h1v1h-1zM13%208h1v1h-1zM14%208h1v1h-1zM1%209h1v1h-1zM2%209h1v1h-1zM3%209h1v1h-1zM12%209h1v1h-1zM13%209h1v1h-1zM14%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM13%2010h1v1h-1zM14%2010h1v1h-1zM4%2012h1v1h-1zM5%2012h1v1h-1zM6%2012h1v1h-1zM7%2012h1v1h-1zM8%2012h1v1h-1zM9%2012h1v1h-1zM10%2012h1v1h-1zM11%2012h1v1h-1zM4%2013h1v1h-1zM5%2013h1v1h-1zM10%2013h1v1h-1zM11%2013h1v1h-1zM6%2014h1v1h-1zM7%2014h1v1h-1zM8%2014h1v1h-1zM9%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%2338bdf8%22%20d%3D%22M5%203h1v1h-1zM10%203h1v1h-1zM4%204h1v1h-1zM6%204h1v1h-1zM9%204h1v1h-1zM11%204h1v1h-1zM5%205h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM10%205h1v1h-1zM6%206h1v1h-1zM9%206h1v1h-1zM6%207h1v1h-1zM9%207h1v1h-1zM5%208h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM10%208h1v1h-1zM4%209h1v1h-1zM6%209h1v1h-1zM9%209h1v1h-1zM11%209h1v1h-1zM3%2010h1v1h-1zM5%2010h1v1h-1zM10%2010h1v1h-1zM12%2010h1v1h-1zM2%2011h1v1h-1zM4%2011h1v1h-1zM11%2011h1v1h-1zM13%2011h1v1h-1zM2%2012h1v1h-1zM13%2012h1v1h-1zM6%2013h1v1h-1zM9%2013h1v1h-1zM5%2014h1v1h-1zM10%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23134074%22%20d%3D%22M7%204h1v1h-1zM8%204h1v1h-1zM4%205h1v1h-1zM11%205h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM10%206h1v1h-1zM11%206h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM10%207h1v1h-1zM11%207h1v1h-1zM4%208h1v1h-1zM11%208h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM6%2010h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM9%2010h1v1h-1zM5%2011h1v1h-1zM6%2011h1v1h-1zM7%2011h1v1h-1zM8%2011h1v1h-1zM9%2011h1v1h-1zM10%2011h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%230284c7%22%20d%3D%22M1%2011h1v1h-1zM14%2011h1v1h-1zM1%2012h1v1h-1zM3%2012h1v1h-1zM12%2012h1v1h-1zM14%2012h1v1h-1zM2%2013h1v1h-1zM13%2013h1v1h-1zM4%2014h1v1h-1zM11%2014h1v1h-1z%22/%3E%3C/svg%3E", "td_shield": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%230b2545%22%20d%3D%22M0%200h1v1h-1zM1%200h1v1h-1zM2%200h1v1h-1zM3%200h1v1h-1zM4%200h1v1h-1zM5%200h1v1h-1zM6%200h1v1h-1zM7%200h1v1h-1zM8%200h1v1h-1zM9%200h1v1h-1zM10%200h1v1h-1zM11%200h1v1h-1zM12%200h1v1h-1zM13%200h1v1h-1zM14%200h1v1h-1zM15%200h1v1h-1zM0%201h1v1h-1zM1%201h1v1h-1zM14%201h1v1h-1zM15%201h1v1h-1zM0%202h1v1h-1zM1%202h1v1h-1zM14%202h1v1h-1zM15%202h1v1h-1zM0%203h1v1h-1zM1%203h1v1h-1zM14%203h1v1h-1zM15%203h1v1h-1zM0%204h1v1h-1zM1%204h1v1h-1zM14%204h1v1h-1zM15%204h1v1h-1zM0%205h1v1h-1zM15%205h1v1h-1zM0%206h1v1h-1zM15%206h1v1h-1zM0%207h1v1h-1zM15%207h1v1h-1zM0%208h1v1h-1zM15%208h1v1h-1zM0%209h1v1h-1zM15%209h1v1h-1zM0%2010h1v1h-1zM15%2010h1v1h-1zM0%2011h1v1h-1zM1%2011h1v1h-1zM14%2011h1v1h-1zM15%2011h1v1h-1zM0%2012h1v1h-1zM1%2012h1v1h-1zM2%2012h1v1h-1zM13%2012h1v1h-1zM14%2012h1v1h-1zM15%2012h1v1h-1zM0%2013h1v1h-1zM1%2013h1v1h-1zM2%2013h1v1h-1zM3%2013h1v1h-1zM12%2013h1v1h-1zM13%2013h1v1h-1zM14%2013h1v1h-1zM15%2013h1v1h-1zM0%2014h1v1h-1zM1%2014h1v1h-1zM2%2014h1v1h-1zM3%2014h1v1h-1zM4%2014h1v1h-1zM11%2014h1v1h-1zM12%2014h1v1h-1zM13%2014h1v1h-1zM14%2014h1v1h-1zM15%2014h1v1h-1zM0%2015h1v1h-1zM1%2015h1v1h-1zM2%2015h1v1h-1zM3%2015h1v1h-1zM4%2015h1v1h-1zM5%2015h1v1h-1zM6%2015h1v1h-1zM9%2015h1v1h-1zM10%2015h1v1h-1zM11%2015h1v1h-1zM12%2015h1v1h-1zM13%2015h1v1h-1zM14%2015h1v1h-1zM15%2015h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23041c32%22%20d%3D%22M2%201h1v1h-1zM3%201h1v1h-1zM4%201h1v1h-1zM5%201h1v1h-1zM6%201h1v1h-1zM7%201h1v1h-1zM8%201h1v1h-1zM9%201h1v1h-1zM10%201h1v1h-1zM11%201h1v1h-1zM12%201h1v1h-1zM13%201h1v1h-1zM2%202h1v1h-1zM13%202h1v1h-1zM2%203h1v1h-1zM13%203h1v1h-1zM2%204h1v1h-1zM13%204h1v1h-1zM2%205h1v1h-1zM13%205h1v1h-1zM2%206h1v1h-1zM13%206h1v1h-1zM2%207h1v1h-1zM13%207h1v1h-1zM2%208h1v1h-1zM13%208h1v1h-1zM2%209h1v1h-1zM13%209h1v1h-1zM3%2010h1v1h-1zM12%2010h1v1h-1zM3%2011h1v1h-1zM12%2011h1v1h-1zM4%2012h1v1h-1zM11%2012h1v1h-1zM5%2013h1v1h-1zM10%2013h1v1h-1zM6%2014h1v1h-1zM9%2014h1v1h-1zM7%2015h1v1h-1zM8%2015h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23bae6fd%22%20d%3D%22M3%202h1v1h-1zM12%202h1v1h-1zM4%203h1v1h-1zM5%203h1v1h-1zM6%203h1v1h-1zM7%203h1v1h-1zM8%203h1v1h-1zM9%203h1v1h-1zM10%203h1v1h-1zM11%203h1v1h-1zM4%204h1v1h-1zM5%204h1v1h-1zM6%204h1v1h-1zM7%204h1v1h-1zM8%204h1v1h-1zM9%204h1v1h-1zM10%204h1v1h-1zM11%204h1v1h-1zM7%206h1v1h-1zM8%206h1v1h-1zM6%207h1v1h-1zM9%207h1v1h-1zM4%208h1v1h-1zM5%208h1v1h-1zM10%208h1v1h-1zM11%208h1v1h-1zM7%2010h1v1h-1zM8%2010h1v1h-1zM4%2011h1v1h-1zM5%2011h1v1h-1zM10%2011h1v1h-1zM11%2011h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%23ffffff%22%20d%3D%22M4%202h1v1h-1zM5%202h1v1h-1zM6%202h1v1h-1zM7%202h1v1h-1zM8%202h1v1h-1zM9%202h1v1h-1zM10%202h1v1h-1zM11%202h1v1h-1zM3%203h1v1h-1zM12%203h1v1h-1zM7%205h1v1h-1zM8%205h1v1h-1zM6%206h1v1h-1zM9%206h1v1h-1zM4%207h1v1h-1zM5%207h1v1h-1zM10%207h1v1h-1zM11%207h1v1h-1zM3%208h1v1h-1zM12%208h1v1h-1zM7%209h1v1h-1zM8%209h1v1h-1zM5%2010h1v1h-1zM6%2010h1v1h-1zM9%2010h1v1h-1zM10%2010h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%2338bdf8%22%20d%3D%22M3%204h1v1h-1zM12%204h1v1h-1zM3%205h1v1h-1zM4%205h1v1h-1zM5%205h1v1h-1zM6%205h1v1h-1zM9%205h1v1h-1zM10%205h1v1h-1zM11%205h1v1h-1zM12%205h1v1h-1zM3%206h1v1h-1zM4%206h1v1h-1zM5%206h1v1h-1zM10%206h1v1h-1zM11%206h1v1h-1zM12%206h1v1h-1zM7%207h1v1h-1zM8%207h1v1h-1zM6%208h1v1h-1zM7%208h1v1h-1zM8%208h1v1h-1zM9%208h1v1h-1zM3%209h1v1h-1zM12%209h1v1h-1zM7%2011h1v1h-1zM8%2011h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%230f3460%22%20d%3D%22M1%205h1v1h-1zM14%205h1v1h-1zM1%206h1v1h-1zM14%206h1v1h-1zM1%207h1v1h-1zM14%207h1v1h-1zM1%208h1v1h-1zM14%208h1v1h-1zM1%209h1v1h-1zM14%209h1v1h-1zM1%2010h1v1h-1zM2%2010h1v1h-1zM13%2010h1v1h-1zM14%2010h1v1h-1zM2%2011h1v1h-1zM13%2011h1v1h-1zM3%2012h1v1h-1zM12%2012h1v1h-1zM4%2013h1v1h-1zM11%2013h1v1h-1zM5%2014h1v1h-1zM10%2014h1v1h-1z%22/%3E%3Cpath%20fill%3D%22%230284c7%22%20d%3D%22M3%207h1v1h-1zM12%207h1v1h-1zM4%209h1v1h-1zM5%209h1v1h-1zM6%209h1v1h-1zM9%209h1v1h-1zM10%209h1v1h-1zM11%209h1v1h-1zM4%2010h1v1h-1zM11%2010h1v1h-1zM6%2011h1v1h-1zM9%2011h1v1h-1zM5%2012h1v1h-1zM6%2012h1v1h-1zM7%2012h1v1h-1zM8%2012h1v1h-1zM9%2012h1v1h-1zM10%2012h1v1h-1zM6%2013h1v1h-1zM7%2013h1v1h-1zM8%2013h1v1h-1zM9%2013h1v1h-1zM7%2014h1v1h-1zM8%2014h1v1h-1z%22/%3E%3C/svg%3E"});
     const skImg = id => `<img class="skImg" src="${SKILL_URL[id]}" alt="" draggable="false">`;
     [...Object.values(WEAPON_ACTIVES).flat()].forEach(a => { if (SKILL_URL[a.id]) a.icon = skImg(a.id); });
     for (const id in CRAFT_ACTIVES) if (SKILL_URL[id]) CRAFT_ACTIVES[id].icon = skImg(id);
+    CRAFT_ACTIVES.c_tide_blade.icon = skImg('td_shield');
     Object.entries({ sword: 'sword', greatsword: 'greatsword', bow: 'bow', staff: 'staff', hero: 'c_hero_sword', cannon: 'c_slime_cannon' })
         .forEach(([k, g]) => { if (WEAPON_CLASSES[k]) WEAPON_CLASSES[k].icon = gearImg(g); });
 
@@ -2284,11 +2336,12 @@
             skillFx.push({ kind: 'void', x: pt.x, y: pt.y, r: 240, t: 1.4, max: 1.4, mult: 6.0 * staffMul() });
             spawnText(pt.x, pt.y - 20, 'หลุมดำราตรี!', '#c4b5fd', 20);
         },
-        cq_tide(aim) {
-            for (let k = -3; k <= 3; k++) fireWave(aim + k * 0.22, 3.0, '#38bdf8');
-            weaponShockwave(150, 1.5, '#7dd3fc', '🌊 สึนามิเลวีอาธาน!', true);
-            player.shieldTimer = Math.max(player.shieldTimer || 0, 1.5);
-            screenShake = Math.max(screenShake, 12);
+        cq_tide() {
+            player.waterShield = 60;
+            shockwaves.push({ x: player.x, y: player.y, radius: 15, maxRadius: 90, color: '#38bdf8', life: 0.45, maxLife: 0.45 });
+            spawnParticles(player.x, player.y, '#7dd3fc', 36, 180);
+            AudioEngine.playTone('sine', 300, 900, 0.5, 0.1);
+            spawnText(player.x, player.y - 52, '🛡️ โล่น้ำ! กันดาเมจ 90%', '#7dd3fc', 18);
         }
     });
 
@@ -2360,6 +2413,61 @@
         player.skCds[sk.id] = sk.cd;
     }
 
+    // หางเลวีอาธาน: โคนหางผุดจากแอ่งน้ำ ง้างขึ้น แล้วฟาดปลายครีบลงที่จุดเป้าหมาย
+    function drawTideTail(f) {
+        const el = f.max - f.t, fade = Math.min(1, f.t / 0.35), now = performance.now() / 1000;
+        const bx = f.x - f.side * 150, by = f.y + 10;
+        const rise = Math.min(1, el / 0.4), k = el < 0.55 ? 0 : Math.min(1, (el - 0.55) / 0.15);
+        // ปลายหาง: จากชูสูงด้านหลัง → ฟาดลงพื้น
+        const tx = (bx - f.side * 30) + (f.x - (bx - f.side * 30)) * k * k;
+        const ty = (by - 210 * rise) + (f.y - (by - 210 * rise)) * k * k;
+        const cx = bx + f.side * (10 + 90 * k), cy = by - (190 + 30 * Math.sin(k * Math.PI)) * rise;
+        ctx.save();
+        ctx.globalAlpha = fade;
+        const oval = (x, y, rx, ry, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fill(); };
+        oval(bx, by, 52, 19, '#075985'); oval(bx, by, 38, 12, '#0284c7');
+        const N = 22, q = u => ({ x: (1 - u) * (1 - u) * bx + 2 * (1 - u) * u * cx + u * u * tx, y: (1 - u) * (1 - u) * by + 2 * (1 - u) * u * cy + u * u * ty });
+        const dir = Math.atan2(ty - cy, tx - cx);
+        const fin = (len, spread, col) => {
+            ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(tx - Math.cos(dir) * 8, ty - Math.sin(dir) * 8);
+            ctx.lineTo(tx + Math.cos(dir - spread) * len, ty + Math.sin(dir - spread) * len);
+            ctx.lineTo(tx + Math.cos(dir) * len * 0.35, ty + Math.sin(dir) * len * 0.35);
+            ctx.lineTo(tx + Math.cos(dir + spread) * len, ty + Math.sin(dir + spread) * len);
+            ctx.closePath(); ctx.fill();
+        };
+        for (let i = 0; i <= N; i++) { const u = i / N, p = q(u); circle(p.x, p.y, 30 - 20 * u + 3, '#042f2e'); }
+        fin(78, 0.85, '#042f2e'); fin(68, 0.8, '#0f766e'); fin(44, 0.55, '#2dd4bf');
+        for (let i = 0; i <= N; i++) { const u = i / N, p = q(u); circle(p.x, p.y, 30 - 20 * u, '#0f766e'); }
+        for (let i = 1; i <= N; i += 2) {                       // เกล็ดและท้องหาง
+            const u = i / N, p = q(u), r = 30 - 20 * u;
+            circle(p.x + f.side * r * 0.3, p.y + r * 0.2, r * 0.45, '#5eead4');
+            circle(p.x - f.side * r * 0.45, p.y - r * 0.4, r * 0.25, '#134e4a');
+        }
+        for (let i = 0; i < 14; i++) {                          // น้ำหยดรอบโคนหาง
+            const u = (now * 1.6 + i * 0.29) % 1;
+            circle(bx + Math.sin(i * 7.3) * 46, by - u * 70 * rise, 3 * (1 - u) + 1, '#bae6fd');
+        }
+        if (f.slam) {                                           // คลื่นน้ำกระจายออกจากจุดฟาด
+            const R = f.R, out = Math.min(1, (el - 0.7) / 0.6);
+            glow(f.x, f.y, R * 1.1, '56,189,248', 0.35 * fade);
+            [[1, '#0284c7', 16], [0.94, '#38bdf8', 9], [0.99, '#e0f2fe', 4], [0.66, '#7dd3fc', 5]].forEach(([z, col, w]) => {
+                ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+                for (let i = 0; i <= 64; i++) {
+                    const a = i / 64 * TAU, rr = R * z + Math.sin(a * 14 + now * 16) * 7;
+                    const x = f.x + Math.cos(a) * rr, y = f.y + Math.sin(a) * rr;
+                    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+                }
+                ctx.stroke();
+            });
+            for (let i = 0; i < 28; i++) {                      // น้ำกระเซ็นตามขอบคลื่น
+                const a = i * TAU / 28 + 0.1, h = Math.sin(out * Math.PI) * (26 + (i % 4) * 12);
+                ctx.fillStyle = i % 3 ? '#bae6fd' : '#ffffff';
+                ctx.fillRect(f.x + Math.cos(a) * R - 3, f.y + Math.sin(a) * R - h - 3, 6, 6);
+            }
+        }
+        ctx.restore();
+    }
+
     function updateSkillFx(dt) {
         if (player.raiseT > 0) player.raiseT -= dt;
         if (player.plantT > 0) player.plantT -= dt;
@@ -2410,6 +2518,26 @@
                     skTargets().forEach(e => {
                         const dx = e.x - f.x, dy = e.y - f.y, al = dx * c + dy * sn, side = Math.abs(dy * c - dx * sn);
                         if (!f.hit.includes(e) && al > -e.radius && al < f.d + e.radius && side < f.half + e.radius) { f.hit.push(e); skHit(e, 10.2, f.ang); }
+                    });
+                }
+                if (f.t <= 0) skillFx.splice(i, 1);
+            } else if (f.kind === 'tidetail') {
+                const el = f.max - f.t;                        // 0–0.55 หางผุดและง้าง, 0.55–0.7 ฟาด, หลังจากนั้นน้ำกระจาย
+                if (el >= 0.7) {
+                    if (!f.slam) {
+                        f.slam = true; screenShake = Math.max(screenShake, 20);
+                        AudioEngine.playTone('sawtooth', 220, 40, 0.6, 0.16);
+                        spawnParticles(f.x, f.y, '#7dd3fc', 50, 340);
+                        spawnParticles(f.x, f.y, '#ffffff', 20, 220);
+                        skTargets().forEach(e => {
+                            if (Math.hypot(e.x - f.x, e.y - f.y) < 120 + e.radius) skHit(e, 4.0, Math.atan2(e.y - f.y, e.x - f.x), true, false);
+                        });
+                    }
+                    f.R = 40 + 300 * (1 - Math.pow(1 - Math.min(1, (el - 0.7) / 0.6), 2));
+                    skTargets().forEach(e => {
+                        if (!f.hit.includes(e) && Math.hypot(e.x - f.x, e.y - f.y) < f.R + e.radius) {
+                            f.hit.push(e); skHit(e, 2.2, Math.atan2(e.y - f.y, e.x - f.x), true, false);
+                        }
                     });
                 }
                 if (f.t <= 0) skillFx.splice(i, 1);
@@ -2465,12 +2593,14 @@
 
     function updateSkillBar() {
         const base = weaponBase(), list = activeList(base), lv = wLv(base);
+        const bar = document.getElementById('skillBar');
+        if (bar) bar.classList.toggle('tide', player.equippedWeapon === 'c_tide_blade');
         document.querySelectorAll('#skillBar .skSlot').forEach((el, i) => {
             const sk = i === 3 ? craftSkill() : list[i];
             if (!sk) { el.style.display = 'none'; return; }
             el.style.display = '';
-            if (el.dataset.sk !== sk.id) {
-                el.dataset.sk = sk.id;
+            if (el.dataset.sk !== sk.id + sk.name) {
+                el.dataset.sk = sk.id + sk.name;
                 { const ic = el.querySelector('.ic'); if (ic._k !== sk.icon) { ic.innerHTML = sk.icon; ic._k = sk.icon; } }
                 el.title = i === 3 ? `[Q] ${sk.name} (อาวุธ Craft) — ${sk.desc}` : `${sk.name} (Lv.${sk.lv}) — ${sk.desc}`;
             }
@@ -2496,7 +2626,7 @@
         }
         if (player.staminaDelay > 0) player.staminaDelay -= dt;
         else player.stamina = Math.min(maxStamina(), player.stamina + 40 * (wearing('c_magma_armor') ? 1.4 : 1) * (wearing('c_lord_crown') ? 1.25 : 1) * dt);
-        ['parryTimer', 'parryCd', 'shieldTimer', 'riposteBuff', 'slimeArmor'].forEach(k => { if (player[k] > 0) player[k] = Math.max(0, player[k] - dt); });
+        ['parryTimer', 'parryCd', 'shieldTimer', 'riposteBuff', 'slimeArmor', 'waterShield'].forEach(k => { if (player[k] > 0) player[k] = Math.max(0, player[k] - dt); });
         [...enemies].forEach(e => {
             if (!(e.burnT > 0)) return;
             e.burnT -= dt; e.burnTick = (e.burnTick || 0) - dt;
@@ -2575,6 +2705,22 @@
             circle(player.x, player.y, 38, 'rgba(125,211,252,0.22)');
             ctx.strokeStyle = 'rgba(186,230,253,0.9)'; ctx.lineWidth = 2.5; ctx.stroke();
         }
+        if (player.waterShield > 0 && (player.waterShield > 3 || Math.floor(t / 120) % 2)) {
+            const R = 34;
+            circle(player.x, player.y, R, 'rgba(56,189,248,0.22)');
+            [['#38bdf8', 3, 0], ['#e0f2fe', 1.5, 2]].forEach(([col, w, ph]) => {
+                ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+                for (let i = 0; i <= 40; i++) {
+                    const a = i / 40 * TAU, rr = R + Math.sin(a * 6 + t / 180 + ph) * 2.5;
+                    const x = player.x + Math.cos(a) * rr, y = player.y + Math.sin(a) * rr;
+                    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+                }
+                ctx.stroke();
+            });
+            for (let n = 0; n < 5; n++) { const a = t / 600 + n * TAU / 5; circle(player.x + Math.cos(a) * R, player.y + Math.sin(a) * R * 0.6, 3.5, '#bae6fd'); }
+            ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(Math.ceil(player.waterShield) + 's', player.x, player.y + 50);
+        }
         if (player.parryTimer > 0) {
             ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5; ctx.lineCap = 'round';
             ctx.beginPath(); ctx.arc(player.x, player.y, 34, player.angle - 1.2, player.angle + 1.2); ctx.stroke();
@@ -2602,6 +2748,9 @@
                 glow(x, y, 30 + 60 * k, '74,222,128', 0.4 + 0.4 * k);
                 circle(x, y, 5 + 20 * k, '#4ade80'); circle(x, y, 2 + 9 * k, '#f0fdf4');
             }
+        });
+        skillFx.forEach(f => {
+            if (f.kind === 'tidetail') drawTideTail(f);
         });
         skillFx.forEach(f => {
             if (f.kind !== 'sun') return;
@@ -3626,7 +3775,7 @@
             const lv = itemLv(w.id), nxt = c.passives.find(p => p.lv > lv);
             return { kind: 'weapon', item: w, base, lv, max: WEAPON_MAX_LV, cost: weaponCost(lv), gain: 'ATK +3 ต่อบวก',
                 shared: 'ระดับแยกเฉพาะชิ้นนี้ (ไม่ใช้ร่วมกับอาวุธเล่มอื่น)',
-                next: nxt ? `สกิลถัดไปที่ Lv.${nxt.lv}: ${nxt.name ? nxt.name + ' + ' : ''}Active ${(activeList(base).find(a => a.lv === nxt.lv) || {}).name || ''}` : 'ปลดล็อกสกิลครบแล้ว' };
+                next: nxt ? `สกิลถัดไปที่ Lv.${nxt.lv}: ${nxt.name ? nxt.name + ' + ' : ''}Active ${(activeList(base, w.id).find(a => a.lv === nxt.lv) || {}).name || ''}` : 'ปลดล็อกสกิลครบแล้ว' };
         }
         const a = EQUIPMENT_CATALOG.armor.find(x => x.id === id);
         if (a) {
@@ -3673,8 +3822,8 @@
             if (!player.itemLevels) player.itemLevels = {};
             player.itemLevels[inf.item.id] = inf.lv + 1;
             const c = { name: inf.item.name, passives: WEAPON_CLASSES[inf.base].passives }, unlocked = c.passives.find(p => p.lv === inf.lv + 1);
-            const act = activeList(inf.base).find(a => a.lv === inf.lv + 1);
-            showToast(unlocked ? `ตีบวก${c.name}เป็น Lv.${inf.lv + 1} ปลดล็อก${unlocked.name ? ` Passive: ${unlocked.name}` : ''}${act ? ` Active: ${act.name} (ปุ่ม ${activeList(inf.base).indexOf(act) + 1})` : ''}!` : `ตีบวก${c.name}เป็น Lv.${inf.lv + 1}!`, 'text-amber-300');
+            const act = activeList(inf.base, inf.item.id).find(a => a.lv === inf.lv + 1);
+            showToast(unlocked ? `ตีบวก${c.name}เป็น Lv.${inf.lv + 1} ปลดล็อก${unlocked.name ? ` Passive: ${unlocked.name}` : ''}${act ? ` Active: ${act.name} (ปุ่ม ${activeList(inf.base, inf.item.id).findIndex(a => a.lv === act.lv) + 1})` : ''}!` : `ตีบวก${c.name}เป็น Lv.${inf.lv + 1}!`, 'text-amber-300');
             if (unlocked) spawnText(player.x, player.y - 50, `✨ ${unlocked.name || act.name}`, '#fbbf24', 20);
         } else {
             if (!player.itemLevels) player.itemLevels = {};
@@ -5772,6 +5921,7 @@
         if (player.shieldTimer > 0 || gameState !== 'playing') return;
         if (wp('hero', 10) && player.holyShield > 0) return;   // ดาเมจไฟต่อเนื่อง: กันได้ ไม่เสียชั้นโล่
         if (player.slimeArmor > 0) d = Math.max(1, Math.round(d * 0.2));
+        if (player.waterShield > 0) d = Math.max(1, Math.round(d * 0.1));
         if (player.hp <= d) { player.invulnTimer = 0; player.parryTimer = 0; damagePlayer(99999); return; }
         player.hp -= d;
         spawnText(player.x + (Math.random() - 0.5) * 16, player.y - 24, `-${d}🔥`, '#fb923c', 15, -45);
@@ -6417,7 +6567,7 @@
         const d = r.data;
         player = Object.assign(createDefaultPlayer(), d.player);
         if (!d.player.wpv) { player.wpv = 0; migratePlayerV24(); }
-        player.skCds = {}; player.flurry = null; player.slimeArmor = 0;
+        player.skCds = {}; player.flurry = null; player.slimeArmor = 0; player.waterShield = 0;
         floor = d.floor || 1;
         diff = DIFFS[d.diff] ? d.diff : 'normal';
         if (d.ngPlus > 0) { player.leviUnlocked = true; player.maxFloor = Math.max(player.maxFloor || 1, 5); }   // เซฟเก่าที่เคยเล่น NG+ ยังเข้าเลวีอาธานได้
@@ -6719,6 +6869,7 @@
         player.lungeVy = Math.sin(aimAngle) * lungeSpeed;
 
         slashEffects.push({
+            water: wearing('c_tide_blade'),
             x: player.x, y: player.y,
             angle: aimAngle,
             radius: range,
@@ -7059,6 +7210,7 @@
             return;
         }
         let dmg = Math.max(1, Math.round(rawDmg - getPlayerDef() * (1 - pierce)));
+        if (player.waterShield > 0) dmg = Math.max(1, Math.round(dmg * 0.1));
         if (wp('greatsword', 10) && player.attackCooldown > 0.15) dmg = Math.max(1, Math.round(dmg * 0.65));
         if (player.slimeArmor > 0) dmg = Math.max(1, Math.round(dmg * 0.2));
         player.hp -= dmg;
@@ -7657,6 +7809,7 @@
             p.x += p.vx * dt;
             p.y += p.vy * dt;
             p.life -= dt;
+            if (p.sea) p.radius = Math.min(p.maxR, p.radius + 120 * dt);
             if (p.kind === 'web') p.range -= Math.hypot(p.vx, p.vy) * dt;
             if (p.life <= 0 || p.x < wall || p.x > WORLD_W - wall || p.y < wall || p.y > WORLD_H - wall || (p.kind === 'web' && p.range <= 0) || !inArena(p.x, p.y, 4)) {
                 if (p.kind === 'web') addSlowZone('web', p.x, p.y, p.x, p.y, 62, 6);
@@ -9798,7 +9951,7 @@
         }
         // ภาพตามหลังตอนฟัน (smear ghosts)
         if ((kind === 'blade') && swinging) {
-            const col = (player.swingColor || '#7dd3fc'), g = wTintW(spr, col);
+            const col = id === 'c_tide_blade' ? '#38bdf8' : (player.swingColor || '#7dd3fc'), g = wTintW(spr, col);
             [0.5, 0.32, 0.2, 0.1].forEach((al, i) => {
                 const pp = p - (i + 1) * 0.075;
                 if (pp <= 0.02) return;
@@ -9914,6 +10067,58 @@
     }
 
     // ---------- เส้นฟันพิกเซล (เสี้ยวพระจันทร์แบบแถบสีแบน 3 ชั้น) ----------
+    // รอยฟันสายน้ำ: แถบน้ำหลายชั้นขอบพลิ้วเป็นคลื่น มีเกลียวน้ำไหลวน และหยดน้ำสะบัดออกจากปลายดาบ
+    function waterSlash(s) {
+        const p = 1 - s.life / s.maxLife, full = s.startOff === undefined;
+        const fade = Math.min(1, s.life / s.maxLife * 1.8), now = performance.now() / 1000;
+        let a0, a1;
+        if (full) { a0 = 0; a1 = TAU * Math.min(1, p * 2.2); }
+        else {   // กวาดตามจังหวะเดียวกับดาบ
+            const pw = Math.min(1, p / 0.6), A = s.isHeavy ? 0.55 : 0.28;
+            a0 = swingAng(wClamp(Math.max(0.1, pw - 0.75 + Math.max(0, p - 0.6))), s.startOff, s.endOff, A);
+            a1 = swingAng(wClamp(Math.max(0.2, pw)), s.startOff, s.endOff, A);
+        }
+        if (Math.abs(a1 - a0) < 0.04) return;
+        const rad = s.radius * 0.95, W = s.isHeavy ? 36 : 24, n = Math.ceil(Math.abs(a1 - a0) / 0.07) + 2;
+        const at = (u, r) => { const a = a0 + (a1 - a0) * u; return [Math.cos(a) * r, Math.sin(a) * r]; };
+        const taper = u => full ? 1 : Math.pow(u, 0.6) * (1 - Math.max(0, (u - 0.9) / 0.1) * 0.6);
+        ctx.save();
+        ctx.translate(s.x, s.y + (full ? 0 : WPIV)); ctx.rotate(s.angle);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        const band = (col, alpha, outK, inK, amp, freq, speed) => {
+            ctx.globalAlpha = fade * alpha; ctx.fillStyle = col; ctx.beginPath();
+            for (let i = 0; i <= n; i++) {
+                const u = i / n, q = at(u, rad + (W * outK + Math.sin(u * freq + now * speed) * amp) * taper(u));
+                i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]);
+            }
+            for (let i = n; i >= 0; i--) {
+                const u = i / n, q = at(u, rad - (W * inK + Math.sin(u * freq * 1.3 - now * speed) * amp) * taper(u));
+                ctx.lineTo(q[0], q[1]);
+            }
+            ctx.closePath(); ctx.fill();
+        };
+        band('#0369a1', 0.55, 0.35, 1.15, 7, 14, 18);
+        band('#0ea5e9', 0.8, 0.25, 0.75, 5, 17, 22);
+        band('#7dd3fc', 0.9, 0.18, 0.35, 3, 21, 26);
+        [['#ffffff', 3, 0.1, 4, 13], ['#bae6fd', 2.5, -0.45, 7, 19], ['#e0f2fe', 1.5, -0.95, 6, 25]].forEach(([col, lw, off, amp, freq], k) => {
+            ctx.globalAlpha = fade * 0.95; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+            for (let i = 0; i <= n; i++) {
+                const u = i / n, q = at(u, rad + (W * off + Math.sin(u * freq - now * 24 + k * 2) * amp) * taper(u));
+                i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]);
+            }
+            ctx.stroke();
+        });
+        const drops = full ? 26 : 16;
+        for (let i = 0; i < drops; i++) {                        // หยดน้ำกระเซ็นออกด้านนอก
+            const h = Math.abs(Math.sin(i * 127.1) * 43758.5) % 1;
+            const q = at(full ? i / drops : 0.3 + 0.7 * h, rad + 8 + p * (20 + h * 46));
+            ctx.globalAlpha = fade;
+            circle(q[0], q[1] + p * p * 14, (1.5 + (i % 3)) * (1 - p * 0.5), i % 3 ? '#bae6fd' : '#ffffff');
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+    }
+
     function pixSlash(s) {
         const so = s.startOff, eo = s.endOff, p = 1 - s.life / s.maxLife;
         const dur = Math.max(0.05, s.maxLife - 0.08), pw = Math.min(1, (s.maxLife - s.life) / dur);
@@ -10725,6 +10930,7 @@
         ctx.globalCompositeOperation = 'lighter';
         slashEffects.forEach(s => {
             const pct = Math.max(0, s.life / s.maxLife);
+            if (s.water) { waterSlash(s); return; }
             if (look.on && !s.isEnemy && s.type === 'arc' && s.startOff !== undefined && (s.arc || 0) < TAU * 0.9) { try { pixSlash(s); } catch (e) {} return; }
             ctx.save();
             ctx.translate(s.x, s.y);
@@ -10761,6 +10967,33 @@
             ctx.lineWidth = 24 * pct + 4; ctx.stroke();
         });
         ctx.globalAlpha = 1;
+
+        // คลื่นทะเลแบบพิกเซล: ยอดคลื่นโค้งกว้าง มีฟองขาว ตามด้วยระลอกน้ำด้านหลังและหยดน้ำกระเซ็น
+        const drawSeaWave = p => {
+            const B = 4, R = p.radius * 1.15, t = performance.now() / 1000, fade = Math.min(1, p.life / 0.25);
+            const rnd = n => { const v = Math.sin(n * 91.7 + Math.floor(t * 14) * 13.3) * 43758.5; return v - Math.floor(v); };
+            const bar = (x, y, w, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x / B) * B, Math.round(y / B) * B, Math.max(B, Math.round(w / B) * B), B); };
+            glow(0, 0, p.radius * 1.9, '56,189,248', 0.4 * fade);
+            ctx.globalAlpha = fade;
+            for (let y = -R; y <= R; y += B) {
+                const k = y / R, c = Math.sqrt(Math.max(0, 1 - k * k));
+                const front = -R * 0.55 + R * 0.8 * c + Math.sin(y * 0.11 + t * 14) * 5;
+                const th = 8 + p.radius * 0.45 * c;
+                bar(front - th - 8, y, th + 8, '#075985');
+                bar(front - th, y, th, '#0284c7');
+                bar(front - th * 0.6, y, th * 0.6, '#38bdf8');
+                bar(front - th * 0.25, y, th * 0.25, '#bae6fd');
+                bar(front - B + rnd(y) * B * 2, y, B * (1 + Math.floor(rnd(y + 3) * 2)), '#ffffff');
+                // ระลอกตามหลัง 2 ชั้น
+                if (Math.abs(k) < 0.85) bar(front - th - 22 + Math.sin(y * 0.15 - t * 10) * 4, y, 8, '#38bdf8');
+                if (Math.abs(k) < 0.65) bar(front - th - 42 + Math.sin(y * 0.13 + t * 9) * 5, y, 4, '#7dd3fc');
+            }
+            for (let i = 0; i < 16; i++) {                             // ฟองและหยดน้ำกระเซ็น
+                const y = (rnd(i + 57) - 0.5) * R * 2.4, x = R * 0.25 - rnd(i + 31) * R * 1.5;
+                bar(x, y, B * (1 + (i % 2)), i % 3 ? '#e0f2fe' : '#7dd3fc');
+            }
+            ctx.globalAlpha = 1;
+        };
 
         projectiles.forEach(p => {
             ctx.save();
@@ -10801,6 +11034,8 @@
                 glow(0, 0, p.radius * 3.5, '74,222,128', 0.55);
                 circle(-p.radius * 1.1, 0, p.radius * 0.6, 'rgba(74,222,128,0.5)');
                 circle(0, 0, p.radius, '#14532d'); circle(0, 0, p.radius * 0.72, '#22c55e'); circle(p.radius * 0.2, -p.radius * 0.25, p.radius * 0.25, '#dcfce7');
+            } else if (p.sea) {
+                drawSeaWave(p);
             } else if (p.kind === 'player_wave') {
                 // คลื่นดาบเปลวไฟแบบพิกเซล: แกนขาว → เหลือง → ส้ม → แดง พร้อมหางไฟลากด้านหลัง
                 glow(0, 0, p.radius * 2.4, '251,146,60', 0.45);
@@ -10968,6 +11203,9 @@
 
         document.querySelectorAll('.btn-upgrade-stat').forEach(btn => {
             btn.disabled = player.statPoints <= 0;
+        });
+        document.querySelectorAll('#btnResetStat').forEach(btn => {
+            btn.style.opacity = player.str + player.agi + player.vit > 3 ? '1' : '0.45';
         });
 
         document.getElementById('shopGold').textContent = player.gold;
@@ -11308,6 +11546,26 @@
             updateHud();
             saveGame();
         });
+    });
+
+    // รีเซ็ตสเตตัส: กดสองครั้งเพื่อยืนยัน คืนแต้ม STR/AGI/VIT ทั้งหมด (ฟรี)
+    let resetArmed = 0;
+    document.getElementById('btnResetStat').addEventListener('click', ev => {
+        if (!player) return;
+        const spent = (player.str - 1) + (player.agi - 1) + (player.vit - 1), btn = ev.currentTarget;
+        if (spent <= 0) return;
+        if (performance.now() > resetArmed) {
+            resetArmed = performance.now() + 3000; btn.textContent = 'กดอีกครั้งเพื่อยืนยัน';
+            setTimeout(() => { btn.textContent = '↺ รีเซ็ต'; }, 3000);
+            return;
+        }
+        resetArmed = 0; btn.textContent = '↺ รีเซ็ต';
+        player.statPoints += spent;
+        player.str = player.agi = player.vit = 1;
+        recalcPlayerStats(false);
+        player.hp = Math.min(player.hp, player.maxHp);
+        AudioEngine.coin(); showToast(`คืนแต้มสเตตัส ${spent} แต้มแล้ว`, 'text-amber-300');
+        updateHud(); saveGame();
     });
 
     // ===== ร้านของลิลลี่: เมนูซื้อ / ขาย =====
@@ -12653,5 +12911,15 @@ img.skImg{width:40px;height:40px;image-rendering:pixelated;border-radius:6px;bor
     };
 })();
 </script>
+
+<style>
+/* ===== ช่องสกิลดาบคลื่นสมุทร : ธีมน้ำทะเล ===== */
+#skillBar#skillBar.tide .skSlot{background:linear-gradient(180deg,#0f3460,#041c32) !important;border:2px solid #0ea5e9 !important;box-shadow:0 0 0 2px #041c32,inset 0 0 10px rgba(56,189,248,.35) !important}
+#skillBar#skillBar.tide .skSlot.ready{border-color:#7dd3fc !important;box-shadow:0 0 0 2px #041c32,0 0 12px 2px rgba(56,189,248,.75),inset 0 0 10px rgba(125,211,252,.45) !important;animation:tideGlow 1.8s ease-in-out infinite}
+#skillBar#skillBar.tide .skSlot b{color:#e0f2fe !important;text-shadow:0 0 4px #0284c7,0 1px 2px #000;z-index:2}
+#skillBar#skillBar.tide .skSlot em{color:#e0f2fe !important;z-index:2}
+#skillBar#skillBar.tide .skSlot i{background:rgba(2,12,27,.76) !important}
+@keyframes tideGlow{50%{filter:brightness(1.25)}}
+</style>
 </body>
 </html>
